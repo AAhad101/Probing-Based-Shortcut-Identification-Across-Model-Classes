@@ -187,12 +187,12 @@ uv run python scripts/summarise_pilot.py --stage 2
 
 ## Running on the Ada cluster (SLURM)
 
-[Ada user guide](https://hpc.iiit.ac.in/wiki/index.php?title=Ada_User_Guide). Nodes:
-4 GPUs (GTX 1080 Ti on gnode01–40, RTX 2080 Ti on gnode43–92), 40 CPUs, 128 GB RAM,
-Ubuntu 18.04. Account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
-jobs per user, 4-day walltime. The guide's partitions (`short`, `long`) do **not** exist on
-the current cluster, so the job scripts set no partition (cluster default); pick one with
-`sbatch -p <partition> ...` after checking `sinfo -s`.
+[Ada user guide](https://hpc.iiit.ac.in/wiki/index.php?title=Ada_User_Guide) (partly out
+of date). As checked on 2026-10-16: GPU partition **`u22`** (default; Ubuntu 22.04 nodes
+gnode001–092, no time limit), CPU-only partition `u22-cpu`; glibc 2.34 on the login node.
+Our association: account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
+jobs per user, 4-day walltime per job. Nodes have 4 GPUs (GTX 1080 Ti or RTX 2080 Ti per
+the guide), 40 CPUs, 128 GB RAM. GPU jobs use `-p u22`; `summarise.sbatch` uses `u22-cpu`.
 
 ```bash
 # once, on the login node (internet), from the project root:

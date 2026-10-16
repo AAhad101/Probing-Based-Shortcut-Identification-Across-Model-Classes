@@ -6,6 +6,7 @@
 #SBATCH --job-name=sp-pilot2
 #SBATCH -A research
 #SBATCH --qos=medium
+#SBATCH -p u22
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=40
 #SBATCH --gres=gpu:4

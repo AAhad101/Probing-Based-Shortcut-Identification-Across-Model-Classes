@@ -5,6 +5,7 @@
 #SBATCH --job-name=sp-summary
 #SBATCH -A research
 #SBATCH --qos=medium
+#SBATCH -p u22-cpu
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=3000

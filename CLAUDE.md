@@ -57,8 +57,9 @@ uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + preview
   has its own pinned env (`slurm/requirements-ada.txt`, torch 2.5.1+cu118) because
   Ubuntu 18.04 cannot run the lock file's wheels: use `.venv/bin/python` there, **never
   `uv run` / `uv sync`**. Code must keep working with those older versions (torch 2.5,
-  numpy 2.2, sklearn 1.6, skimage 0.25). Account `research`, QoS `medium`: max 4 GPUs /
-  40 CPUs per user.
+  numpy 2.2, sklearn 1.6, skimage 0.25). Partition `u22` (GPU, default) / `u22-cpu`; the
+  guide's `short`/`long` partitions do not exist. Account `research`, QoS `medium`: max 4
+  GPUs / 40 CPUs per user, 4-day jobs.
 - ResNet-18 ImageNet weights come from torch hub (`$TORCH_HOME/hub/checkpoints/`). In the
   `mac` sandbox torch's own download gets corrupted by the proxy (hash mismatch); fetch
   `https://download.pytorch.org/models/resnet18-f37072fd.pth` with curl into that folder

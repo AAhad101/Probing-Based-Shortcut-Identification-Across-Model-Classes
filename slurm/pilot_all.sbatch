@@ -5,10 +5,11 @@
 # Resubmitting resumes both stages (finished models are skipped).
 # Tune with env vars / flags, e.g.:
 #   JOBS_PER_GPU=3 CPU_WORKERS=6 sbatch slurm/pilot_all.sbatch
-#   sbatch --exclude=gnode[01-42] slurm/pilot_all.sbatch        # RTX 2080 Ti nodes only
+#   sbatch --nodelist=gnode057 slurm/pilot_all.sbatch           # a specific node
 #SBATCH --job-name=sp-pilot
 #SBATCH -A research
 #SBATCH --qos=medium
+#SBATCH -p u22
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=40
 #SBATCH --gres=gpu:4

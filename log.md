@@ -116,3 +116,6 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
 - torch 2.5.1+cu118, numpy 2.2.6
 - glibc: glibc 2.34
 >>>>>>> 21c2cfce7f123d272389dccfe61e0115b712109e
+- `sinfo -s`: partitions u22 (default, GPU, gnode001–092, no time limit), u22-cpu,
+  ihub, plafnet2, rrc. `sacctmgr`: account research, QoS medium (default medium).
+- Set `#SBATCH -p u22` in the GPU job scripts and `-p u22-cpu` in `summarise.sbatch`.
