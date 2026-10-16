@@ -94,3 +94,20 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
   SIGPIPE under `set -o pipefail`, which silently killed the script. Fixed (uses
   `getconf GNU_LIBC_VERSION` now). glibc 2.34 means the login node is newer than the
   Ubuntu 18.04 the Ada guide describes.
+
+## 2026-10-16 — Ada environment setup, second attempt (login node ada-gw1)
+
+- command: `bash slurm/setup_ada.sh` — completed.
+- glibc 2.34; no GPU on the login node.
+- Python 3.12.14 | torch 2.5.1+cu118 (CUDA 11.8) | torchvision 0.20.1+cu118 | numpy 2.2.6 |
+  scipy 1.15.3 | sklearn 1.6.1 | skimage 0.25.2 (torch download ~4 min).
+- MNIST train 54,000; ResNet-18 weights hash f37072fd (correct).
+- Unit tests on CPU: **73 passed**, 3 warnings (torch.load `weights_only` FutureWarning;
+  fixed afterwards by passing `weights_only=True`), 4 min 7 s. This is the first run of
+  the pilot-code tests (`test_metrics.py`, `test_zoo.py`) — all pass.
+
+## 2026-10-16 — Ada: first `sbatch slurm/test.sbatch`
+
+- `sbatch: error: invalid partition specified: short` — the Ada guide's partitions are
+  out of date. Removed every `#SBATCH -p` line (jobs use the default partition; override
+  with `sbatch -p ...`). Waiting for `sinfo -s` output to choose the right partition.

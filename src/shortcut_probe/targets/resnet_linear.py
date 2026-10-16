@@ -131,5 +131,5 @@ class ResNetLinearTarget(Target):
         torch.save({k: v.cpu() for k, v in self.head.state_dict().items()}, path / STATE_FILE)
 
     def _load_state(self, path: Path) -> None:
-        self.head.load_state_dict(torch.load(path / STATE_FILE, map_location=self.device))
+        self.head.load_state_dict(torch.load(path / STATE_FILE, map_location=self.device, weights_only=True))
         self.head.eval()

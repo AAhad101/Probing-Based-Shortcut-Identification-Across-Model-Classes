@@ -13,8 +13,8 @@ _Last updated: 2026-10-16_
 |---|---|
 | Datasets (colour + LSB, 5 paired classes, TEST-A/B/C) | ✅ done, all checks pass |
 | Target models (CNN, MLP, ResNet-18 linear, LR, SVM) | ✅ done, verified on real MNIST (Mac) |
-| Pilot code (metrics, zoo runner, launcher, summaries) | 🟡 written, **not yet run or tested** |
-| Ada (cluster) job scripts | 🟡 written, not yet run |
+| Pilot code (metrics, zoo runner, launcher, summaries) | ✅ unit tests pass (Ada, 73/73); not yet run at scale |
+| Ada (cluster) environment + job scripts | ✅ setup done on Ada; ⬜ `test.sbatch` next |
 | Pilot Stage 1 — can each model learn each cue? | ⬜ |
 | Pilot Stage 2 — reliance vs ρ → choose ρ grid | ⬜ |
 | Probes, descriptors, mini detector (Stage 3) | ⬜ |
@@ -52,7 +52,7 @@ _Last updated: 2026-10-16_
 
 ## Next steps
 
-1. Push the code to the cluster (git), run `bash slurm/setup_ada.sh` on the login node.
+1. ~~Push code to Ada, `bash slurm/setup_ada.sh`~~ ✅ done (73 tests pass).
 2. `sbatch slurm/test.sbatch` → unit tests + a tiny parallel run on a GPU node.
 3. `sbatch slurm/pilot_all.sbatch` (Stage 1 then Stage 2 in one job), or the two stages separately.
 4. Read `results/pilot_stage2/summary.md` and the reliance-vs-ρ plots; pick the ρ grid.
@@ -65,3 +65,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 |---|---|---|---|---|---|
 | 2026-10-16 | mac | Stage 0 data checks | done | – | log.md |
 | 2026-10-16 | mac | Module A smoke test + LSB verification | done | 10 + 11 | log.md |
+| 2026-10-16 | ada-gw1 | Ada environment setup (`setup_ada.sh`) | done | 73 tests passed | log.md |

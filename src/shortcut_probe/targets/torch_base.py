@@ -87,7 +87,7 @@ class TorchTarget(Target):
         torch.save({k: v.cpu() for k, v in self.net.state_dict().items()}, path / STATE_FILE)
 
     def _load_state(self, path: Path) -> None:
-        self.net.load_state_dict(torch.load(path / STATE_FILE, map_location=self.device))
+        self.net.load_state_dict(torch.load(path / STATE_FILE, map_location=self.device, weights_only=True))
         self.net.eval()
 
 

@@ -113,7 +113,10 @@ Code style
 - Smoke test (README "Results"): all targets train/predict/save/load on real MNIST. CNN
   needs input standardisation to learn LSB reliably (now default). Frozen ResNet-18
   barely sees LSB (cue-only 0.26) — open design question for the pilot.
-- Pilot code written but **not yet run or tested** (user asked for code only):
+- Ada env set up (`setup_ada.sh` ok; torch 2.5.1+cu118); all 73 tests pass there,
+  including the pilot-code tests. Next: `sbatch slurm/test.sbatch`, then
+  `sbatch slurm/pilot_all.sbatch`.
+- Pilot code (written on mac, tested on Ada):
   `eval/metrics.py`, `zoo/{spec,run,precompute,launch,pilot}.py`, `scripts/pilot.py`,
   `scripts/summarise_pilot.py`, `tests/test_metrics.py`, `tests/test_zoo.py`.
 - Next: run `uv run pytest -q` and fix failures; small `--inline` smoke run; then pilot

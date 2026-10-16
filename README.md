@@ -30,10 +30,10 @@ relies on it**?
 | Pilot Stage 0 — data checks | Member 1 | ✅ passing |
 | Targets (module A): interface, CNN, MLP, ResNet-18 linear probe, LR, SVM, feature cache | Member 1 | ✅ done, tested |
 | Shared torch training loop | Member 1 | ✅ done |
-| Metrics (acc A/B/C, reliance, cue-following) | Member 1 | 🟡 written, not yet tested |
-| Ada (SLURM) job scripts | Member 1 | 🟡 written, not yet run |
+| Metrics (acc A/B/C, reliance, cue-following) | Member 1 | ✅ tested |
+| Ada (SLURM) environment + job scripts | Member 1 | ✅ setup done; test job next |
 | Pilot Stage 1 — cue-only learnability | Member 1 | ⬜ |
-| Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | 🟡 written, not yet tested |
+| Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | ✅ unit-tested; not run at scale |
 | Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ⬜ |
 | Random probes + descriptors | Member 2 | ⬜ |
 | Meta-classifier (LR) + entropy-only control | Member 2 | ⬜ |
@@ -190,15 +190,17 @@ uv run python scripts/summarise_pilot.py --stage 2
 [Ada user guide](https://hpc.iiit.ac.in/wiki/index.php?title=Ada_User_Guide). Nodes:
 4 GPUs (GTX 1080 Ti on gnode01–40, RTX 2080 Ti on gnode43–92), 40 CPUs, 128 GB RAM,
 Ubuntu 18.04. Account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
-jobs per user, 4-day walltime. Partition `short` (≤ 6 h) for tests, `long` for real runs.
+jobs per user, 4-day walltime. The guide's partitions (`short`, `long`) do **not** exist on
+the current cluster, so the job scripts set no partition (cluster default); pick one with
+`sbatch -p <partition> ...` after checking `sinfo -s`.
 
 ```bash
 # once, on the login node (internet), from the project root:
 bash slurm/setup_ada.sh                 # .venv (py3.12, torch 2.5.1+cu118), MNIST, ResNet weights, tests
 # then submit from the project root:
-sbatch slurm/test.sbatch                # GPU check + tests + tiny parallel run  (short, 1 GPU)
-sbatch slurm/pilot_stage1.sbatch        # 39 models   (long, 4 GPUs, 40 CPUs, ≤ 6 h)
-sbatch slurm/pilot_stage2.sbatch        # 270 models  (long, 4 GPUs, 40 CPUs, ≤ 1 day)
+sbatch slurm/test.sbatch                # GPU check + tests + tiny parallel run  (1 GPU, ≤ 1 h)
+sbatch slurm/pilot_stage1.sbatch        # 39 models   (4 GPUs, 40 CPUs, ≤ 6 h)
+sbatch slurm/pilot_stage2.sbatch        # 270 models  (4 GPUs, 40 CPUs, ≤ 1 day)
 sbatch slurm/pilot_all.sbatch           # stage 1 then stage 2 in one job (≤ 1.5 days)
 sbatch --export=ALL,STAGE=2 slurm/summarise.sbatch   # re-summarise only
 squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out

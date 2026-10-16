@@ -7,7 +7,6 @@
 #SBATCH --job-name=sp-test
 #SBATCH -A research
 #SBATCH --qos=medium
-#SBATCH -p short
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
 #SBATCH --gres=gpu:1
