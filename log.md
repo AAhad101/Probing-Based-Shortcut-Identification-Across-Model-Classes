@@ -111,3 +111,8 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
 - `sbatch: error: invalid partition specified: short` — the Ada guide's partitions are
   out of date. Removed every `#SBATCH -p` line (jobs use the default partition; override
   with `sbatch -p ...`). Waiting for `sinfo -s` output to choose the right partition.
+## 2026-10-16 23:02 — Ada environment setup (ada-gw1.iiit.ac.in)
+
+- torch 2.5.1+cu118, numpy 2.2.6
+- glibc: glibc 2.34
+>>>>>>> 21c2cfce7f123d272389dccfe61e0115b712109e
