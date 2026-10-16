@@ -3,6 +3,8 @@
 SMAI course project — Kaushik Yadala & Abdul Ahad Shoeb.
 Proposal: [`SMAI_Proposal_Abdul_Kaushik.pdf`](SMAI_Proposal_Abdul_Kaushik.pdf).
 Agent instructions and handoff log: [`CLAUDE.md`](CLAUDE.md).
+**Progress and results at a glance: [`progress.md`](progress.md)**; full output of every
+run: [`log.md`](log.md).
 
 ## Idea
 
@@ -29,6 +31,7 @@ relies on it**?
 | Targets (module A): interface, CNN, MLP, ResNet-18 linear probe, LR, SVM, feature cache | Member 1 | ✅ done, tested |
 | Shared torch training loop | Member 1 | ✅ done |
 | Metrics (acc A/B/C, reliance, cue-following) | Member 1 | 🟡 written, not yet tested |
+| Ada (SLURM) job scripts | Member 1 | 🟡 written, not yet run |
 | Pilot Stage 1 — cue-only learnability | Member 1 | ⬜ |
 | Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | 🟡 written, not yet tested |
 | Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ⬜ |
@@ -59,6 +62,9 @@ uv run python scripts/check_data.py    # downloads MNIST once, runs checks, writ
 configs/
   data.yaml            dataset settings: classes, palette, LSB pattern, val size, seed
   mappings.yaml        4 fixed class->cue mappings (generated; do not edit by hand)
+slurm/                 Ada cluster: setup_ada.sh, env.sh, *.sbatch job scripts (see below)
+log.md                 full output of every run (Ada jobs append automatically)
+progress.md            curated status, key results, decisions, run history
 scripts/
   make_mappings.py     generate mappings.yaml (refuses to overwrite without --force)
   check_data.py        Stage 0 checks + preview images in artifacts/previews/
@@ -179,6 +185,37 @@ uv run python scripts/summarise_pilot.py --stage 2
 | `mean_confidence_b`, `mean_entropy_b`, `nll_*`, `per_class_acc_b` | calibration / confidence |
 | cue-only runs: `cue_only_acc`, `cue_removed_acc`, `follows_swapped_cue` | Stage 1 checks |
 
+## Running on the Ada cluster (SLURM)
+
+[Ada user guide](https://hpc.iiit.ac.in/wiki/index.php?title=Ada_User_Guide). Nodes:
+4 GPUs (GTX 1080 Ti on gnode01–40, RTX 2080 Ti on gnode43–92), 40 CPUs, 128 GB RAM,
+Ubuntu 18.04. Account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
+jobs per user, 4-day walltime. Partition `short` (≤ 6 h) for tests, `long` for real runs.
+
+```bash
+# once, on the login node (internet), from the project root:
+bash slurm/setup_ada.sh                 # .venv (py3.12, torch 2.5.1+cu118), MNIST, ResNet weights, tests
+# then submit from the project root:
+sbatch slurm/test.sbatch                # GPU check + tests + tiny parallel run  (short, 1 GPU)
+sbatch slurm/pilot_stage1.sbatch        # 39 models   (long, 4 GPUs, 40 CPUs, ≤ 6 h)
+sbatch slurm/pilot_stage2.sbatch        # 270 models  (long, 4 GPUs, 40 CPUs, ≤ 1 day)
+sbatch slurm/pilot_all.sbatch           # stage 1 then stage 2 in one job (≤ 1.5 days)
+sbatch --export=ALL,STAGE=2 slurm/summarise.sbatch   # re-summarise only
+squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
+```
+
+- **Ada uses its own environment**: Ubuntu 18.04 (glibc 2.27) cannot run the Mac's torch
+  2.14 / numpy 2.5 wheels, so `setup_ada.sh` installs pinned older versions
+  (`slurm/requirements-ada.txt`, torch 2.5.1 CUDA 11.8). On Ada run `.venv/bin/python`,
+  never `uv run` / `uv sync` (they would reinstall from `uv.lock`).
+- Jobs write model outputs to `artifacts/` in the project (home directory) and the feature
+  cache to node-local `/ssd_scratch/$USER` (recomputed per node, a few minutes).
+- Every job appends its header, exit status and full output to `log.md` and a row to the
+  run-history table in `progress.md`. Raw SLURM output: `logs/slurm/` (not committed).
+- Pilot jobs resume when resubmitted. Worker counts: `JOBS_PER_GPU` (default 2),
+  `CPU_WORKERS` (default 8), `THREADS` (default 2), e.g.
+  `JOBS_PER_GPU=3 sbatch slurm/pilot_stage2.sbatch`.
+
 ## Design decisions
 
 Data
@@ -266,6 +303,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-16** — `slurm/pilot_all.sbatch` (both pilot stages in one job); `run_pilot.sh`
+  now defines a `run_pilot <stage>` function.
+- **2026-10-16** — Ada SLURM scripts (`slurm/`), `log.md`, `progress.md` (not yet run).
 - **2026-10-16** — Pilot code written (not yet run or tested): `eval/metrics.py`,
   `zoo/` (spec, run, precompute, launch, pilot), `scripts/pilot.py`,
   `scripts/summarise_pilot.py`, `tests/test_metrics.py`, `tests/test_zoo.py`;

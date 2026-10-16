@@ -1,0 +1,14 @@
+# Python packages for the Ada cluster (Ubuntu 18.04, glibc 2.27, old NVIDIA driver).
+# Pinned to versions that still ship manylinux2014 (glibc 2.17) wheels. torch /
+# torchvision are installed separately from the CUDA 11.8 index by setup_ada.sh
+# (cu118 builds run on drivers >= 450 and support both GTX 1080 Ti and RTX 2080 Ti).
+# The Mac uses pyproject.toml + uv.lock instead; keep the two roughly in step.
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.6.1
+scikit-image==0.25.2
+matplotlib==3.10.3
+pyyaml==6.0.2
+joblib==1.5.1
+threadpoolctl==3.6.0
+pytest==8.3.5

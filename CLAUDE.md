@@ -19,6 +19,13 @@ a pilot stage or produces results:
 2. Update this file if a rule, invariant, command or the current state changed.
 3. Add an entry to the **Handoff log** below.
 
+After anything is **run** (checks, training, pilot stages, zoo):
+4. `log.md`: append a dated section with the command, machine and the full output /
+   result tables (Ada jobs do this automatically; add runs done by hand).
+5. `progress.md`: update the status table, key results (with interpretation), open
+   decisions and next steps, and add a row to the run-history table (Ada jobs add the
+   row automatically; you still update the interpretation).
+
 Keep this file short: rules and current state only. History goes in the README changelog.
 
 ## Machines
@@ -26,7 +33,7 @@ Keep this file short: rules and current state only. History goes in the README c
 | Name | Hardware | Use for |
 |---|---|---|
 | `mac` | MacBook (CPU / Apple MPS), sandboxed Claude Code | code, tests, small runs, docs |
-| `cluster` | 4x NVIDIA RTX 2080 Ti (11 GB each, CUDA) | zoo training, pilot runs, feature caching |
+| `cluster` | IIIT Ada (SLURM): nodes of 4x GTX 1080 Ti or RTX 2080 Ti, 40 CPUs, 128 GB, Ubuntu 18.04 | zoo training, pilot runs |
 
 The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
 cache, model weights, features, previews); it is gitignored. Results that other agents
@@ -45,6 +52,13 @@ uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + preview
   `~/.cache` and `~/.matplotlib` are not writable there. If an unrelated venv is active,
   uv warns about `VIRTUAL_ENV`; it is harmless (or run `deactivate`).
 - MNIST is downloaded once to `artifacts/mnist/mnist.npz` (mirrors in `data/base.py`).
+- **Ada (`cluster`)**: one-time `bash slurm/setup_ada.sh` on the login node, then submit
+  `slurm/*.sbatch` from the project root (see README "Running on the Ada cluster"). Ada
+  has its own pinned env (`slurm/requirements-ada.txt`, torch 2.5.1+cu118) because
+  Ubuntu 18.04 cannot run the lock file's wheels: use `.venv/bin/python` there, **never
+  `uv run` / `uv sync`**. Code must keep working with those older versions (torch 2.5,
+  numpy 2.2, sklearn 1.6, skimage 0.25). Account `research`, QoS `medium`: max 4 GPUs /
+  40 CPUs per user.
 - ResNet-18 ImageNet weights come from torch hub (`$TORCH_HOME/hub/checkpoints/`). In the
   `mac` sandbox torch's own download gets corrupted by the proxy (hash mismatch); fetch
   `https://download.pytorch.org/models/resnet18-f37072fd.pth` with curl into that folder
@@ -110,6 +124,9 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-16 · mac** — Added Ada SLURM scripts (`slurm/`), `log.md` (full run output,
+  Mac runs back-filled) and `progress.md` (curated status + run history). Not run. Next:
+  user pushes to Ada, runs `setup_ada.sh`, `sbatch slurm/test.sbatch`.
 - **2026-10-16 · mac** — Wrote the pilot code (metrics, zoo runner/launcher, pilot spec
   lists, pilot + summary scripts, tests). Nothing run yet, by request — the new tests
   have never been executed. Next agent: `uv run pytest -q`, fix, then
