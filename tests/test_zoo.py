@@ -38,6 +38,9 @@ def test_pilot_spec_lists():
     assert len(s2) == 270 and len({s.id for s in s2}) == 270
     assert {s.mapping_id for s in s2} == {0, 1, 2}
     assert all(s.seed >= 100 for s in s1 + s2)
+    topup = stage2_specs(rhos=(0.995, 0.998, 0.999))
+    assert len(topup) == 90 and not {s.id for s in topup} & {s.id for s in s2}
+    assert "colour_svm_m2_r0.995_s102" in {s.id for s in topup}
 
 
 def test_run_one_writes_record_and_resumes(builder, tmp_path):

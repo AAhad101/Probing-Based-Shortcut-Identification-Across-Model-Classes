@@ -128,6 +128,16 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-17 · mac** — Wrote the ρ top-up (`slurm/pilot_topup.sbatch`, `pilot.py --rhos`),
+  summary zoom plot + hp_* CSV columns, `scripts/show_hparams.py`. Colour-SVM spread
+  explained by hyperparameters (progress.md); fix on hold, ρ = 1.0 decision on hold. Next:
+  user runs `sbatch -C 2080ti slurm/pilot_topup.sbatch` on Ada.
+- **2026-10-17 · mac** — Pilot Stages 1+2 done on Ada (job 24432, 309/309 ok, ~45 min).
+  Analysis in `progress.md`: reliance ≈ 0 below ρ 0.8, rises sharply 0.9→1.0, biggest jump
+  between 0.99 and 1.0 (unsampled); LSB LR/SVM rely far more than CNN/MLP; ResNet never
+  uses LSB; colour SVM very seed-dependent. Next: user decides on a top-up sweep at ρ
+  0.995/0.998/0.999 before fixing the zoo ρ grid; then probes/descriptors/mini detector.
+
 - **2026-10-16 · mac** — Added Ada SLURM scripts (`slurm/`), `log.md` (full run output,
   Mac runs back-filled) and `progress.md` (curated status + run history). Not run. Next:
   user pushes to Ada, runs `setup_ada.sh`, `sbatch slurm/test.sbatch`.

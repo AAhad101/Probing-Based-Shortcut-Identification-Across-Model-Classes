@@ -704,3 +704,12 @@ written to results/pilot_stage2
 ```
 
 </details>
+
+## 2026-10-17 — Pilot hyperparameter check (Mac, no training)
+
+- Reproduced LR/SVM hyperparameters for seeds 100–102 with `sample_hparams` and matched
+  them to the Stage 2 results. Colour SVM spread is explained by `gamma_scale` / C / HOG
+  size (seed 102: ppc 4, gamma_scale 2.58, C 0.17 → reliance 0.03 at every ρ). LR seeds are
+  consistent (LSB LR identical across seeds). Details in progress.md.
+- Added the ρ top-up job and summary zoom plot; tested the summary + `show_hparams.py` on
+  run folders rebuilt from `results/pilot_stage2/runs.csv` (fake extra ρ) — both work.

@@ -5,57 +5,115 @@ Full outputs of every run are in [`log.md`](log.md); code/design docs in
 [`README.md`](README.md). **Update this file after every run** (agents: see `CLAUDE.md`).
 The run-history table at the bottom gets a row automatically from every Ada job.
 
-_Last updated: 2026-10-16_
+_Last updated: 2026-10-17_
 
 ## Where we are
 
 | Step | Status |
 |---|---|
 | Datasets (colour + LSB, 5 paired classes, TEST-A/B/C) | ✅ done, all checks pass |
-| Target models (CNN, MLP, ResNet-18 linear, LR, SVM) | ✅ done, verified on real MNIST (Mac) |
-| Pilot code (metrics, zoo runner, launcher, summaries) | ✅ unit tests pass (Ada, 73/73); not yet run at scale |
-| Ada (cluster) environment + job scripts | ✅ setup done on Ada; ⬜ `test.sbatch` next |
-| Pilot Stage 1 — can each model learn each cue? | ⬜ |
-| Pilot Stage 2 — reliance vs ρ → choose ρ grid | ⬜ |
+| Target models (CNN, MLP, ResNet-18 linear, LR, SVM) | ✅ done |
+| Pilot code + Ada environment/job scripts | ✅ working (309/309 pilot models ran, 0 failures) |
+| Pilot Stage 1 — can each model learn each cue? | ✅ done (job 24432) |
+| Pilot Stage 2 — reliance vs ρ | ✅ done (job 24432) → ρ grid needs a small top-up sweep above 0.99 |
 | Probes, descriptors, mini detector (Stage 3) | ⬜ |
 | Full zoo (4,000 models) | ⬜ |
 | Detector experiments, report | ⬜ |
 
-## Key results so far (Mac, small runs — not pilot results yet)
+## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
 
-**Which models can learn which cue** (cue-only data: only the cue predicts the label; chance = 0.2):
+### Stage 1 — can each model learn each cue? (cue-only data, chance 0.2, 3 seeds)
 
 | Target | Colour | LSB |
 |---|---|---|
-| CNN | ✅ 1.00 | ✅ 1.00 (needs per-pixel input standardisation; now default) |
-| MLP | ✅ 1.00 | ✅ 1.00 |
-| LR (colour: HOG + histogram; LSB: raw pixels) | ✅ 1.00 | ✅ 1.00 |
-| SVM (same features) | ✅ 1.00 | ✅ 0.99 |
-| ResNet-18 linear probe (frozen) | ✅ 1.00 | ❌ 0.26 (barely sees LSB) |
+| CNN (standardised, default) | ✅ 1.000 | ✅ 1.000 |
+| CNN without standardisation | ✅ 1.000 | ❌ 0.35 ± 0.19 |
+| MLP | ✅ 1.000 | ✅ 0.999 |
+| LR (colour: HOG + hist; LSB: raw) | ✅ 1.000 | ✅ 1.000 |
+| LR on HOG (LSB negative control) | – | 0.30 (near chance ✅) |
+| SVM | ✅ 0.989 | ✅ 0.995 |
+| ResNet-18 linear probe | ✅ 1.000 | ⚠️ 0.41 ± 0.14 (partial) |
 
-- **They really use the cue**: zeroing the LSB drops every LSB-capable model to chance
-  (0.20), and writing another cue's pattern into the same images makes them follow it
-  99–100% of the time (CNN: 5 seeds; LR, SVM: 2 seeds; full training set).
-- **Why LSB is learnable**: per-pixel standardisation scales near-constant background
-  pixels up, so the ±1/255 bit becomes a large feature. LSB learnability depends on
-  preprocessing, not only on architecture — worth stating in the report.
-- **HOG negative control works**: HOG-LR on LSB cue-only reaches only 0.26.
-- **Shortcut use at ρ = 0.95** (one seed, 6k subset): reliance ranges from ~0.10 (CNN,
-  colour LR) to 0.70 (LSB SVM); ResNet on LSB ≈ 0.
-- **Speed (Mac)**: CNN 41–169 s per model on full data; LR 1–2 s; SVM 10–13 s.
+- Removing the cue drops every model to chance (0.19–0.21) and a swapped cue is followed
+  exactly as often as the cue-only accuracy → the models read the cue, nothing else.
+- Confirms the design: CNNs need per-pixel standardisation to see LSB; HOG barely sees it.
+- New: with the full training set the frozen ResNet gets **partway** on LSB when the cue is
+  the *only* signal (0.41), but see Stage 2 — with digits available it ignores LSB.
+
+### Stage 2 — reliance (acc A − acc B) vs ρ (3 seeds, 270 models)
+
+![reliance vs rho](results/pilot_stage2/reliance_vs_rho.png)
+
+Mean reliance (max possible is 0.8 = 1.0 − chance 0.2):
+
+| | ρ=0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| colour cnn | 0.02 | 0.03 | 0.04 | 0.11 | 0.21 | 0.80 |
+| colour lr / mlp / resnet | 0.04–0.05 | 0.07–0.08 | 0.11–0.14 | 0.19–0.25 | 0.26–0.34 | 0.77–0.79 |
+| colour svm | 0.03 | 0.04 | 0.07 | 0.12 ± 0.07 | 0.17 ± 0.11 | 0.40 ± 0.31 |
+| lsb cnn | 0.01 | 0.02 | 0.06 | 0.09 | 0.15 | 0.80 |
+| lsb mlp | 0.03 | 0.06 | 0.12 | 0.22 | 0.33 | 0.79 |
+| lsb lr | 0.13 | 0.22 | 0.32 | 0.44 | 0.53 | 0.80 |
+| lsb svm | 0.09 | 0.19 | 0.35 | 0.57 | 0.67 | 0.78 |
+| lsb resnet | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.02 |
+
+What this means:
+1. **Sanity checks pass**: ρ = 0.2 gives reliance 0.00 everywhere; ρ = 1 gives ≈ 0.8 (models
+   ignore the digit entirely: acc B = 0.20, TEST-C cue-follow ≈ 1.0).
+2. **Reliance stays small until ρ ≈ 0.9 and then shoots up.** Below 0.8 models barely use the
+   cue (≤ 0.05, except LSB LR/SVM). All the interesting variation is in **0.9 – 1.0**, and the
+   biggest jump is **between 0.99 and 1.0** (e.g. colour CNN 0.21 → 0.80), where we have no
+   data yet.
+3. **Model classes differ a lot, and differently per cue.** On colour all classes behave
+   similarly; on LSB the linear/kernel models (LR, SVM) lean on the cue far more than
+   CNN/MLP at the same ρ. Good for the project: reliance is not just a function of ρ.
+4. **ResNet never uses LSB** (≤ 0.04 at every ρ) → a clean "cannot use the cue" model class.
+   With the digits available it ignores the faint LSB signal it partly found in Stage 1.
+5. **Colour SVM depends heavily on its hyperparameters**: seed 102 has reliance ≈ 0.03 even
+   at ρ = 1 (acc A 0.94 — it relies on the digit and largely ignores colour), seed 100 ≈ 0.78.
+   Fine for zoo diversity, but it makes the colour-SVM reliance labels noisy.
+6. **Clean accuracy (ρ = 0.2)**: CNN 0.99, MLP 0.97, ResNet 0.95–0.96, colour LR 0.96,
+   SVM 0.93–0.95, LSB raw-pixel LR 0.88.
+
+### Timing (2080 Ti node)
+
+Whole pilot (309 models incl. feature precomputation) took **≈ 45 min** on one node.
+Per model: MLP ~12 s, ResNet head ~22 s, CNN ~31 s (GPU); LR ~60 s, SVM ~62 s (CPU).
+Extrapolated full zoo (4,000 models): ≈ 14 GPU-worker-hours / 8 workers ≈ 2 h and ≈ 27
+CPU-worker-hours / 8 workers ≈ 3.5 h → **≈ 4 h on one node**; CPU (LR/SVM) is the bottleneck.
 
 ## Open decisions
 
-1. **ResNet target and LSB** — keep as "a model class that cannot use the cue"
-   (recommended), or add per-pixel standardisation / fine-tune the last block?
-2. **ρ grid for the zoo** — 5 values per family, chosen from Stage 2's reliance curves.
+(Full context and options for each are in README.md → *Open decisions*.)
+
+1. **ρ grid for the zoo** (5 values, same for both families so cross-family transfer is
+   comparable). The pilot says the range must be ~0.9–1.0 and that we need data between
+   0.99 and 1.0. **Recommended next step:** a small top-up sweep at ρ ∈ {0.995, 0.998, 0.999}
+   (90 models, ~15 min), then choose — likely something like {0.9, 0.95, 0.98, 0.99, 0.995}
+   or with 0.998 / 1.0 at the top.
+   - Whether to include ρ = 1.0: it gives "fully shortcut" models (reliance 0.8) but the
+     cue is perfectly predictive there, which is a qualitatively different regime.
+2. **ResNet target** — pilot supports keeping it unchanged as the "cannot use LSB" class.
+3. **Colour SVM noise** — explained (not a bug): seeds with a narrow RBF kernel
+   (`gamma_scale` 2.3–2.6) learn the digit shape instead of the colour; seed 102 also has the
+   largest HOG (1,728 dims vs 64 colour-histogram dims) and strong regularisation (C 0.17),
+   so it never takes the shortcut (reliance 0.03 even at ρ = 1, clean acc 0.913).
+
+   | seed | HOG cell | gamma_scale | C | reliance ρ=0.99 / 1 |
+   |---|---|---|---|---|
+   | 100 | 7 | 0.53 | 1.9 | 0.31 / 0.78 |
+   | 101 | 7 | 2.31 | 9.1 | 0.17 / 0.39 |
+   | 102 | 4 | 2.58 | 0.17 | 0.03 / 0.03 |
+
+   Options: keep as genuine diversity, or narrow `gamma_scale` to ~0.3–1.5. **On hold.**
 
 ## Next steps
 
-1. ~~Push code to Ada, `bash slurm/setup_ada.sh`~~ ✅ done (73 tests pass).
-2. `sbatch slurm/test.sbatch` → unit tests + a tiny parallel run on a GPU node.
-3. `sbatch slurm/pilot_all.sbatch` (Stage 1 then Stage 2 in one job), or the two stages separately.
-4. Read `results/pilot_stage2/summary.md` and the reliance-vs-ρ plots; pick the ρ grid.
+1. **Run the top-up sweep:** `sbatch -C 2080ti slurm/pilot_topup.sbatch` (90 models, ρ
+   0.995 / 0.998 / 0.999; results merge into `results/pilot_stage2/`, see the new
+   `reliance_vs_rho_zoom.png`). Then choose the 5-value ρ grid. (ρ = 1.0 decision on hold.)
+2. Build probes, descriptors and the mini detector (Stage 3) on the pilot models.
+3. Full zoo (~4 h on one node).
 
 ## Run history
 

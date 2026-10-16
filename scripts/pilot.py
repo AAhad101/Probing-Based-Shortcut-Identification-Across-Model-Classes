@@ -7,6 +7,8 @@ Mac / quick check:
     uv run python scripts/pilot.py --stage 1 --kinds lr --families lsb --inline
 Plan only:
     uv run python scripts/pilot.py --stage 2 --dry-run
+Extra rho values for Stage 2 (added to the same stage2 folder and summary):
+    uv run python scripts/pilot.py --stage 2 --rhos 0.995 0.998 0.999 ...
 
 Re-running the same command resumes: finished models (metrics.json present) are skipped.
 Outputs: <out>/stage<N>/<model id>/{model/, metrics.json}, <out>/stage<N>/runs.jsonl.
@@ -32,6 +34,7 @@ def main() -> None:
     p.add_argument("--families", nargs="*", default=None)
     p.add_argument("--kinds", nargs="*", default=None)
     p.add_argument("--seeds", type=int, nargs="*", default=None)
+    p.add_argument("--rhos", type=float, nargs="*", default=None, help="stage 2 only: rho values to run")
     p.add_argument("--limit", type=int, default=None, help="only the first N specs (smoke test)")
     p.add_argument("--inline", action="store_true", help="run sequentially in this process")
     p.add_argument("--overwrite", action="store_true", help="retrain finished models")
@@ -42,6 +45,10 @@ def main() -> None:
     kwargs = {"num_mappings": num_mappings}
     if args.seeds:
         kwargs["seeds"] = tuple(args.seeds)
+    if args.rhos:
+        if args.stage != 2:
+            p.error("--rhos only applies to --stage 2")
+        kwargs["rhos"] = tuple(args.rhos)
     specs = STAGES[args.stage](**kwargs)
     if args.families:
         specs = [s for s in specs if s.family in args.families]
