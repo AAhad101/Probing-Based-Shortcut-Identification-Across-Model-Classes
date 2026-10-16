@@ -9,13 +9,13 @@
 # and the ResNet-18 weights into artifacts/, and runs the unit tests on CPU.
 #
 # On Ada never use `uv run` / `uv sync`: they would replace this environment with the
-# Mac lock file (torch 2.14), which does not run on Ubuntu 18.04. Use .venv/bin/python.
+# Mac lock file (torch 2.14, needs a recent NVIDIA driver). Use .venv/bin/python.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROJECT=$(pwd)
 
 echo "== system"
-ldd --version | head -1
+echo "glibc: $(getconf GNU_LIBC_VERSION 2>/dev/null || echo unknown)"
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null || echo "(no GPU on this node)"
 
 echo "== uv"
@@ -64,6 +64,6 @@ SHORTCUT_DEVICE=cpu "$PY" -m pytest -q || echo "!! some tests failed -- see abov
     echo "## $(date '+%Y-%m-%d %H:%M') — Ada environment setup ($(hostname))"
     echo
     echo "- $("$PY" -c 'import torch, numpy; print(f"torch {torch.__version__}, numpy {numpy.__version__}")')"
-    echo "- glibc: $(ldd --version | head -1)"
+    echo "- glibc: $(getconf GNU_LIBC_VERSION 2>/dev/null || echo unknown)"
 } >> log.md
 echo "setup done. Next: sbatch slurm/test.sbatch"

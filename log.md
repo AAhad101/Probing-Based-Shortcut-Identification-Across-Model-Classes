@@ -87,3 +87,10 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
 ```
 
 - Both solvers converged without warnings.
+
+## 2026-10-16 — Ada login node: first `bash slurm/setup_ada.sh` attempt
+
+- Printed `ldd (GNU libc) 2.34`, then stopped: `ldd --version | head -1` exits with
+  SIGPIPE under `set -o pipefail`, which silently killed the script. Fixed (uses
+  `getconf GNU_LIBC_VERSION` now). glibc 2.34 means the login node is newer than the
+  Ubuntu 18.04 the Ada guide describes.
