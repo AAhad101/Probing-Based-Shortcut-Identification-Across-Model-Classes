@@ -94,3 +94,8 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
   SIGPIPE under `set -o pipefail`, which silently killed the script. Fixed (uses
   `getconf GNU_LIBC_VERSION` now). glibc 2.34 means the login node is newer than the
   Ubuntu 18.04 the Ada guide describes.
+
+## 2026-10-16 23:02 — Ada environment setup (ada-gw1.iiit.ac.in)
+
+- torch 2.5.1+cu118, numpy 2.2.6
+- glibc: glibc 2.34
