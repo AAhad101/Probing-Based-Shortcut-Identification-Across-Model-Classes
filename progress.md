@@ -66,3 +66,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-16 | mac | Stage 0 data checks | done | – | log.md |
 | 2026-10-16 | mac | Module A smoke test + LSB verification | done | 10 + 11 | log.md |
 | 2026-10-16 | ada-gw1 | Ada environment setup (`setup_ada.sh`) | done | 73 tests passed | log.md |
+| 2026-10-16 23:12 | 24424 | Ada test job | done | 4 ok, 0 failed | log.md (job 24424) |

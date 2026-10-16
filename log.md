@@ -119,3 +119,57 @@ svm  101  {'n_components': 1000, 'gamma_scale': 0.    0.991        0.203        
 - `sinfo -s`: partitions u22 (default, GPU, gnode001–092, no time limit), u22-cpu,
   ihub, plafnet2, rrc. `sacctmgr`: account research, QoS medium (default medium).
 - Set `#SBATCH -p u22` in the GPU job scripts and `-p u22-cpu` in `summarise.sbatch`.
+
+## 2026-10-16 23:09 — Ada test job (job 24424)
+
+- node: gnode042; GPUs: 0; CPUs: 10
+- GPU model: 1 NVIDIA GeForce GTX 1080 Ti
+- git commit: 5d58e79
+- command: `slurm/test.sbatch`
+- finished: 2026-10-16 23:12, 3 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU check
+Fri Oct 16 23:09:08 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.211.01             Driver Version: 570.211.01     CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1080 Ti     Off |   00000000:02:00.0 Off |                  N/A |
+| 27%   44C    P0             59W /  250W |       0MiB /  11264MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+torch 2.5.1+cu118 | CUDA available: True
+  cuda:0 NVIDIA GeForce GTX 1080 Ti capability (6, 1)
+matmul ok: True
+== unit tests
+........................................................................ [ 98%]
+.                                                                        [100%]
+73 passed in 26.49s
+== tiny parallel pilot run
+4 to run (2 GPU, 2 CPU), 0 already done; by kind {'cnn': 2, 'lr': 2}
+precomputing fixed-extractor features ...
+  features hog_ppc7_o9_b4 / lsb / train: done
+  features hog_ppc7_o9_b4 / lsb / val: done
+  features hog_ppc7_o9_b4 / lsb / test_a: done
+[cpu] ok     lsb_lr_m0_cueonly_s100                            9.8s  cue_only 1.000 removed 0.198
+[cpu] ok     lsb_lr_m0_cueonly_s100_hogctrl                   22.3s  cue_only 0.303 removed 0.205
+[cuda:0] ok     lsb_cnn_m0_cueonly_s100_nostd                    30.1s  cue_only 0.211 removed 0.211
+[cuda:0] ok     lsb_cnn_m0_cueonly_s100                          30.1s  cue_only 1.000 removed 0.210
+finished in 0.6 min: {'ok': 4}
+```
+
+</details>
