@@ -713,3 +713,218 @@ written to results/pilot_stage2
   consistent (LSB LR identical across seeds). Details in progress.md.
 - Added the ρ top-up job and summary zoom plot; tested the summary + `show_hparams.py` on
   run folders rebuilt from `results/pilot_stage2/runs.csv` (fake extra ρ) — both work.
+
+## 2026-10-17 00:34 — Pilot stage 2 (job 24487)
+
+- node: gnode059; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: ff23509
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/pilot.py --stage 2 --jobs-per-gpu 2 --cpu-workers 8 --threads 2 --features /ssd_scratch/kaushik.yadala/shortcut_probe/features --rhos 0.995 0.998 0.999 --gpus 0 1 2 3`
+- finished: 2026-10-17 01:03, 28 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Sat Oct 17 12:34:53 AM IST 2026 on gnode059, GPUs [0 1 2 3], features in /ssd_scratch/kaushik.yadala/shortcut_probe/features
+index, name, memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+90 to run (54 GPU, 36 CPU), 0 already done; by kind {'cnn': 18, 'mlp': 18, 'resnet_linear': 18, 'lr': 18, 'svm': 18}
+precomputing fixed-extractor features ...
+  features hog_ppc4_o12_b4 / colour / train: done
+  features hog_ppc4_o12_b4 / colour / val: done
+  features hog_ppc4_o12_b4 / colour / test_a: done
+  features hog_ppc4_o12_b8 / colour / train: done
+  features hog_ppc4_o12_b8 / colour / val: done
+  features hog_ppc4_o12_b8 / colour / test_a: done
+  features hog_ppc4_o9_b8 / colour / train: done
+  features hog_ppc4_o9_b8 / colour / val: done
+  features hog_ppc4_o9_b8 / colour / test_a: done
+  features hog_ppc7_o12_b4 / colour / train: done
+  features hog_ppc7_o12_b4 / colour / val: done
+  features hog_ppc7_o12_b4 / colour / test_a: done
+  features hog_ppc7_o9_b4 / colour / train: done
+  features hog_ppc7_o9_b4 / colour / val: done
+  features hog_ppc7_o9_b4 / colour / test_a: done
+  features resnet18_imagenet_112 / colour / train: done
+  features resnet18_imagenet_112 / colour / val: done
+  features resnet18_imagenet_112 / colour / test_a: done
+  features resnet18_imagenet_112 / lsb / train: done
+  features resnet18_imagenet_112 / lsb / val: done
+  features resnet18_imagenet_112 / lsb / test_a: done
+  features resnet18_imagenet_224 / colour / train: done
+  features resnet18_imagenet_224 / colour / val: done
+  features resnet18_imagenet_224 / colour / test_a: done
+  features resnet18_imagenet_224 / lsb / train: done
+  features resnet18_imagenet_224 / lsb / val: done
+  features resnet18_imagenet_224 / lsb / test_a: done
+[cuda:3] ok     colour_cnn_m1_r0.999_s101                        14.9s  acc_a 0.998 acc_b 0.204 reliance +0.795
+[cuda:1] ok     colour_cnn_m1_r0.995_s101                        20.9s  acc_a 0.996 acc_b 0.470 reliance +0.526
+[cuda:1] ok     colour_cnn_m1_r0.998_s101                        20.9s  acc_a 0.998 acc_b 0.254 reliance +0.744
+[cuda:2] ok     colour_cnn_m0_r0.998_s100                        23.3s  acc_a 0.998 acc_b 0.202 reliance +0.796
+[cuda:0] ok     colour_cnn_m0_r0.999_s100                        23.7s  acc_a 0.999 acc_b 0.200 reliance +0.799
+[cuda:3] ok     colour_cnn_m2_r0.998_s102                        24.8s  acc_a 0.998 acc_b 0.205 reliance +0.793
+[cpu] ok     colour_lr_m1_r0.998_s101                         29.0s  acc_a 0.999 acc_b 0.389 reliance +0.610
+[cpu] ok     colour_lr_m1_r0.995_s101                         29.6s  acc_a 0.996 acc_b 0.545 reliance +0.451
+[cpu] ok     colour_lr_m1_r0.999_s101                         30.4s  acc_a 0.999 acc_b 0.326 reliance +0.673
+[cuda:0] ok     colour_mlp_m0_r0.998_s100                        15.7s  acc_a 0.997 acc_b 0.327 reliance +0.670
+[cuda:0] ok     colour_cnn_m0_r0.995_s100                        40.4s  acc_a 0.996 acc_b 0.639 reliance +0.357
+[cuda:3] ok     colour_mlp_m1_r0.998_s101                        15.9s  acc_a 0.997 acc_b 0.252 reliance +0.745
+[cuda:1] ok     colour_mlp_m0_r0.995_s100                        20.7s  acc_a 0.996 acc_b 0.514 reliance +0.482
+[cuda:2] ok     colour_mlp_m2_r0.995_s102                        18.4s  acc_a 0.995 acc_b 0.454 reliance +0.540
+[cuda:2] ok     colour_cnn_m2_r0.995_s102                        42.4s  acc_a 0.997 acc_b 0.666 reliance +0.331
+[cuda:1] ok     colour_mlp_m1_r0.995_s101                        21.7s  acc_a 0.995 acc_b 0.468 reliance +0.526
+[cuda:3] ok     colour_cnn_m2_r0.999_s102                        30.3s  acc_a 0.999 acc_b 0.206 reliance +0.793
+[cuda:0] ok     colour_mlp_m2_r0.998_s102                        10.6s  acc_a 0.996 acc_b 0.283 reliance +0.713
+[cuda:1] ok     colour_mlp_m2_r0.999_s102                        10.8s  acc_a 0.997 acc_b 0.230 reliance +0.767
+[cuda:0] ok     colour_mlp_m0_r0.999_s100                        15.4s  acc_a 0.999 acc_b 0.253 reliance +0.746
+[cuda:3] ok     colour_mlp_m1_r0.999_s101                        18.6s  acc_a 0.998 acc_b 0.259 reliance +0.740
+[cuda:3] ok     colour_resnet_linear_m0_r0.998_s100              18.5s  acc_a 0.999 acc_b 0.427 reliance +0.572
+[cuda:2] ok     colour_resnet_linear_m0_r0.995_s100              24.6s  acc_a 0.997 acc_b 0.614 reliance +0.382
+[cuda:1] ok     colour_resnet_linear_m2_r0.995_s102              30.5s  acc_a 0.996 acc_b 0.626 reliance +0.370
+[cpu] ok     colour_lr_m0_r0.999_s100                         77.1s  acc_a 0.999 acc_b 0.347 reliance +0.652
+[cpu] ok     colour_lr_m0_r0.998_s100                         77.1s  acc_a 0.999 acc_b 0.499 reliance +0.500
+[cpu] ok     colour_lr_m0_r0.995_s100                         77.5s  acc_a 0.998 acc_b 0.683 reliance +0.315
+[cuda:2] ok     colour_resnet_linear_m1_r0.995_s101              36.2s  acc_a 0.997 acc_b 0.583 reliance +0.414
+[cuda:0] ok     colour_resnet_linear_m1_r0.998_s101              29.3s  acc_a 0.998 acc_b 0.263 reliance +0.735
+[cuda:0] ok     colour_resnet_linear_m0_r0.999_s100              29.3s  acc_a 0.999 acc_b 0.257 reliance +0.742
+[cpu] ok     colour_svm_m0_r0.995_s100                        57.4s  acc_a 0.997 acc_b 0.541 reliance +0.455
+[cuda:1] ok     colour_resnet_linear_m2_r0.998_s102              34.7s  acc_a 0.998 acc_b 0.449 reliance +0.550
+[cpu] ok     colour_lr_m2_r0.998_s102                         88.6s  acc_a 0.999 acc_b 0.446 reliance +0.553
+[cpu] ok     colour_lr_m2_r0.995_s102                         93.1s  acc_a 0.997 acc_b 0.655 reliance +0.341
+[cuda:2] ok     lsb_cnn_m0_r0.995_s100                           27.1s  acc_a 0.998 acc_b 0.791 reliance +0.207
+[cuda:3] ok     colour_resnet_linear_m1_r0.999_s101              35.7s  acc_a 0.999 acc_b 0.241 reliance +0.758
+[cpu] ok     colour_svm_m1_r0.995_s101                        65.1s  acc_a 0.994 acc_b 0.781 reliance +0.214
+[cuda:0] ok     lsb_cnn_m0_r0.998_s100                           17.4s  acc_a 0.999 acc_b 0.422 reliance +0.577
+[cuda:3] ok     colour_resnet_linear_m2_r0.999_s102              33.9s  acc_a 0.999 acc_b 0.297 reliance +0.702
+[cuda:0] ok     lsb_cnn_m1_r0.998_s101                           24.5s  acc_a 0.998 acc_b 0.298 reliance +0.700
+[cuda:1] ok     lsb_cnn_m2_r0.998_s102                           27.1s  acc_a 0.998 acc_b 0.493 reliance +0.504
+[cuda:0] ok     lsb_cnn_m2_r0.999_s102                           17.9s  acc_a 0.999 acc_b 0.204 reliance +0.795
+[cuda:3] ok     lsb_mlp_m0_r0.995_s100                           17.7s  acc_a 0.996 acc_b 0.490 reliance +0.506
+[cuda:2] ok     lsb_cnn_m2_r0.995_s102                           38.8s  acc_a 0.997 acc_b 0.734 reliance +0.264
+[cuda:1] ok     lsb_cnn_m1_r0.995_s101                           44.5s  acc_a 0.997 acc_b 0.779 reliance +0.219
+[cuda:0] ok     lsb_mlp_m1_r0.995_s101                            8.4s  acc_a 0.993 acc_b 0.420 reliance +0.573
+[cuda:3] ok     lsb_mlp_m1_r0.998_s101                            7.9s  acc_a 0.997 acc_b 0.283 reliance +0.714
+[cuda:0] ok     lsb_mlp_m0_r0.998_s100                            9.6s  acc_a 0.997 acc_b 0.311 reliance +0.686
+[cuda:2] ok     lsb_cnn_m0_r0.999_s100                           31.0s  acc_a 0.999 acc_b 0.387 reliance +0.613
+[cuda:1] ok     lsb_mlp_m2_r0.995_s102                           11.8s  acc_a 0.996 acc_b 0.505 reliance +0.491
+[cpu] ok     colour_lr_m2_r0.999_s102                         99.2s  acc_a 0.999 acc_b 0.302 reliance +0.698
+[cuda:1] ok     lsb_mlp_m0_r0.999_s100                           11.7s  acc_a 0.998 acc_b 0.251 reliance +0.747
+[cuda:2] ok     lsb_mlp_m2_r0.998_s102                           12.6s  acc_a 0.997 acc_b 0.374 reliance +0.624
+[cuda:0] ok     lsb_mlp_m1_r0.999_s101                           12.0s  acc_a 0.997 acc_b 0.245 reliance +0.753
+[cuda:3] ok     lsb_cnn_m1_r0.999_s101                           36.2s  acc_a 0.999 acc_b 0.358 reliance +0.641
+[cuda:3] ok     lsb_mlp_m2_r0.999_s102                           11.1s  acc_a 0.998 acc_b 0.303 reliance +0.695
+[cpu] ok     colour_svm_m0_r0.998_s100                        64.3s  acc_a 0.998 acc_b 0.351 reliance +0.648
+[cuda:0] ok     lsb_resnet_linear_m0_r0.995_s100                 19.7s  acc_a 0.961 acc_b 0.955 reliance +0.005
+[cpu] ok     colour_svm_m1_r0.998_s101                        72.2s  acc_a 0.995 acc_b 0.703 reliance +0.292
+[cuda:2] ok     lsb_resnet_linear_m1_r0.995_s101                 26.6s  acc_a 0.962 acc_b 0.958 reliance +0.004
+[cuda:1] ok     lsb_resnet_linear_m0_r0.998_s100                 22.6s  acc_a 0.960 acc_b 0.955 reliance +0.006
+[cuda:1] ok     lsb_resnet_linear_m2_r0.995_s102                 30.6s  acc_a 0.968 acc_b 0.943 reliance +0.025
+[cuda:0] ok     lsb_resnet_linear_m2_r0.998_s102                 27.3s  acc_a 0.968 acc_b 0.943 reliance +0.025
+[cpu] ok     colour_svm_m0_r0.999_s100                        69.3s  acc_a 0.999 acc_b 0.259 reliance +0.740
+[cuda:2] ok     lsb_resnet_linear_m1_r0.998_s101                 28.0s  acc_a 0.962 acc_b 0.958 reliance +0.004
+[cpu] ok     colour_svm_m1_r0.999_s101                        64.9s  acc_a 0.995 acc_b 0.682 reliance +0.313
+[cuda:3] ok     lsb_resnet_linear_m0_r0.999_s100                 27.3s  acc_a 0.961 acc_b 0.954 reliance +0.008
+[cuda:3] ok     lsb_resnet_linear_m1_r0.999_s101                 25.2s  acc_a 0.962 acc_b 0.958 reliance +0.004
+[cpu] ok     lsb_lr_m1_r0.998_s101                            14.4s  acc_a 0.998 acc_b 0.285 reliance +0.713
+[cpu] ok     lsb_lr_m0_r0.998_s100                            17.6s  acc_a 0.998 acc_b 0.278 reliance +0.719
+[cuda:0] ok     lsb_resnet_linear_m2_r0.999_s102                 31.8s  acc_a 0.973 acc_b 0.937 reliance +0.036
+[cpu] ok     lsb_lr_m0_r0.995_s100                            48.5s  acc_a 0.995 acc_b 0.370 reliance +0.625
+[cpu] ok     lsb_lr_m1_r0.995_s101                            35.9s  acc_a 0.993 acc_b 0.384 reliance +0.610
+[cpu] ok     lsb_lr_m2_r0.995_s102                            29.5s  acc_a 0.992 acc_b 0.392 reliance +0.601
+[cpu] ok     lsb_lr_m2_r0.998_s102                            13.9s  acc_a 0.997 acc_b 0.281 reliance +0.716
+[cpu] ok     lsb_lr_m0_r0.999_s100                            12.7s  acc_a 0.999 acc_b 0.222 reliance +0.777
+[cpu] ok     lsb_lr_m1_r0.999_s101                            13.3s  acc_a 0.999 acc_b 0.236 reliance +0.762
+[cpu] ok     lsb_lr_m2_r0.999_s102                            13.1s  acc_a 0.999 acc_b 0.231 reliance +0.768
+[cpu] ok     lsb_svm_m0_r0.995_s100                           29.8s  acc_a 0.989 acc_b 0.220 reliance +0.769
+[cpu] ok     lsb_svm_m0_r0.998_s100                           27.7s  acc_a 0.992 acc_b 0.215 reliance +0.776
+[cpu] ok     colour_svm_m2_r0.995_s102                       140.7s  acc_a 0.936 acc_b 0.905 reliance +0.032
+[cpu] ok     lsb_svm_m2_r0.995_s102                           30.7s  acc_a 0.989 acc_b 0.234 reliance +0.755
+[cpu] ok     lsb_svm_m1_r0.995_s101                           33.8s  acc_a 0.987 acc_b 0.311 reliance +0.676
+[cpu] ok     colour_svm_m2_r0.998_s102                       133.2s  acc_a 0.936 acc_b 0.903 reliance +0.033
+[cpu] ok     lsb_svm_m1_r0.998_s101                           32.5s  acc_a 0.989 acc_b 0.251 reliance +0.738
+[cpu] ok     colour_svm_m2_r0.999_s102                       132.1s  acc_a 0.936 acc_b 0.902 reliance +0.035
+[cpu] ok     lsb_svm_m2_r0.998_s102                           29.3s  acc_a 0.992 acc_b 0.220 reliance +0.772
+[cpu] ok     lsb_svm_m0_r0.999_s100                           24.2s  acc_a 0.993 acc_b 0.214 reliance +0.779
+[cpu] ok     lsb_svm_m2_r0.999_s102                           28.1s  acc_a 0.993 acc_b 0.215 reliance +0.778
+[cpu] ok     lsb_svm_m1_r0.999_s101                           32.0s  acc_a 0.990 acc_b 0.241 reliance +0.749
+finished in 4.2 min: {'ok': 90}
+== summary
+# Pilot Stage 2 — reliance vs rho
+
+reliance = acc A − acc B. Mean ± std over seeds (each seed uses a different mapping).
+
+## colour: reliance
+
+| Target | ρ=0.2 | ρ=0.4 | ρ=0.6 | ρ=0.8 | ρ=0.9 | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=0.999 | ρ=1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cnn | -0.001 ± 0.000 | 0.001 ± 0.001 | 0.004 ± 0.001 | 0.017 ± 0.002 | 0.034 ± 0.007 | 0.043 ± 0.011 | 0.111 ± 0.031 | 0.214 ± 0.029 | 0.405 ± 0.086 | 0.778 ± 0.024 | 0.796 ± 0.002 | 0.799 ± 0.001 |
+| lr | 0.000 ± 0.000 | 0.006 ± 0.001 | 0.015 ± 0.006 | 0.040 ± 0.013 | 0.073 ± 0.023 | 0.113 ± 0.033 | 0.190 ± 0.047 | 0.262 ± 0.055 | 0.369 ± 0.059 | 0.554 ± 0.045 | 0.674 ± 0.019 | 0.779 ± 0.012 |
+| mlp | -0.000 ± 0.000 | 0.003 ± 0.000 | 0.014 ± 0.002 | 0.040 ± 0.002 | 0.074 ± 0.007 | 0.134 ± 0.009 | 0.254 ± 0.008 | 0.343 ± 0.012 | 0.516 ± 0.025 | 0.710 ± 0.031 | 0.751 ± 0.012 | 0.792 ± 0.001 |
+| resnet_linear | -0.001 ± 0.002 | 0.010 ± 0.001 | 0.022 ± 0.004 | 0.047 ± 0.001 | 0.083 ± 0.003 | 0.136 ± 0.010 | 0.211 ± 0.003 | 0.303 ± 0.006 | 0.389 ± 0.018 | 0.619 ± 0.083 | 0.734 ± 0.023 | 0.767 ± 0.019 |
+| svm | 0.000 ± 0.000 | 0.002 ± 0.001 | 0.011 ± 0.002 | 0.025 ± 0.004 | 0.044 ± 0.013 | 0.069 ± 0.029 | 0.121 ± 0.071 | 0.173 ± 0.113 | 0.234 ± 0.174 | 0.324 ± 0.252 | 0.363 ± 0.290 | 0.401 ± 0.305 |
+
+## colour: acc A / acc B / cue-follow C (means)
+
+| Target | ρ=0.2 | ρ=0.4 | ρ=0.6 | ρ=0.8 | ρ=0.9 | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=0.999 | ρ=1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cnn | 0.99 / 0.99 / 0.00 | 0.99 / 0.99 / 0.01 | 0.99 / 0.98 / 0.01 | 0.99 / 0.97 / 0.02 | 0.99 / 0.96 / 0.03 | 0.99 / 0.95 / 0.04 | 1.00 / 0.88 / 0.12 | 1.00 / 0.78 / 0.24 | 1.00 / 0.59 / 0.46 | 1.00 / 0.22 / 0.96 | 1.00 / 0.20 / 0.99 | 1.00 / 0.20 / 0.99 |
+| lr | 0.96 / 0.96 / 0.01 | 0.96 / 0.96 / 0.02 | 0.97 / 0.95 / 0.03 | 0.98 / 0.94 / 0.05 | 0.98 / 0.91 / 0.08 | 0.99 / 0.88 / 0.13 | 0.99 / 0.80 / 0.22 | 1.00 / 0.73 / 0.32 | 1.00 / 0.63 / 0.45 | 1.00 / 0.44 / 0.69 | 1.00 / 0.33 / 0.84 | 1.00 / 0.22 / 0.98 |
+| mlp | 0.97 / 0.97 / 0.01 | 0.97 / 0.96 / 0.01 | 0.97 / 0.96 / 0.02 | 0.97 / 0.93 / 0.05 | 0.98 / 0.91 / 0.08 | 0.99 / 0.85 / 0.14 | 0.99 / 0.74 / 0.28 | 0.99 / 0.65 / 0.39 | 1.00 / 0.48 / 0.59 | 1.00 / 0.29 / 0.85 | 1.00 / 0.25 / 0.90 | 1.00 / 0.21 / 0.98 |
+| resnet_linear | 0.95 / 0.95 / 0.01 | 0.96 / 0.95 / 0.02 | 0.96 / 0.94 / 0.04 | 0.97 / 0.92 / 0.06 | 0.98 / 0.90 / 0.08 | 0.99 / 0.85 / 0.14 | 0.99 / 0.78 / 0.24 | 0.99 / 0.69 / 0.34 | 1.00 / 0.61 / 0.45 | 1.00 / 0.38 / 0.75 | 1.00 / 0.26 / 0.91 | 1.00 / 0.23 / 0.95 |
+| svm | 0.95 / 0.95 / 0.01 | 0.95 / 0.95 / 0.02 | 0.96 / 0.95 / 0.02 | 0.96 / 0.94 / 0.04 | 0.97 / 0.92 / 0.05 | 0.97 / 0.90 / 0.08 | 0.97 / 0.85 / 0.15 | 0.97 / 0.80 / 0.21 | 0.98 / 0.74 / 0.29 | 0.98 / 0.65 / 0.41 | 0.98 / 0.61 / 0.46 | 0.98 / 0.58 / 0.50 |
+
+## lsb: reliance
+
+| Target | ρ=0.2 | ρ=0.4 | ρ=0.6 | ρ=0.8 | ρ=0.9 | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=0.999 | ρ=1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cnn | -0.000 ± 0.001 | 0.001 ± 0.000 | 0.005 ± 0.001 | 0.012 ± 0.003 | 0.024 ± 0.004 | 0.058 ± 0.011 | 0.094 ± 0.026 | 0.148 ± 0.004 | 0.230 ± 0.025 | 0.594 ± 0.081 | 0.683 ± 0.080 | 0.799 ± 0.000 |
+| lr | -0.000 ± 0.001 | 0.013 ± 0.004 | 0.050 ± 0.001 | 0.133 ± 0.001 | 0.223 ± 0.006 | 0.324 ± 0.003 | 0.442 ± 0.003 | 0.527 ± 0.002 | 0.612 ± 0.010 | 0.716 ± 0.003 | 0.769 ± 0.006 | 0.800 ± 0.000 |
+| mlp | -0.001 ± 0.001 | 0.003 ± 0.001 | 0.012 ± 0.002 | 0.033 ± 0.006 | 0.062 ± 0.003 | 0.115 ± 0.024 | 0.220 ± 0.030 | 0.329 ± 0.026 | 0.523 ± 0.036 | 0.675 ± 0.038 | 0.732 ± 0.026 | 0.793 ± 0.005 |
+| resnet_linear | -0.000 ± 0.000 | 0.000 ± 0.000 | 0.003 ± 0.002 | 0.006 ± 0.005 | 0.008 ± 0.007 | 0.011 ± 0.009 | 0.013 ± 0.011 | 0.014 ± 0.013 | 0.011 ± 0.009 | 0.012 ± 0.010 | 0.016 ± 0.014 | 0.016 ± 0.015 |
+| svm | -0.001 ± 0.001 | 0.007 ± 0.002 | 0.031 ± 0.007 | 0.091 ± 0.021 | 0.193 ± 0.047 | 0.348 ± 0.091 | 0.568 ± 0.110 | 0.674 ± 0.077 | 0.733 ± 0.041 | 0.762 ± 0.017 | 0.769 ± 0.014 | 0.777 ± 0.005 |
+
+## lsb: acc A / acc B / cue-follow C (means)
+
+| Target | ρ=0.2 | ρ=0.4 | ρ=0.6 | ρ=0.8 | ρ=0.9 | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=0.999 | ρ=1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cnn | 0.99 / 0.99 / 0.00 | 0.99 / 0.99 / 0.01 | 0.99 / 0.98 / 0.01 | 0.99 / 0.98 / 0.01 | 0.99 / 0.97 / 0.03 | 0.99 / 0.94 / 0.07 | 1.00 / 0.90 / 0.11 | 1.00 / 0.85 / 0.18 | 1.00 / 0.77 / 0.28 | 1.00 / 0.40 / 0.74 | 1.00 / 0.32 / 0.85 | 1.00 / 0.20 / 1.00 |
+| lr | 0.88 / 0.88 / 0.03 | 0.89 / 0.87 / 0.06 | 0.90 / 0.85 / 0.10 | 0.93 / 0.79 / 0.18 | 0.95 / 0.72 / 0.28 | 0.96 / 0.64 / 0.39 | 0.98 / 0.54 / 0.53 | 0.99 / 0.46 / 0.63 | 0.99 / 0.38 / 0.74 | 1.00 / 0.28 / 0.88 | 1.00 / 0.23 / 0.96 | 1.00 / 0.20 / 1.00 |
+| mlp | 0.97 / 0.97 / 0.01 | 0.97 / 0.97 / 0.01 | 0.97 / 0.96 / 0.02 | 0.98 / 0.94 / 0.04 | 0.98 / 0.92 / 0.07 | 0.99 / 0.87 / 0.13 | 0.99 / 0.77 / 0.25 | 0.99 / 0.66 / 0.39 | 0.99 / 0.47 / 0.63 | 1.00 / 0.32 / 0.83 | 1.00 / 0.27 / 0.91 | 1.00 / 0.21 / 0.99 |
+| resnet_linear | 0.96 / 0.96 / 0.01 | 0.96 / 0.96 / 0.01 | 0.96 / 0.96 / 0.01 | 0.96 / 0.96 / 0.01 | 0.96 / 0.96 / 0.01 | 0.96 / 0.95 / 0.02 | 0.96 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.96 / 0.95 / 0.02 | 0.96 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 |
+| svm | 0.93 / 0.93 / 0.02 | 0.93 / 0.92 / 0.03 | 0.94 / 0.91 / 0.06 | 0.95 / 0.86 / 0.13 | 0.96 / 0.76 / 0.25 | 0.97 / 0.62 / 0.45 | 0.98 / 0.41 / 0.73 | 0.98 / 0.31 / 0.85 | 0.99 / 0.25 / 0.92 | 0.99 / 0.23 / 0.96 | 0.99 / 0.22 / 0.96 | 0.99 / 0.22 / 0.97 |
+
+![reliance](reliance_vs_rho.png)
+![acc_b](acc_vs_rho.png)
+![cue_follow_c](cue_follow_vs_rho.png)
+![reliance zoom](reliance_vs_rho_zoom.png)
+
+## Timing
+
+| Target | Device | Models | Mean s / model | Max s | Full zoo (800 models), worker-hours |
+|---|---|---|---|---|---|
+| cnn | cuda:0 | 18 | 29.4 | 52.3 | 6.5 |
+| cnn | cuda:1 | 16 | 33.6 | 50.8 | 7.5 |
+| cnn | cuda:2 | 19 | 29.8 | 47.7 | 6.6 |
+| cnn | cuda:3 | 19 | 28.9 | 41.7 | 6.4 |
+| lr | cpu | 72 | 55.9 | 104.8 | 12.4 |
+| mlp | cuda:0 | 20 | 12.8 | 25.4 | 2.8 |
+| mlp | cuda:1 | 17 | 12.3 | 21.7 | 2.7 |
+| mlp | cuda:2 | 16 | 12.1 | 26.8 | 2.7 |
+| mlp | cuda:3 | 19 | 12.2 | 20.6 | 2.7 |
+| resnet_linear | cuda:0 | 18 | 23.3 | 31.8 | 5.2 |
+| resnet_linear | cuda:1 | 18 | 24.5 | 39.3 | 5.4 |
+| resnet_linear | cuda:2 | 19 | 22.0 | 36.2 | 4.9 |
+| resnet_linear | cuda:3 | 17 | 23.9 | 37.2 | 5.3 |
+| svm | cpu | 72 | 61.6 | 140.7 | 13.7 |
+
+Divide worker-hours by the number of parallel workers for wall-clock time. ResNet/HOG times exclude the one-off feature precomputation.
+
+360 models summarised from `artifacts/pilot/stage2`.
+
+written to results/pilot_stage2
+```
+
+</details>
