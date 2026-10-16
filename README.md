@@ -1,0 +1,282 @@
+# Probing-Based Shortcut Identification Across Model Classes
+
+SMAI course project — Kaushik Yadala & Abdul Ahad Shoeb.
+Proposal: [`SMAI_Proposal_Abdul_Kaushik.pdf`](SMAI_Proposal_Abdul_Kaushik.pdf).
+Agent instructions and handoff log: [`CLAUDE.md`](CLAUDE.md).
+
+## Idea
+
+Can we tell, from a model's outputs alone, **which shortcut it learned and how much it
+relies on it**?
+
+1. Build MNIST datasets where a spurious **cue** is correlated with the label at
+   strength **rho**, under one of 4 class->cue **mappings**. Two cue families:
+   - **colour** — the digit stroke is tinted (coarse, visible);
+   - **LSB** — a bit pattern in the least significant bit of every pixel (invisible).
+2. Train a **model zoo** of 5 target types across (family x mapping x rho x seed).
+3. Feed **k probes** through each frozen model; the `[k x 5]` outputs are its descriptor.
+4. A **meta-classifier** predicts the mapping id (chance 25%) and a continuous
+   **reliance** score, reliance = acc(TEST-A, cue correlated) - acc(TEST-B, cue random).
+5. Compare random probes vs learned probes (ProbeGen-style), across model classes, and
+   transfer to a held-out cue family.
+
+## Status
+
+| Part | Owner | Status |
+|---|---|---|
+| Dataset generation (colour + LSB, 5 splits) | Member 1 | ✅ done, tested |
+| Pilot Stage 0 — data checks | Member 1 | ✅ passing |
+| Targets (module A): interface, CNN, MLP, ResNet-18 linear probe, LR, SVM, feature cache | Member 1 | ✅ done, tested |
+| Shared torch training loop | Member 1 | ✅ done |
+| Metrics (acc A/B/C, reliance, cue-following) | Member 1 | 🟡 written, not yet tested |
+| Pilot Stage 1 — cue-only learnability | Member 1 | ⬜ |
+| Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | 🟡 written, not yet tested |
+| Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ⬜ |
+| Random probes + descriptors | Member 2 | ⬜ |
+| Meta-classifier (LR) + entropy-only control | Member 2 | ⬜ |
+| Pilot Stage 3 — mini detector | Member 2 | ⬜ |
+| Pilot Stage 4 — timing | both | ⬜ |
+| Full zoo (4,000 models) | Member 1 | ⬜ |
+| Learned probes (ProbeGen), RF/MLP heads | Member 2 | ⬜ |
+| Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
+| Report | both | ⬜ |
+
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/). Python 3.12.
+
+```bash
+uv sync
+uv run pytest -q                       # unit tests on synthetic data
+uv run python scripts/check_data.py    # downloads MNIST once, runs checks, writes previews
+```
+
+`artifacts/` (MNIST cache, previews, later model weights and features) is gitignored.
+
+## Repository layout
+
+```
+configs/
+  data.yaml            dataset settings: classes, palette, LSB pattern, val size, seed
+  mappings.yaml        4 fixed class->cue mappings (generated; do not edit by hand)
+scripts/
+  make_mappings.py     generate mappings.yaml (refuses to overwrite without --force)
+  check_data.py        Stage 0 checks + preview images in artifacts/previews/
+  pilot.py             run pilot Stage 1 / 2 (resumable; --dry-run, --inline, filters)
+  summarise_pilot.py   tables + plots of a pilot stage into results/pilot_stage<N>/
+src/shortcut_probe/
+  data/
+    config.py          typed view of data.yaml
+    base.py            MNIST download/cache, train/val split, digit -> class grouping
+    mappings.py        generate / check / save / load mappings
+    assign.py          cue assignment: correlated (exact counts), uniform, anti-correlated
+    cues.py            rendering: colour tint, LSB bit patterns
+    build.py           DatasetBuilder.make_split(...) — the single entry point for data
+  targets/
+    interface.py       Target contract (fit / predict_proba / save) + load_target
+    registry.py        make_target(kind, family, seed), per-seed hyperparameter sampling
+    torch_base.py      shared torch target code (uint8 -> float, Standardize, save/load)
+    cnn.py             small CNN, flatten head
+    mlp.py             MLP on raw pixels (per-pixel standardisation)
+    resnet_linear.py   frozen ImageNet ResNet-18 + linear head, nearest-neighbour upsampling
+    classical.py       HOG + colour histogram / raw pixels -> LR or Nystroem RBF SVM
+    features.py        FeatureStore: cache of fixed-extractor features per (image, cue)
+  training/
+    torch_train.py     AdamW loop, early stopping on val, optional fp16 (CUDA only)
+  eval/
+    metrics.py         evaluate(): acc A/B/C, reliance, cue-follow, cue gap; cue_only_metrics()
+  zoo/
+    spec.py            ModelSpec(family, kind, mapping_id, rho, seed, cue_only, overrides, tag) + id
+    run.py             run_one(spec): build data, train, evaluate, save model + metrics.json
+    precompute.py      fill the FeatureStore for all ResNet/HOG features a spec list needs
+    launch.py          launch(specs): GPU workers + CPU workers, resumable, runs.jsonl log
+    pilot.py           spec lists for pilot Stage 1 (39 models) and Stage 2 (270 models)
+  utils/
+    seeding.py         derive_rng(base_seed, *keys): independent deterministic RNG streams
+    device.py          CUDA > MPS > CPU (override with SHORTCUT_DEVICE)
+tests/                 pytest suite (synthetic data, no download, no GPU)
+```
+
+## Using the data
+
+```python
+from shortcut_probe.data import DatasetBuilder
+
+b = DatasetBuilder()   # build once, reuse
+d = b.make_split("lsb", mapping_id=2, rho=0.95, seed=7, split="train")
+d.x            # uint8 [54000, 28, 28, 3]
+d.y, d.cue     # class labels (0-4), cue ids (0-4)
+d.cue_matches  # image carries its class's mapped cue
+d.cue_class    # class the cue points to (for cue-following rate on test_c)
+
+tests = b.make_splits("lsb", 2, 0.95, 7, splits=("test_a", "test_b", "test_c"))
+cue_only = b.make_cue_only_split("lsb", 2, seed=0, split="train")   # pilot Stage 1
+```
+
+| Split | Images | Cue |
+|---|---|---|
+| `train` | 54,000 MNIST train | correlated at rho |
+| `val` | 6,000 MNIST train (600 per digit) | correlated at rho |
+| `test_a` | 10,000 MNIST test | correlated at rho |
+| `test_b` | same 10,000 | independent of label (every (class, cue) balanced) |
+| `test_c` | same 10,000 | never the mapped cue |
+
+Datasets are not stored; each call regenerates them deterministically in under a second.
+
+## Using the targets
+
+```python
+from shortcut_probe.targets import FeatureStore, load_target, make_target
+
+store = FeatureStore("artifacts/features")          # optional: reuse ResNet/HOG features
+t = make_target("cnn", "lsb", seed=3, feature_store=store)   # hparams sampled from the seed
+stats = t.fit(train, val)          # {"best_val_acc", "num_params", "train_time_s", ...}
+p = t.predict_proba(x_uint8)       # float32 [N, 5]
+t.save("artifacts/zoo/xyz"); t2 = load_target("artifacts/zoo/xyz")
+```
+
+| Kind | Model | Features | Sampled hyperparameters |
+|---|---|---|---|
+| `cnn` | per-pixel standardisation, 2–3 × (conv3x3, BN, ReLU, maxpool), flatten, MLP head | raw pixels | width 16/32/64, blocks, hidden, dropout, lr, wd, batch |
+| `mlp` | 1–3 hidden layers, per-pixel standardisation | raw pixels | depth, width 256–1024, dropout, lr, wd, batch |
+| `resnet_linear` | frozen ImageNet ResNet-18 + standardise + linear | 512-d pooled features at 112 or 224 px (nearest upsampling) | size, lr, wd |
+| `lr` | StandardScaler + logistic regression | colour: HOG + RGB histogram; LSB: raw pixels | C, HOG cell size / orientations, histogram bins |
+| `svm` | StandardScaler + Nystroem RBF + LinearSVC, temperature-scaled on val | as `lr` | n_components, gamma, C |
+
+Override any hyperparameter with `make_target(..., overrides={...})`; e.g.
+`overrides={"features": "hog_colour", ...}` on an LSB `lr` gives the HOG negative control.
+
+## Running the pilot
+
+```bash
+# plan only: how many models, rough time
+uv run python scripts/pilot.py --stage 2 --dry-run
+# cluster: 4 GPUs x 2 torch jobs each + 8 CPU workers for LR/SVM
+uv run python scripts/pilot.py --stage 1 --gpus 0 1 2 3 --jobs-per-gpu 2 --cpu-workers 8
+uv run python scripts/pilot.py --stage 2 --gpus 0 1 2 3 --jobs-per-gpu 2 --cpu-workers 8
+# small sequential run on the Mac
+uv run python scripts/pilot.py --stage 1 --families lsb --kinds lr --inline
+# tables + plots -> results/pilot_stage<N>/
+uv run python scripts/summarise_pilot.py --stage 2
+```
+
+- Each model writes `artifacts/pilot/stage<N>/<id>/model/` and `metrics.json`; re-running
+  the same command skips finished models. Failures write `error.txt` and don't stop others.
+- ResNet/HOG features are precomputed once into `artifacts/features/` before workers start.
+  Each worker loads the feature tables it needs into RAM (a ResNet table is ~0.6 GB per
+  family and size), so watch memory with many workers.
+- Stage 1: cue-only, 2 families × 5 targets × seeds 100–102, plus `cnn[nostd]` (no input
+  standardisation) and `lr[hogctrl]` on LSB (HOG negative control) — 39 models.
+- Stage 2: ρ ∈ {0.2, 0.4, 0.6, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0} × 2 families × 5 targets ×
+  seeds 100–102 — 270 models. Seed s uses mapping (s − 100) mod 4.
+
+| `metrics.json` field | Meaning |
+|---|---|
+| `acc_a`, `acc_b`, `acc_c` | accuracy on TEST-A / B / C |
+| `reliance` | acc A − acc B (detector regression label) |
+| `cue_follow_c` | TEST-C predictions equal to the class the cue points to |
+| `acc_b_match`, `acc_b_mismatch`, `cue_gap_b` | TEST-B accuracy where cue matches / doesn't, and the gap |
+| `mean_confidence_b`, `mean_entropy_b`, `nll_*`, `per_class_acc_b` | calibration / confidence |
+| cue-only runs: `cue_only_acc`, `cue_removed_acc`, `follows_swapped_cue` | Stage 1 checks |
+
+## Design decisions
+
+Data
+- **5 classes of paired digits** `{0,1} {2,3} {4,5} {6,7} {8,9}` (SpuCoMNIST style), 5 cues.
+  Chance = 0.2; rho = 0.2 means no correlation.
+- **4 mappings**, mutually deranged (no two give the same cue to the same class).
+- **Exact counts**: per class, round(rho * n) images get the mapped cue; the rest are
+  spread evenly over the other cues, then shuffled. Realised rho is exact.
+- **Colour**: foreground tint; active palette red, green, yellow, blue, purple
+  (min pairwise RGB distance 135).
+- **LSB**: one fixed random 28x28x3 bit pattern per cue, written into the LSB of every
+  value: `(x & 0xFE) | pattern`. Max change 1/255 (invisible); ~50% of values change.
+- Cue assignment is family-independent, so colour and LSB zoos are directly comparable.
+
+Zoo (planned)
+- 2 families x 4 mappings x 5 rho x 5 targets x 20 seeds = **4,000 models**
+  (+ ~80 LSB HOG negative controls). 5-fold CV grouped by seed.
+- rho grid: 5 values per family, chosen from the pilot Stage 2 sweep (starting guess
+  0.7, 0.85, 0.95, 0.98, 0.99).
+- Targets: small CNN (flatten head), MLP on raw pixels, frozen ResNet-18 + linear head
+  (nearest-neighbour upsampling), HOG + colour histogram -> LR, -> Nyström-RBF SVM.
+  For LSB, classical targets use raw pixels. Hyperparameters sampled per seed.
+- No augmentation; no bf16 (would erase LSB).
+
+Detector (planned)
+- Descriptor: log-probs `[k x 5]`, fixed probe order; variants centred, entropy-only,
+  penultimate.
+- Heads: LR / RF / MLP. Entropy-only control is mandatory.
+- Metrics: mapping accuracy; reliance Spearman overall and within each rho.
+
+## Pilot plan
+
+| Stage | Question | Output |
+|---|---|---|
+| 0 | Are the datasets correct? | ✅ `check_data.py` passes |
+| 1 | Can each target learn each cue at all (cue-only data)? | accuracy per (family, target) |
+| 2 | Reliance vs rho (0.2 -> 1.0), 3 seeds, all targets | rho grid for the zoo |
+| 3 | Mini detector, 160 models per family, random probes, LR + entropy control | is there signal? |
+| 4 | Timing | full-zoo time estimate |
+
+## Results
+
+Pilot results will be summarised here (small tables; raw outputs in `artifacts/`,
+summaries in `results/`).
+
+### Smoke test of module A (2026-10-16, Mac, MPS, not a pilot result)
+
+One seed (100) per target, **6k-image training subset**, mapping 0. "Cue-only" is
+validation accuracy on labels that only the cue predicts (chance 0.2). The other
+columns are for rho = 0.95; reliance = acc A − acc B.
+
+| Family | Target | Cue-only | Acc A | Acc B | Acc C | Reliance |
+|---|---|---|---|---|---|---|
+| colour | cnn | 1.000 | 0.984 | 0.788 | 0.734 | 0.195 |
+| colour | mlp | 0.997 | 0.974 | 0.674 | 0.599 | 0.299 |
+| colour | lr | 0.999 | 0.991 | 0.862 | 0.822 | 0.129 |
+| colour | svm | 1.000 | 0.988 | 0.789 | 0.750 | 0.198 |
+| colour | resnet_linear | 0.999 | 0.982 | 0.690 | 0.610 | 0.292 |
+| lsb | cnn (no standardisation) | 0.203 | 0.973 | 0.973 | 0.973 | 0.000 |
+| lsb | cnn (standardised, now default) | 0.999 | 0.989 | 0.894 | 0.862 | 0.095 |
+| lsb | mlp | 0.996 | 0.969 | 0.694 | 0.637 | 0.275 |
+| lsb | lr (raw) | 0.997 | 0.966 | 0.626 | 0.535 | 0.339 |
+| lsb | svm (raw) | 0.993 | 0.953 | 0.253 | 0.066 | 0.700 |
+| lsb | resnet_linear | 0.262 | 0.954 | 0.951 | 0.949 | 0.003 |
+| lsb | HOG-LR (negative control) | 0.262 | | | | |
+
+Findings to carry into the pilot:
+- **CNN + LSB needs input standardisation.** Without it, LSB cue-only learning was
+  hit-or-miss (20k images: seed 100 stayed at 0.205, seed 101 reached 1.000); with
+  per-pixel standardisation both reached 0.999. `standardize=True` is now the CNN default.
+- **Verified: the CNN really reads the LSB bits.** Full 54k training set, seeds 100–104
+  (default hparams, standardisation on): cue-only val acc 1.000 for all 5; clearing the
+  LSB plane (`x & 0xFE`) drops accuracy to 0.196–0.202 (chance); re-rendering the same
+  images with a different cue's pattern makes the CNN predict the class that cue points
+  to 100% of the time. 41–169 s per model on the Mac (MPS).
+- **Verified: LR and SVM on raw pixels read the LSB bits.** Full 54k training set, seeds
+  100–101: LR cue-only val acc 1.000 (fit 1–2 s), SVM (1000 Nystroem components) 0.991–0.996
+  (fit 10–13 s), both converged; clearing the LSB plane drops all four to 0.198–0.203, and
+  a swapped cue pattern is followed 99–100% of the time.
+- **Frozen ImageNet ResNet-18 barely sees LSB** (0.262 cue-only, reliance ≈ 0). Either
+  accept it as a model class that cannot use the cue, or change the design (pilot decision).
+- **HOG is not strictly LSB-blind**: block normalisation amplifies the 0/1 noise in flat
+  background cells, but HOG-LR only reaches 0.262 on LSB cue-only, so it remains a
+  reasonable negative control. The colour histogram part is essentially blind.
+
+## Changelog
+
+- **2026-10-16** — Pilot code written (not yet run or tested): `eval/metrics.py`,
+  `zoo/` (spec, run, precompute, launch, pilot), `scripts/pilot.py`,
+  `scripts/summarise_pilot.py`, `tests/test_metrics.py`, `tests/test_zoo.py`;
+  `FeatureStore` gained `autosave=False` + `flush()`.
+- **2026-10-16** — Module A: target interface, CNN, MLP, ResNet-18 linear probe, LR,
+  Nystroem SVM, FeatureStore, shared torch training loop, 62 tests passing. Real-MNIST
+  smoke test of every target (see Results). CNN input standardisation on by default.
+  Added torch, torchvision, scikit-learn, scikit-image, scipy, joblib.
+- **2026-10-16** — Added `CLAUDE.md` (agent instructions + handoff log) and this README.
+- **2026-10-16** — Switched to 5 paired classes; reordered palette so the 5 active
+  colours are well separated; regenerated mappings and previews. 35 tests and all
+  Stage 0 checks pass.
+- **2026-10-16** — Dataset generation implemented (colour + LSB, 5 splits, exact-count
+  cue assignment, deterministic seeding), tests and `check_data.py`.

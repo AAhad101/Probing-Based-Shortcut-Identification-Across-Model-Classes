@@ -1,0 +1,125 @@
+# CLAUDE.md — agent instructions for this repo
+
+This file is read by every Claude agent working on the project (one on the Mac, one or
+more on the GPU cluster). It holds the rules and the shared state agents need to
+coordinate. Human-facing docs, progress tracker and changelog live in `README.md`.
+
+**Project:** "Probing-Based Shortcut Identification Across Model Classes" (SMAI course
+project, Kaushik Yadala & Abdul Ahad Shoeb). Proposal: `SMAI_Proposal_Abdul_Kaushik.pdf`.
+Train a zoo of models on MNIST with a planted shortcut cue (colour or LSB), feed
+probes through each frozen model, and train a meta-classifier on the probe outputs to
+predict (i) which class->cue mapping the model was trained under and (ii) how much it
+relies on the cue (reliance = acc(TEST-A) - acc(TEST-B)).
+
+## Keeping docs current (required)
+
+After any change that adds/removes files, changes behaviour, changes a config, finishes
+a pilot stage or produces results:
+1. Update `README.md` (status tracker, structure, usage, decisions, changelog).
+2. Update this file if a rule, invariant, command or the current state changed.
+3. Add an entry to the **Handoff log** below.
+
+Keep this file short: rules and current state only. History goes in the README changelog.
+
+## Machines
+
+| Name | Hardware | Use for |
+|---|---|---|
+| `mac` | MacBook (CPU / Apple MPS), sandboxed Claude Code | code, tests, small runs, docs |
+| `cluster` | 4x NVIDIA RTX 2080 Ti (11 GB each, CUDA) | zoo training, pilot runs, feature caching |
+
+The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
+cache, model weights, features, previews); it is gitignored. Results that other agents
+need go in a small summary file under `results/` (committed) or in the Handoff log.
+
+## Environment
+
+```bash
+uv sync                                 # Python 3.12 venv in .venv
+uv run pytest -q                        # unit tests (synthetic data, < 1 s)
+uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + previews
+```
+
+- Python is pinned to 3.12 (`requires-python = ">=3.12,<3.13"`).
+- `mac` sandbox only: set `UV_CACHE_DIR=$TMPDIR/uv-cache` and `MPLCONFIGDIR=$TMPDIR/mpl`;
+  `~/.cache` and `~/.matplotlib` are not writable there. If an unrelated venv is active,
+  uv warns about `VIRTUAL_ENV`; it is harmless (or run `deactivate`).
+- MNIST is downloaded once to `artifacts/mnist/mnist.npz` (mirrors in `data/base.py`).
+- ResNet-18 ImageNet weights come from torch hub (`$TORCH_HOME/hub/checkpoints/`). In the
+  `mac` sandbox torch's own download gets corrupted by the proxy (hash mismatch); fetch
+  `https://download.pytorch.org/models/resnet18-f37072fd.pth` with curl into that folder
+  and set `TORCH_HOME`. On `cluster`, download it once before launching parallel jobs.
+
+## Invariants — do not break these
+
+Data
+- Images are `uint8 [N, 28, 28, 3]` RGB for both families. Labels are class ids.
+- **5 classes, paired digits** `[[0,1],[2,3],[4,5],[6,7],[8,9]]`, so 5 cues. Chance
+  accuracy and the uninformative rho are both **0.2**. Model outputs are `[N, 5]`.
+- `configs/mappings.yaml` holds 4 mutually deranged class->cue mappings (detector chance
+  25%). Regenerate only with `scripts/make_mappings.py --force`, and only if `classes`,
+  `num_mappings` or `seed` change — doing so invalidates every trained zoo model.
+- Datasets are never written to disk: `DatasetBuilder.make_split(family, mapping_id,
+  rho, seed, split)` regenerates them deterministically. A zoo model only needs to
+  record those arguments.
+- Cue assignment is family-independent: colour and LSB with the same args share labels
+  and cue ids.
+- Splits: `train`/`val` (MNIST train, correlated at rho), `test_a` (MNIST test, rho),
+  `test_b` (same images, every (class, cue) balanced), `test_c` (same images, never the
+  mapped cue).
+- All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
+  1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
+  20 target hyperparameters. Pick
+  a new unused key for new purposes and list it here.
+- Seeds: zoo seeds 0-19, pilot seeds 100+.
+
+Models (`src/shortcut_probe/targets/`)
+- Every target implements `targets.interface.Target`: `fit(train, val) -> stats`,
+  `predict_proba(x_uint8) -> [N, 5]`, `predict_log_proba`, `num_params`, `save`;
+  reload with `load_target(path)`. Build with `make_target(kind, family, seed)`; kinds
+  are `cnn`, `mlp`, `resnet_linear`, `lr`, `svm`.
+- Hyperparameters depend only on (kind, family, seed), so one seed = one architecture
+  across all mappings and rho values. Torch init is seeded from the same seed.
+- ResNet/HOG features for training go through `FeatureStore` (cache keyed by family,
+  source, base_idx, cue). It is not multi-process safe: fill it in one process first.
+- **LSB must survive the pipeline:** no augmentation, no bf16 (fp32 or fp16 only),
+  nearest-neighbour upsampling for the ResNet target, no blur/resize that mixes pixels.
+- LSB-family classical targets use raw pixels (HOG cannot see LSB); keep a small
+  HOG-LR LSB run as a negative control.
+
+Code style
+- Match the existing code: type hints, short docstrings, numpy-first, small modules.
+- Every new module gets tests in `tests/` that run on synthetic data (see
+  `tests/conftest.py`), without downloading MNIST or needing a GPU.
+
+## Current state
+
+- Done: dataset generation (`data/`), Stage 0 checks on real MNIST (5 paired classes);
+  module A targets (`targets/`) + shared torch loop (`training/`), with tests.
+- Smoke test (README "Results"): all targets train/predict/save/load on real MNIST. CNN
+  needs input standardisation to learn LSB reliably (now default). Frozen ResNet-18
+  barely sees LSB (cue-only 0.26) — open design question for the pilot.
+- Pilot code written but **not yet run or tested** (user asked for code only):
+  `eval/metrics.py`, `zoo/{spec,run,precompute,launch,pilot}.py`, `scripts/pilot.py`,
+  `scripts/summarise_pilot.py`, `tests/test_metrics.py`, `tests/test_zoo.py`.
+- Next: run `uv run pytest -q` and fix failures; small `--inline` smoke run; then pilot
+  Stages 1-2 on `cluster`; then probes/descriptor/detector (mini detector, Stage 3).
+
+## Handoff log
+
+Newest first. One entry per work session: date, machine, what changed, what is next,
+anything blocking. Keep about 10 entries; move older ones into the README changelog.
+
+- **2026-10-16 · mac** — Wrote the pilot code (metrics, zoo runner/launcher, pilot spec
+  lists, pilot + summary scripts, tests). Nothing run yet, by request — the new tests
+  have never been executed. Next agent: `uv run pytest -q`, fix, then
+  `scripts/pilot.py --stage 1 --dry-run` and a small `--inline` run before the cluster.
+- **2026-10-16 · mac** — Module A done: `targets/` (cnn, mlp, resnet_linear, lr, svm,
+  FeatureStore, registry) + `training/torch_train.py`; 62 tests pass; real-MNIST smoke
+  test passes for every target on MPS. Not yet run on CUDA — first `cluster` task: `uv
+  sync`, `uv run pytest -q`, then time one full-size fit per target on a 2080 Ti. Open
+  question: what to do about the ResNet target not seeing LSB.
+- **2026-10-16 · mac** — Switched to 5 paired classes, regenerated mappings and
+  previews; all tests and data checks pass. Created `CLAUDE.md` and `README.md`. Next:
+  target interface + CNN + training loop for pilot Stage 1. Open question: pilot runs
+  on `cluster` (CUDA); code should also run on CPU/MPS for tests.
