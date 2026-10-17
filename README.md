@@ -35,9 +35,10 @@ relies on it**?
 | Pilot Stage 1 — cue-only learnability | Member 1 | ✅ done (see progress.md) |
 | Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | ✅ ran 309 pilot models, 0 failures |
 | Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ✅ run; top-up ρ 0.995/0.998/0.999 written, to run; grid not chosen |
-| Random probes + descriptors | Member 2 | ⬜ |
-| Meta-classifier (LR) + entropy-only control | Member 2 | ⬜ |
-| Pilot Stage 3 — mini detector | Member 2 | ⬜ |
+| Zoo spec list + job (`zoo/zoo.py`, `scripts/zoo.py`, `slurm/zoo.sbatch`) | Member 1 | ✅ written + tested locally; seeds 0–3 (960 models) to run |
+| Random probes + descriptors (`probes/`) | Member 2 | ✅ written + tested |
+| Meta-classifiers LR + MLP, entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
+| Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ⬜ to run |
 | Pilot Stage 4 — timing | both | ⬜ |
 | Full zoo (4,000 models) | Member 1 | ⬜ |
 | Learned probes (ProbeGen), RF/MLP heads | Member 2 | ⬜ |
@@ -50,35 +51,22 @@ Decisions still to make before building the full zoo. Evidence comes from the pi
 (Ada job 24432, 309 models; details and tables in [`progress.md`](progress.md)).
 Reliance = acc(TEST-A) − acc(TEST-B); with 5 classes its maximum is 0.8 (1.0 − chance 0.2).
 
-### 1. The ρ grid for the zoo (5 values) — *waiting for the top-up sweep*
+### 1. The ρ grid for the zoo — ✅ decided (2026-10-17): {0.95, 0.98, 0.99, 0.995, 0.998}
 
-- **Context.** The pilot swept ρ ∈ {0.2, 0.4, 0.6, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0}.
-  Reliance is ≈ 0 at ρ = 0.2, stays small (≤ 0.05 for most targets) up to ρ = 0.8, and rises
-  steeply from 0.9 to 1.0. The largest jump is between 0.99 and 1.0 (e.g. colour CNN
-  0.21 → 0.80), which the pilot did not sample.
-- **What's pending.** `slurm/pilot_topup.sbatch` adds ρ = 0.995, 0.998, 0.999 (90 models).
-- **Leaning.** The same 5 values for both families (so the colour → LSB transfer experiment
-  compares like with like), concentrated in 0.9 – 1.0, e.g. {0.9, 0.95, 0.98, 0.99, 0.995},
-  adjusted once the top-up shows where reliance actually rises.
-- **Why it matters.** The detector's reliance labels need a spread of values; a grid where
-  most models have reliance ≈ 0 or ≈ 0.8 gives the regressor little to learn from.
+- **Evidence.** Pilot sweep + top-up (jobs 24432, 24487): reliance ≈ 0 up to ρ 0.8, rises
+  smoothly against log(1 − ρ) from 0.9 and saturates near 0.8 by 0.998–0.999. Of all
+  5-value grids from the tested ρ ≥ 0.8, this one spreads the pilot reliance values most
+  evenly over 0 – 0.8 (evenness 0.986; table in `progress.md`). Same grid for both families.
 
-### 2. Include ρ = 1.0 in the zoo? — *on hold*
+### 2. ρ = 1.0 — ✅ decided: trained as an extra 6th level, analysed separately
 
-- **Context.** At ρ = 1.0 the cue predicts the label perfectly, as does the digit. In the
-  pilot almost every model then ignores the digit entirely: reliance ≈ 0.8, TEST-B accuracy
-  0.20 (chance), and on TEST-C it follows the cue ~100% of the time. Exceptions: the
-  ResNet on LSB (never uses the cue) and one colour SVM seed (see decision 3).
-- **For.** Gives clear "fully shortcut" models at the top of the reliance range; the mapping
-  should be easiest to detect there.
-- **Against.** It is a qualitatively different regime (no counter-examples at all in
-  training), so it may dominate the reliance regression and inflate detector accuracy;
-  results at ρ < 1 are the more realistic case. Taking one of the 5 grid slots for it leaves
-  fewer values in the 0.9 – 0.999 range where models actually differ.
-- **Options.** (a) exclude it; (b) include it as one of the 5 values; (c) train it as an
-  extra 6th level and report results with and without it.
+- At ρ = 1.0 the cue is perfectly predictive and almost every model ignores the digit
+  (reliance ≈ 0.8). It is **not** part of the main grid: the detector's main results use the
+  5 grid values; `scripts/detect.py` additionally reports an LR analysis with ρ = 1.0
+  included (`with_1.0` rows), so its effect can be looked at without contaminating the main
+  numbers. Zoo size becomes 4,000 (grid) + 800 (ρ = 1.0) = 4,800 models.
 
-### 3. Colour-SVM `gamma_scale` range — *on hold*
+### 3. Colour-SVM `gamma_scale` range — ✅ decided for now: keep 0.3 – 3 (revisit if needed)
 
 - **Context.** The colour SVM is Nyström RBF on [HOG + RGB histogram] features, with
   `gamma = gamma_scale / n_features` and `gamma_scale` sampled log-uniformly in 0.3 – 3. Its
@@ -99,9 +87,9 @@ Reliance = acc(TEST-A) − acc(TEST-B); with 5 classes its maximum is 0.8 (1.0 �
   which is realistic and a harder test for the detector.
 - **Against.** Colour-SVM reliance labels become noisy and partly determined by
   hyperparameters rather than ρ, and seed 102 is a weak model (0.913 clean accuracy).
-- **Options.** (a) keep 0.3 – 3; (b) narrow to ~0.3 – 1.5 so colour SVMs fit colour
-  consistently; (c) give the colour-histogram block more weight in the features. Any
-  change applies to the SVM only and must be made before the zoo is trained.
+- **Options considered.** (a) keep 0.3 – 3 ← chosen for now; (b) narrow to ~0.3 – 1.5 so
+  colour SVMs fit colour consistently; (c) give the colour-histogram block more weight.
+  Changing it later means retraining the colour SVMs.
 
 ### 4. ResNet target and LSB — *pilot supports keeping it as is*
 
@@ -138,6 +126,8 @@ scripts/
   check_data.py        Stage 0 checks + preview images in artifacts/previews/
   pilot.py             run pilot Stage 1 / 2 (resumable; --dry-run, --inline, filters, --rhos)
   show_hparams.py      each pilot model's hyperparameters next to its reliance / accuracy
+  zoo.py               train zoo models (--seeds, --families, --kinds, --no-extra, --dry-run)
+  detect.py            Stage 3: descriptors (cached, incremental) + all detector settings
   summarise_pilot.py   tables + plots of a pilot stage into results/pilot_stage<N>/
 src/shortcut_probe/
   data/
@@ -166,6 +156,12 @@ src/shortcut_probe/
     precompute.py      fill the FeatureStore for all ResNet/HOG features a spec list needs
     launch.py          launch(specs): GPU workers + CPU workers, resumable, runs.jsonl log
     pilot.py           spec lists for pilot Stage 1 (39 models) and Stage 2 (270 models)
+    zoo.py             zoo spec list: every seed x every mapping, ρ grid + extra 1.0
+  probes/
+    random.py          fixed probe sets: noise, mnist (clean val digits), cued (val digits + cue)
+    descriptor.py      probe every saved model -> [k x 5] log-probs; variants logp/centred/entropy
+  detector/
+    meta.py            LR / MLP heads, leave-one-seed-out CV, inner seed-grouped tuning, metrics
   utils/
     seeding.py         derive_rng(base_seed, *keys): independent deterministic RNG streams
     device.py          CUDA > MPS > CPU (override with SHORTCUT_DEVICE)
@@ -272,6 +268,8 @@ sbatch slurm/pilot_stage1.sbatch        # 39 models   (4 GPUs, 40 CPUs, ≤ 6 h)
 sbatch slurm/pilot_stage2.sbatch        # 270 models  (4 GPUs, 40 CPUs, ≤ 1 day)
 sbatch slurm/pilot_all.sbatch           # stage 1 then stage 2 in one job (≤ 1.5 days)
 sbatch -C 2080ti slurm/pilot_topup.sbatch   # stage 2 extra rho 0.995/0.998/0.999 (90 models)
+sbatch -C 2080ti slurm/zoo.sbatch           # zoo seeds 0-3: 960 models (~1-1.5 h); SEEDS="4 5" for more
+sbatch -C 2080ti slurm/stage3.sbatch        # mini detector on all zoo models so far (1 GPU, 20 CPUs)
 .venv/bin/python scripts/show_hparams.py --stage 2 --family colour --kind svm   # hparams vs results
 sbatch --export=ALL,STAGE=2 slurm/summarise.sbatch   # re-summarise only
 squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
@@ -288,6 +286,25 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
 - Pilot jobs resume when resubmitted. Worker counts: `JOBS_PER_GPU` (default 2),
   `CPU_WORKERS` (default 8), `THREADS` (default 2), e.g.
   `JOBS_PER_GPU=3 sbatch slurm/pilot_stage2.sbatch`.
+
+## The detector (Stage 3)
+
+- **Probes** (k per kind, default 64, fixed seed): `noise` (uniform RGB), `mnist` (clean
+  validation digits) — both cue-agnostic — and `cued` (validation digits rendered with the
+  family's cues; uses knowledge of the cue type, so it is a reference, not the baseline).
+  Validation images are used because they are never trained on and never used for labels.
+- **Descriptor**: each model's `predict_log_proba` on the probes, `[k × 5]` per probe kind,
+  fixed probe and class order. Variants: `logp`, `centred` (= logits without the arbitrary
+  per-probe offset), `entropy` (per-probe entropy only — the mandatory control).
+- **Heads**: LR (multinomial logistic, cross-entropy / ridge, squared error) and MLP (one
+  hidden layer; cross-entropy / squared error on a standardised target). Regularisation
+  (C, ridge alpha, MLP weight decay + hidden size) is tuned **inside each training fold**
+  by leave-one-seed-out, so it adapts to the zoo size.
+- **Evaluation**: one detector per family, leave-one-seed-out CV (test folds contain only
+  architectures never seen in training). Mapping accuracy (chance 0.25); reliance Spearman
+  overall and *within each ρ*, R², MAE; breakdowns by target and by ρ. Main results on the
+  5-value grid; ρ = 1.0 reported separately.
+- **Headline setting**: cue-agnostic probes (noise + mnist), `logp`, LR.
 
 ## Design decisions
 
@@ -376,6 +393,11 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-17** — Decisions: ρ grid {0.95, 0.98, 0.99, 0.995, 0.998} + extra 1.0, colour-SVM
+  gamma_scale kept. Zoo spec list + `slurm/zoo.sbatch` (seeds 0–3 → 960 models), detector code
+  (`probes/`, `detector/`, `scripts/detect.py`, `slurm/stage3.sbatch`). Fixed: LR target
+  `predict_log_proba` returned −inf on confident inputs; detector uses a floored scaler and
+  clips reliance predictions. 85 tests pass.
 - **2026-10-17** — Added the "Open decisions" section (ρ grid, ρ = 1.0, colour-SVM
   `gamma_scale`, ResNet and LSB).
 - **2026-10-17** — Pilot results analysed (progress.md). Added `--rhos` to `scripts/pilot.py`,

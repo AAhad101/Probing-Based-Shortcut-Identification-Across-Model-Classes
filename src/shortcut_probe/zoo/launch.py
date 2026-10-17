@@ -25,7 +25,7 @@ from shortcut_probe.zoo.spec import ModelSpec
 RUNS_FILE = "runs.jsonl"
 # Rough seconds per model on one worker, for --dry-run estimates only (update from
 # the Stage 4 timings).
-EST_SECONDS = {"cnn": 90, "mlp": 20, "resnet_linear": 30, "lr": 30, "svm": 60}
+EST_SECONDS = {"cnn": 31, "mlp": 12, "resnet_linear": 22, "lr": 60, "svm": 62}
 
 
 def plan(specs: list[ModelSpec], out_root: str | Path, gpus=(), jobs_per_gpu: int = 1,

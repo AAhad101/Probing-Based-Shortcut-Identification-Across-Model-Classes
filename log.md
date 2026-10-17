@@ -928,3 +928,42 @@ written to results/pilot_stage2
 ```
 
 </details>
+
+## 2026-10-17 — Analysis of the ρ top-up (Mac, no training)
+
+- Read `results/pilot_stage2/` after job 24487 (360 Stage 2 models in total).
+- Scored all 5-value grids from tested ρ ≥ 0.8 by evenness of the reliance distribution
+  (normalised entropy over 8 bins of 0.1, LSB ResNet excluded):
+
+```
+evenness colour lsb  grid                               counts per bin 0-0.1 .. 0.7-0.8
+0.986 0.941 0.989  (0.95, 0.98, 0.99, 0.995, 0.998)  [19, 21, 22, 19, 11, 15, 11, 17]
+0.976 0.926 0.982  (0.95, 0.98, 0.99, 0.995, 0.999)  [19, 21, 21, 20, 10, 10, 11, 23]
+0.971 0.920 0.963  (0.9, 0.98, 0.99, 0.995, 0.998)   [28, 14, 25, 15, 10, 15, 11, 17]
+0.962 0.905 0.957  (0.9, 0.98, 0.99, 0.995, 0.999)   [28, 14, 24, 16, 9, 10, 11, 23]
+0.896              (0.9, 0.95, 0.98, 0.99, 0.995)    [38, 24, 25, 19, 10, 10, 5, 4]
+0.861              (0.9, 0.95, 0.98, 0.99, 1.0)      [38, 24, 21, 14, 5, 5, 1, 27]
+```
+
+- Recommendation recorded in progress.md / README: {0.95, 0.98, 0.99, 0.995, 0.998}.
+
+## 2026-10-17 — Detector code + local end-to-end trial (Mac)
+
+- Wrote zoo spec list (`zoo/zoo.py`, every seed × every mapping), `scripts/zoo.py`,
+  `slurm/zoo.sbatch`, probes/descriptors (`probes/`), detector (`detector/meta.py`),
+  `scripts/detect.py`, `slurm/stage3.sbatch`. `scripts/zoo.py --seeds 0 1 2 3 --dry-run`:
+  960 specs (576 GPU / 384 CPU).
+- Trial on real MNIST: tiny zoo (LSB, LR only, seeds 0–3, all mappings, ρ 0.99 + 1.0 = 32
+  models, ~1 min) → `detect.py --k 16` end-to-end OK (4.5 min single-process; LR mapping
+  acc 0.81 on noise probes, 1.00 on cued probes — tiny sample, not a result).
+- Bugs found and fixed:
+  1. `LRTarget.predict_log_proba` used sklearn's log(predict_proba) → −inf on confident
+     inputs (noise probes). Now log-softmax of the decision function.
+  2. MLP detector head (early stopping, alpha 0.01) badly underfit: synthetic Spearman 0.18
+     vs ridge 0.89. Now no early stopping, standardised target, alpha + hidden size tuned by
+     inner leave-one-seed-out CV (alpha ∈ 1e-3…10, hidden ∈ 64/128/256).
+  3. Entropy-control R² ≈ −1e54: StandardScaler blew up near-constant features (entropy ~1e-30).
+     Now a floored scaler (min scale 1e-3) and reliance predictions clipped to the training range.
+- Mac-sandbox note: joblib's parallel workers are blocked here (`sysconf` PermissionError);
+  on Ada `--jobs` uses all job CPUs.
+- Tests: 85 passed.

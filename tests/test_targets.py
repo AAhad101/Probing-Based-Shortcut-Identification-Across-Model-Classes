@@ -67,6 +67,8 @@ def test_fit_predict_save_load(kind, paired_builder, tmp_path):
     assert np.all(p >= 0) and np.allclose(p.sum(1), 1, atol=1e-5)
     logp = target.predict_log_proba(x)
     assert np.all(np.isfinite(logp)) and np.allclose(np.exp(logp), p, atol=1e-5)
+    noise = np.random.default_rng(0).integers(0, 256, size=(20, 28, 28, 3), dtype=np.uint8)
+    assert np.all(np.isfinite(target.predict_log_proba(noise)))  # no -inf on confident OOD inputs
 
     target.save(tmp_path / "m")
     loaded = load_target(tmp_path / "m", device="cpu")

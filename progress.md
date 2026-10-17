@@ -15,8 +15,8 @@ _Last updated: 2026-10-17_
 | Target models (CNN, MLP, ResNet-18 linear, LR, SVM) | ✅ done |
 | Pilot code + Ada environment/job scripts | ✅ working (309/309 pilot models ran, 0 failures) |
 | Pilot Stage 1 — can each model learn each cue? | ✅ done (job 24432) |
-| Pilot Stage 2 — reliance vs ρ | ✅ done (job 24432) → ρ grid needs a small top-up sweep above 0.99 |
-| Probes, descriptors, mini detector (Stage 3) | ⬜ |
+| Pilot Stage 2 — reliance vs ρ | ✅ done (jobs 24432 + top-up 24487; 360 models) → ρ grid recommended, awaiting decision |
+| Probes, descriptors, mini detector (Stage 3) | ✅ code written + tested; ⬜ run on zoo seeds 0–3 |
 | Full zoo (4,000 models) | ⬜ |
 | Detector experiments, report | ⬜ |
 
@@ -75,6 +75,50 @@ What this means:
 6. **Clean accuracy (ρ = 0.2)**: CNN 0.99, MLP 0.97, ResNet 0.95–0.96, colour LR 0.96,
    SVM 0.93–0.95, LSB raw-pixel LR 0.88.
 
+### Stage 2 top-up — ρ = 0.995, 0.998, 0.999 (job 24487, 90 models, 0 failures)
+
+![reliance zoom](results/pilot_stage2/reliance_vs_rho_zoom.png)
+
+Mean reliance in the high-ρ range:
+
+| | 0.99 | **0.995** | **0.998** | **0.999** | 1.0 |
+|---|---|---|---|---|---|
+| colour cnn | 0.21 | 0.41 | 0.78 | 0.80 | 0.80 |
+| colour lr | 0.26 | 0.37 | 0.55 | 0.67 | 0.78 |
+| colour mlp | 0.34 | 0.52 | 0.71 | 0.75 | 0.79 |
+| colour resnet | 0.30 | 0.39 | 0.62 | 0.73 | 0.77 |
+| colour svm | 0.17 ± 0.11 | 0.23 ± 0.17 | 0.32 ± 0.25 | 0.36 ± 0.29 | 0.40 ± 0.31 |
+| lsb cnn | 0.15 | 0.23 | 0.59 | 0.68 | 0.80 |
+| lsb lr | 0.53 | 0.61 | 0.72 | 0.77 | 0.80 |
+| lsb mlp | 0.33 | 0.52 | 0.68 | 0.73 | 0.79 |
+| lsb svm | 0.67 | 0.73 | 0.76 | 0.77 | 0.78 |
+| lsb resnet | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 |
+
+What this means:
+1. **The gap is filled and the curves are smooth.** Plotted against log(1 − ρ), reliance
+   rises steadily from ρ ≈ 0.9 and saturates near 0.8 by ρ ≈ 0.998–0.999 for most targets.
+   The jump "between 0.99 and 1.0" happens mostly between **0.995 and 0.998**.
+2. **ρ = 1.0 adds little beyond 0.999**: most models are already within ~0.05 of the
+   maximum at 0.998–0.999 (exceptions: colour LR 0.67 → 0.78, LSB CNN 0.68 → 0.80).
+3. **Targets saturate at different ρ** — colour CNN by 0.998, LSB SVM already by 0.995,
+   colour LR only at 1.0 — so the same ρ produces different reliance per model class.
+4. **ResNet on LSB stays at ≈ 0.01 throughout**; colour SVM stays noisy (decision 3).
+
+**Grid search.** I scored every 5-value grid drawn from the tested ρ ≥ 0.8 by how evenly
+the pilot reliance values spread over 0 – 0.8 (8 bins of 0.1; 1.0 = perfectly even; ResNet-
+on-LSB excluded because it is ≈ 0 regardless):
+
+| Grid | Evenness | Models per reliance bin (0–0.1 … 0.7–0.8) |
+|---|---|---|
+| **{0.95, 0.98, 0.99, 0.995, 0.998}** | **0.986** (best) | 19 21 22 19 11 15 11 17 |
+| {0.95, 0.98, 0.99, 0.995, 0.999} | 0.976 | 19 21 21 20 10 10 11 23 |
+| {0.9, 0.98, 0.99, 0.995, 0.999} | 0.962 | 28 14 24 16 9 10 11 23 |
+| {0.9, 0.95, 0.98, 0.99, 0.995} (earlier guess) | 0.896 | 38 24 25 19 10 10 5 4 |
+| {0.9, 0.95, 0.98, 0.99, 1.0} | 0.861 | 38 24 21 14 5 5 1 27 |
+
+Grids containing 1.0 pile models up at reliance 0.8; grids without anything above 0.995
+leave the top of the range nearly empty.
+
 ### Timing (2080 Ti node)
 
 Whole pilot (309 models incl. feature precomputation) took **≈ 45 min** on one node.
@@ -82,38 +126,24 @@ Per model: MLP ~12 s, ResNet head ~22 s, CNN ~31 s (GPU); LR ~60 s, SVM ~62 s (C
 Extrapolated full zoo (4,000 models): ≈ 14 GPU-worker-hours / 8 workers ≈ 2 h and ≈ 27
 CPU-worker-hours / 8 workers ≈ 3.5 h → **≈ 4 h on one node**; CPU (LR/SVM) is the bottleneck.
 
-## Open decisions
+## Decisions (2026-10-17)
 
-(Full context and options for each are in README.md → *Open decisions*.)
+1. ✅ **ρ grid**: {0.95, 0.98, 0.99, 0.995, 0.998} for both families (most even spread of
+   reliance labels, see the grid table above).
+2. ✅ **ρ = 1.0**: trained as an extra level, analysed separately (not in the main results).
+3. ✅ **Colour SVM `gamma_scale`**: kept at 0.3 – 3 for now (genuine diversity; revisit later).
+4. ResNet target: unchanged ("cannot use LSB" model class).
 
-1. **ρ grid for the zoo** (5 values, same for both families so cross-family transfer is
-   comparable). The pilot says the range must be ~0.9–1.0 and that we need data between
-   0.99 and 1.0. **Recommended next step:** a small top-up sweep at ρ ∈ {0.995, 0.998, 0.999}
-   (90 models, ~15 min), then choose — likely something like {0.9, 0.95, 0.98, 0.99, 0.995}
-   or with 0.998 / 1.0 at the top.
-   - Whether to include ρ = 1.0: it gives "fully shortcut" models (reliance 0.8) but the
-     cue is perfectly predictive there, which is a qualitatively different regime.
-2. **ResNet target** — pilot supports keeping it unchanged as the "cannot use LSB" class.
-3. **Colour SVM noise** — explained (not a bug): seeds with a narrow RBF kernel
-   (`gamma_scale` 2.3–2.6) learn the digit shape instead of the colour; seed 102 also has the
-   largest HOG (1,728 dims vs 64 colour-histogram dims) and strong regularisation (C 0.17),
-   so it never takes the shortcut (reliance 0.03 even at ρ = 1, clean acc 0.913).
-
-   | seed | HOG cell | gamma_scale | C | reliance ρ=0.99 / 1 |
-   |---|---|---|---|---|
-   | 100 | 7 | 0.53 | 1.9 | 0.31 / 0.78 |
-   | 101 | 7 | 2.31 | 9.1 | 0.17 / 0.39 |
-   | 102 | 4 | 2.58 | 0.17 | 0.03 / 0.03 |
-
-   Options: keep as genuine diversity, or narrow `gamma_scale` to ~0.3–1.5. **On hold.**
+Full context in README.md → *Open decisions*.
 
 ## Next steps
 
-1. **Run the top-up sweep:** `sbatch -C 2080ti slurm/pilot_topup.sbatch` (90 models, ρ
-   0.995 / 0.998 / 0.999; results merge into `results/pilot_stage2/`, see the new
-   `reliance_vs_rho_zoom.png`). Then choose the 5-value ρ grid. (ρ = 1.0 decision on hold.)
-2. Build probes, descriptors and the mini detector (Stage 3) on the pilot models.
-3. Full zoo (~4 h on one node).
+1. **Train zoo seeds 0–3** (960 models = 2 families × 5 targets × 4 mappings × 6 ρ × 4 seeds,
+   every seed crossed with every mapping): `sbatch -C 2080ti slurm/zoo.sbatch` (~1–1.5 h).
+2. **Run the mini detector**: `sbatch -C 2080ti slurm/stage3.sbatch` (or chain it with
+   `--dependency=afterok:<zoo job id>`). Results in `results/stage3/summary.md`.
+3. Go / no-go: is mapping accuracy clearly above 0.25 and does the full descriptor beat the
+   entropy control on reliance? If yes → zoo seeds 4–19; if not → rethink the probes first.
 
 ## Run history
 

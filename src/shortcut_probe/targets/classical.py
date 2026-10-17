@@ -123,7 +123,12 @@ class LRTarget(ClassicalTarget):
         return self.model.predict_proba(self.extract(x)).astype(np.float32)
 
     def predict_log_proba(self, x: np.ndarray) -> np.ndarray:
-        return self.model.predict_log_proba(self.extract(x)).astype(np.float32)
+        # log-softmax of the decision function: sklearn's predict_log_proba is log(predict_proba),
+        # which underflows to -inf on confident (e.g. out-of-distribution probe) inputs.
+        s = self.model.decision_function(self.extract(x))
+        if s.ndim == 1:  # binary: P(class 1) = sigmoid(s) = softmax([0, s])
+            s = np.stack([np.zeros_like(s), s], axis=1)
+        return log_softmax(s, axis=1).astype(np.float32)
 
     def num_params(self) -> int:
         lr = self.model[-1]

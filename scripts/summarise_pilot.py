@@ -93,7 +93,7 @@ def stage1_summary(recs: list[dict]) -> list[str]:
     return lines + [""]
 
 
-def stage2_summary(recs: list[dict], out_dir: Path) -> list[str]:
+def stage2_summary(recs: list[dict], out_dir: Path, title: str = "Pilot Stage 2 — reliance vs rho") -> list[str]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -102,7 +102,7 @@ def stage2_summary(recs: list[dict], out_dir: Path) -> list[str]:
     for r in recs:
         data[(r["spec"]["family"], variant(r))][r["spec"]["rho"]].append(r["metrics"])
     families = sorted({f for f, _ in data})
-    lines = ["# Pilot Stage 2 — reliance vs rho", "",
+    lines = [f"# {title}", "",
              "reliance = acc A − acc B. Mean ± std over seeds (each seed uses a different mapping).", ""]
     for family in families:
         kinds = sorted(k for f, k in data if f == family)
@@ -179,6 +179,7 @@ def main() -> None:
     p.add_argument("--stage", type=int, choices=[1, 2], required=True)
     p.add_argument("--runs", default=None, help="default: artifacts/pilot/stage<N>")
     p.add_argument("--out", default=None, help="default: results/pilot_stage<N>")
+    p.add_argument("--title", default=None, help="stage 2 summary title (e.g. for zoo runs)")
     args = p.parse_args()
 
     runs_dir = Path(args.runs or f"artifacts/pilot/stage{args.stage}")
@@ -190,7 +191,10 @@ def main() -> None:
     failed = sorted(p.parent.name for p in runs_dir.glob("*/error.txt") if not (p.parent / "metrics.json").exists())
 
     write_csv(recs, out_dir / "runs.csv")
-    lines = stage1_summary(recs) if args.stage == 1 else stage2_summary(recs, out_dir)
+    if args.stage == 1:
+        lines = stage1_summary(recs)
+    else:
+        lines = stage2_summary(recs, out_dir, args.title) if args.title else stage2_summary(recs, out_dir)
     lines += timing_table(recs)
     lines += [f"{len(recs)} models summarised from `{runs_dir}`."]
     if failed:

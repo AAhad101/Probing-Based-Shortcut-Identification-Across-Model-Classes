@@ -84,9 +84,15 @@ Data
   mapped cue).
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
-  20 target hyperparameters. Pick
+  20 target hyperparameters, 30 probe sets. Pick
   a new unused key for new purposes and list it here.
-- Seeds: zoo seeds 0-19, pilot seeds 100+.
+- Seeds: zoo seeds 0-19, pilot seeds 100+. Zoo specs (`zoo/zoo.py`) cross every seed with
+  every mapping (pilot specs do not: there seed fixed the mapping — never use pilot models
+  for detector training). Zoo ρ grid {0.95, 0.98, 0.99, 0.995, 0.998} + extra 1.0
+  (analysed separately); detector main results exclude ρ = 1.0.
+- Detector: descriptors are `predict_log_proba` on fixed probes (`probes/`); every target's
+  log-probs must be finite (no log(predict_proba)). CV is leave-one-seed-out; detector
+  hyperparameters are tuned only inside training folds.
 
 Models (`src/shortcut_probe/targets/`)
 - Every target implements `targets.interface.Target`: `fit(train, val) -> stats`,
@@ -128,6 +134,16 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-17 · mac** — Decisions made (grid {0.95,0.98,0.99,0.995,0.998} + extra 1.0;
+  SVM gamma kept). Wrote zoo spec list + `slurm/zoo.sbatch` (seeds 0-3 → 960 models) and the
+  detector (`probes/`, `detector/`, `scripts/detect.py`, `slurm/stage3.sbatch`); fixed LR
+  −inf log-probs, MLP head underfitting, scaler blow-up. 85 tests pass; end-to-end trial on a
+  tiny real zoo OK. Next: user runs zoo.sbatch then stage3.sbatch on Ada.
+
+- **2026-10-17 · mac** — Top-up (job 24487) analysed: curves smooth, saturate by ρ ≈
+  0.998–0.999. Recommended zoo grid {0.95, 0.98, 0.99, 0.995, 0.998} (most even reliance
+  spread). Awaiting user decision on grid, ρ = 1.0 and colour-SVM gamma_scale; then
+  probes/descriptors/mini detector.
 - **2026-10-17 · mac** — Wrote the ρ top-up (`slurm/pilot_topup.sbatch`, `pilot.py --rhos`),
   summary zoom plot + hp_* CSV columns, `scripts/show_hparams.py`. Colour-SVM spread
   explained by hyperparameters (progress.md); fix on hold, ρ = 1.0 decision on hold. Next:
