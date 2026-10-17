@@ -158,3 +158,5 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-16 23:42 | 24432 | Pilot stage 1 | done | 39 ok, 0 failed | results/pilot_stage1/summary.md |
 | 2026-10-16 23:57 | 24432 | Pilot stage 2 | done | 270 ok, 0 failed | results/pilot_stage2/summary.md |
 | 2026-10-17 01:03 | 24487 | Pilot stage 2 | done | 360 ok, 0 failed | results/pilot_stage2/summary.md |
+| 2026-10-17 19:39 | 25384 | Zoo, seeds 0 1 2 3 | done | 960 ok, 0 failed (all seeds so far) | results/zoo/summary.md |
+| 2026-10-17 20:21 | 25385 | Stage 3 mini detector | done | 960 ok, 0 failed zoo models | results/stage3/summary.md |
