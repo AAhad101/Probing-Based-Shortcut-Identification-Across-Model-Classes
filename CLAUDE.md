@@ -118,7 +118,8 @@ Code style
 - Done: data, targets, pilot (Stages 1–2 + top-up), ρ grid decided, zoo seeds 0–3 (960
   models in `artifacts/zoo` on Ada), probes/descriptors/detector, Stage 3 mini detector
   (`results/stage3/`, verdict: go).
-- Next: full zoo `sbatch -C 2080ti slurm/zoo_full.sbatch` (seeds 0–19, 4,800 models), then
+- Full zoo trained (job 26098): 4,798/4,800; re-run `sbatch -C 2080ti slurm/zoo_full.sbatch` for the
+  2 missing colour SVMs (dead workers), then
   `sbatch -C 2080ti slurm/stage3.sbatch` on all seeds (descriptors cached incrementally).
 
 ## Handoff log
@@ -126,6 +127,10 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-18 · mac** — Analysed full zoo (job 26098): 4,798/4,800, 2 colour SVMs lost to dead
+  CPU workers that were reported as "0 failed"; fixed the launcher/exit-status reporting (86 tests
+  pass). Colour-SVM spread is driven by HOG pixels_per_cell (7 → ~0.8, 4 → 0.04–0.6), not gamma.
+  Next: re-run zoo_full for the 2 models; decide on the SVM cell size; then stage3 on 20 seeds.
 - **2026-10-18 · mac** — Code audit of targets + zoo runner: no correctness bugs found;
   data invariants re-verified on real MNIST, zoo runs.csv consistent. Fixed summary text
   (zoo cells = seeds × mappings, 960 models per target). Tests 85 pass.

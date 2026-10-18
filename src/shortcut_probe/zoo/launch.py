@@ -103,6 +103,22 @@ def _worker(device, queue, out_root: str, feature_root, lock, threads: int, over
         _run_and_log(ModelSpec.from_dict(item), Path(out_root), builder, store, device, lock, name, overwrite)
 
 
+def _record_lost(todo: list[ModelSpec], out_root: Path, lock, exitcodes: list) -> list[str]:
+    """Specs left without metrics.json or error.txt: their worker process died mid-spec
+    (e.g. killed for running out of memory), so nothing was logged. Record them as failed."""
+    from shortcut_probe.zoo.run import is_done
+
+    lost = [s for s in todo if not is_done(s, out_root) and not (out_root / s.id / "error.txt").exists()]
+    dead = [c for c in exitcodes if c not in (0, None)]
+    for s in lost:
+        msg = (f"no result: the worker process died while running this spec (worker exit codes {dead}; "
+               f"negative = killed by that signal, -9 is typical of running out of memory)")
+        (out_root / s.id).mkdir(parents=True, exist_ok=True)
+        (out_root / s.id / "error.txt").write_text(msg + "\n")
+        _log(out_root, lock, {"id": s.id, "status": "failed", "error": msg, "worker": "launcher", "seconds": 0.0})
+    return [s.id for s in lost]
+
+
 def launch(specs: list[ModelSpec], out_root: str | Path, gpus=(), jobs_per_gpu: int = 1, cpu_workers: int = 4,
            feature_root: str | Path | None = None, precompute: bool = True, inline: bool = False,
            builder=None, threads_per_gpu_worker: int = 2, threads_per_cpu_worker: int = 2,
@@ -162,7 +178,11 @@ def launch(specs: list[ModelSpec], out_root: str | Path, gpus=(), jobs_per_gpu: 
             w.start()
         for w in workers:
             w.join()
+        _record_lost(todo, out_root, lock, [w.exitcode for w in workers])
         statuses = ["ok" if is_done(s, out_root) else "failed" for s in todo]
     counts = dict(Counter(statuses))
     print(f"finished in {(time.perf_counter() - start) / 60:.1f} min: {counts}", flush=True)
+    failed = [s.id for s in todo if not is_done(s, out_root)]
+    if failed:
+        print(f"FAILED ({len(failed)}), resubmit to retry: {' '.join(failed)}", flush=True)
     return counts

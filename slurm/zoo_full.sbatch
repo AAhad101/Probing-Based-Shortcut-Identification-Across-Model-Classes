@@ -41,12 +41,14 @@ set +e
     du -sh artifacts/zoo 2>/dev/null
     "${CMD[@]}" --dry-run
     "${CMD[@]}"
+    TRAIN_STATUS=$?
     echo "== disk after"
     du -sh artifacts/zoo artifacts/features 2>/dev/null
     df -h . 2>/dev/null | tail -1
     echo "== summary"
     "$PY" scripts/summarise_pilot.py --stage 2 --runs artifacts/zoo --out results/zoo \
         --title "Zoo — reliance vs rho (all zoo models so far)"
+    exit "$TRAIN_STATUS"   # job status = training status (not the summary's)
 } 2>&1 | tee "$RUNLOG"
 STATUS=${PIPESTATUS[0]}
 set -e

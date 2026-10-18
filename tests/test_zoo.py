@@ -95,3 +95,17 @@ def test_launch_records_failures(builder, tmp_path):
     counts = launch([bad], tmp_path, inline=True, builder=builder)
     assert counts == {"failed": 1}
     assert (tmp_path / bad.id / "error.txt").exists() and not is_done(bad, tmp_path)
+
+
+def test_lost_specs_are_recorded_as_failed(tmp_path):
+    from shortcut_probe.zoo.launch import _record_lost
+
+    done, lost, errored = (ModelSpec("colour", "lr", m, 0.95, 0) for m in range(3))
+    (tmp_path / done.id).mkdir()
+    (tmp_path / done.id / "metrics.json").write_text("{}")
+    (tmp_path / errored.id).mkdir()
+    (tmp_path / errored.id / "error.txt").write_text("Traceback ...")
+    assert _record_lost([done, lost, errored], tmp_path, None, [0, -9]) == [lost.id]
+    assert "-9" in (tmp_path / lost.id / "error.txt").read_text()
+    entry = json.loads((tmp_path / RUNS_FILE).read_text().splitlines()[-1])
+    assert entry["id"] == lost.id and entry["status"] == "failed"

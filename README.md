@@ -40,7 +40,7 @@ relies on it**?
 | Meta-classifiers LR + MLP, entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
 | Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ✅ done (job 25385) → go |
 | Pilot Stage 4 — timing | both | ⬜ |
-| Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✍️ written; ⬜ to run |
+| Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,798 trained (job 26098); 2 to re-run |
 | Learned probes (ProbeGen), RF/MLP heads | Member 2 | ⬜ |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | Report | both | ⬜ |
@@ -399,6 +399,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-18** — Full zoo trained (job 26098, 4,798/4,800). Two specs were lost when CPU
+  workers died silently; the launcher now records such specs as failed, `scripts/zoo.py` exits 1
+  on any failure and the zoo sbatch files report the training status (not the summary's).
 - **2026-10-18** — Audit of targets/zoo code (no bugs found). `summarise_pilot.py`: summary header
   now says cells average over seeds × mappings; full-zoo timing uses 960 models per target.
 - **2026-10-18** — `slurm/zoo_full.sbatch`: full zoo, seeds 0–19 (4,800 models; resumes, so

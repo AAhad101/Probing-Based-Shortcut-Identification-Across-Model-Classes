@@ -6330,3 +6330,19 @@ written to results/zoo
 ```
 
 </details>
+
+## 2026-10-18 — Hand checks of the full zoo (mac, results/zoo/runs.csv from job 26098)
+
+```
+4798 rows; missing: colour_svm_m0_r0.99_s9, colour_svm_m3_r0.95_s18 (no error line, no error.txt)
+cell counts: 58 cells x 80 models, 2 cells x 79; reliance == acc_a - acc_b for all; min acc_a 0.9415
+job output: "finished in 139.2 min: {'ok': 3838, 'failed': 2}", exit status 0, run row "0 failed"
+
+colour SVM, mean reliance at rho = 1 per seed (sorted):
+0.04 s13 gamma 2.16 C 5.10 ppc4 | 0.08 s18 1.03 0.16 ppc4 | 0.09 s9 1.41 0.42 ppc4
+0.10 s7 0.79 0.11 ppc4 | 0.10 s5 0.84 0.12 ppc4 | 0.30 s0 1.26 2.57 ppc4 | 0.32 s2 1.27 0.51 ppc4
+0.36 s1 1.70 4.15 ppc4 | 0.52 s11 1.18 1.99 ppc4 | 0.59 s6 0.57 6.39 ppc4 | 0.61 s8 0.73 6.72 ppc4
+0.74 s16 0.75 1.43 ppc7 | 0.76 s17 1.49 0.67 ppc7 | 0.77 s10 1.56 0.10 ppc7 | 0.77 s19 1.61 0.18 ppc7
+0.79 s14 1.03 4.32 ppc7 | 0.80 s4 0.37 1.67 ppc7 | 0.80 s15 0.83 1.30 ppc7 | 0.80 s12 0.35 2.63 ppc7
+0.80 s3 0.42 1.42 ppc7
+```

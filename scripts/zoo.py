@@ -46,9 +46,11 @@ def main() -> None:
               f"{info['todo']} to run ({info['gpu_jobs']} GPU / {info['cpu_jobs']} CPU); by kind {info['by_kind']}")
         print(f"rough estimate: {info['est_hours']:.1f} h")
         return
-    launch(specs, args.out, gpus=args.gpus, jobs_per_gpu=args.jobs_per_gpu, cpu_workers=args.cpu_workers,
+    counts = launch(specs, args.out, gpus=args.gpus, jobs_per_gpu=args.jobs_per_gpu, cpu_workers=args.cpu_workers,
            feature_root=args.features or None, inline=args.inline, threads_per_gpu_worker=args.threads,
            threads_per_cpu_worker=args.threads, overwrite=args.overwrite)
+    if counts.get("failed"):
+        raise SystemExit(1)  # make the job's exit status show that some models failed
 
 
 if __name__ == "__main__":

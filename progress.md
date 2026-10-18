@@ -18,7 +18,7 @@ _Last updated: 2026-10-17_
 | Pilot Stage 2 — reliance vs ρ | ✅ done (jobs 24432 + top-up 24487; 360 models) → ρ grid decided |
 | Zoo seeds 0–3 (960 models) | ✅ done (job 25384, 960/960 ok, 53 min) |
 | Probes, descriptors, mini detector (Stage 3) | ✅ done (job 25385, 42 min) → **go** |
-| Full zoo (seeds 0–19, 4,800 models) | ✍️ `slurm/zoo_full.sbatch` written; ⬜ to run |
+| Full zoo (seeds 0–19, 4,800 models) | ✅ 4,798 / 4,800 (job 26098, 154 min); 2 colour SVMs to re-run |
 | Detector experiments, report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -170,6 +170,28 @@ What it means:
 **Go / no-go: go.** Both criteria met (mapping ≫ 0.25; full descriptor beats the entropy
 control on mapping clearly and on reliance modestly).
 
+## Full zoo (job 26098, 2026-10-18)
+
+4,798 of 4,800 models trained in 154 min on one 4× 2080 Ti node; `artifacts/zoo` is 14 GB
+(home quota: 39 / 50 GB used). Summary: `results/zoo/summary.md`. All checks pass: every
+reliance = acc A − acc B, min acc A 0.94, every other (family, target, ρ) cell has 80 models.
+
+- **2 missing models** — `colour_svm_m0_r0.99_s9`, `colour_svm_m3_r0.95_s18`. No traceback and no
+  error.txt: their CPU worker processes died mid-model (most likely killed for memory; not
+  verified — `sacct -j 26098 --format=JobID,State,MaxRSS` would show it). The job still exited
+  0 and the run-history row said "0 failed". **Fixed**: the launcher now records such specs as
+  failed (error.txt + runs.jsonl, worker exit codes), prints the ids, `scripts/zoo.py` exits 1
+  when anything failed, and the zoo sbatch files report the training status rather than the
+  summary script's. Re-running `zoo_full.sbatch` trains just these two (~2 min).
+- **Reliance vs ρ** matches seeds 0–3 for every target. LSB ResNet ≈ 0.015 everywhere.
+- **Colour SVM — the driver is HOG cell size, not gamma.** Reliance at ρ = 1 per seed (20 seeds):
+  all 9 seeds with `pixels_per_cell = 7` reach 0.74–0.80; the 11 with `pixels_per_cell = 4` give
+  0.04–0.61 (higher with larger C; five are ≤ 0.10, i.e. they ignore a perfectly predictive
+  colour cue). gamma_scale shows no pattern (e.g. 0.35 and 1.61 both → 0.8 with ppc 7). With
+  4×4 cells HOG has far more features, so the colour histogram is a small part of the RBF
+  distance. A gamma sweep is therefore not needed; options: keep (these SVMs supply the zoo's
+  only "ignores the cue" colour models), or fix `pixels_per_cell = 7` for SVMs (480 retrains).
+
 ## Decisions (2026-10-17)
 
 1. ✅ **ρ grid**: {0.95, 0.98, 0.99, 0.995, 0.998} for both families (most even spread of
@@ -206,4 +228,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-17 01:03 | 24487 | Pilot stage 2 | done | 360 ok, 0 failed | results/pilot_stage2/summary.md |
 | 2026-10-17 19:39 | 25384 | Zoo, seeds 0 1 2 3 | done | 960 ok, 0 failed (all seeds so far) | results/zoo/summary.md |
 | 2026-10-17 20:21 | 25385 | Stage 3 mini detector | done | 960 ok, 0 failed zoo models | results/stage3/summary.md |
-| 2026-10-18 14:26 | 26098 | Full zoo, seeds 0-19 | done | 4798 ok, 0 failed (all seeds) | results/zoo/summary.md |
+| 2026-10-18 14:26 | 26098 | Full zoo, seeds 0-19 | done | 4798 ok, **2 failed** (row said 0: workers died silently; reporting fixed) | results/zoo/summary.md |

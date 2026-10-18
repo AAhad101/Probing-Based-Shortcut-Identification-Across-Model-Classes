@@ -35,9 +35,11 @@ set +e
     echo "== $(date) on $(hostname), GPUs [$GPUS], features in $FEATURES"
     nvidia-smi --query-gpu=index,name,memory.total --format=csv 2>/dev/null
     "${CMD[@]}"
+    TRAIN_STATUS=$?
     echo "== summary"
     "$PY" scripts/summarise_pilot.py --stage 2 --runs artifacts/zoo --out results/zoo \
         --title "Zoo — reliance vs rho (all zoo models so far)"
+    exit "$TRAIN_STATUS"   # job status = training status (not the summary's)
 } 2>&1 | tee "$RUNLOG"
 STATUS=${PIPESTATUS[0]}
 set -e
