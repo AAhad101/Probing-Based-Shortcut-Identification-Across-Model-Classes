@@ -6,11 +6,11 @@
 Reads every <runs>/<id>/metrics.json (default runs dir: artifacts/pilot/stage<N>) and
 writes results/pilot_stage<N>/:
   runs.csv       one row per model (spec, hparams summary, metrics, times)
-  summary.md     per-(family, target) tables (mean ± std over seeds) and timings
+  summary.md     per-(family, target) tables (mean ± std over the models in each cell) and timings
   stage 2 also:  reliance_vs_rho.png, acc_vs_rho.png, cue_follow_vs_rho.png, and
                  reliance_vs_rho_zoom.png (rho >= 0.8 on a log scale of 1 - rho)
 runs.csv includes every hyperparameter as an hp_<name> column.
-The timing table includes a rough full-zoo estimate (800 models per target).
+The timing table includes a rough full-zoo estimate (960 models per target).
 """
 
 import argparse
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-ZOO_MODELS_PER_TARGET = 800  # 2 families x 4 mappings x 5 rho x 20 seeds
+ZOO_MODELS_PER_TARGET = 960  # 2 families x 4 mappings x 6 rho (5 + extra 1.0) x 20 seeds
 
 
 def load_records(runs_dir: Path) -> list[dict]:
@@ -68,7 +68,7 @@ def timing_table(recs: list[dict]) -> list[str]:
     by_kind = defaultdict(list)
     for r in recs:
         by_kind[(r["spec"]["kind"], r.get("device", ""))].append(r["time_s"]["total"])
-    lines = ["## Timing", "", "| Target | Device | Models | Mean s / model | Max s | Full zoo (800 models), worker-hours |",
+    lines = ["## Timing", "", f"| Target | Device | Models | Mean s / model | Max s | Full zoo ({ZOO_MODELS_PER_TARGET} models), worker-hours |",
              "|---|---|---|---|---|---|"]
     for (kind, dev), ts in sorted(by_kind.items()):
         t = np.array(ts)
@@ -103,7 +103,8 @@ def stage2_summary(recs: list[dict], out_dir: Path, title: str = "Pilot Stage 2 
         data[(r["spec"]["family"], variant(r))][r["spec"]["rho"]].append(r["metrics"])
     families = sorted({f for f, _ in data})
     lines = [f"# {title}", "",
-             "reliance = acc A − acc B. Mean ± std over seeds (each seed uses a different mapping).", ""]
+             "reliance = acc A − acc B. Mean ± std over all models in each cell "
+             "(pilot: one model per seed, each seed with its own mapping; zoo: every seed × every mapping).", ""]
     for family in families:
         kinds = sorted(k for f, k in data if f == family)
         rhos = sorted({rho for k in kinds for rho in data[(family, k)]})

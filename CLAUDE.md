@@ -115,25 +115,27 @@ Code style
 
 ## Current state
 
-- Done: dataset generation (`data/`), Stage 0 checks on real MNIST (5 paired classes);
-  module A targets (`targets/`) + shared torch loop (`training/`), with tests.
-- Smoke test (README "Results"): all targets train/predict/save/load on real MNIST. CNN
-  needs input standardisation to learn LSB reliably (now default). Frozen ResNet-18
-  barely sees LSB (cue-only 0.26) — open design question for the pilot.
-- Ada env set up (`setup_ada.sh` ok; torch 2.5.1+cu118); all 73 tests pass there,
-  including the pilot-code tests. Next: `sbatch slurm/test.sbatch`, then
-  `sbatch slurm/pilot_all.sbatch`.
-- Pilot code (written on mac, tested on Ada):
-  `eval/metrics.py`, `zoo/{spec,run,precompute,launch,pilot}.py`, `scripts/pilot.py`,
-  `scripts/summarise_pilot.py`, `tests/test_metrics.py`, `tests/test_zoo.py`.
-- Next: run `uv run pytest -q` and fix failures; small `--inline` smoke run; then pilot
-  Stages 1-2 on `cluster`; then probes/descriptor/detector (mini detector, Stage 3).
+- Done: data, targets, pilot (Stages 1–2 + top-up), ρ grid decided, zoo seeds 0–3 (960
+  models in `artifacts/zoo` on Ada), probes/descriptors/detector, Stage 3 mini detector
+  (`results/stage3/`, verdict: go).
+- Next: full zoo `sbatch -C 2080ti slurm/zoo_full.sbatch` (seeds 0–19, 4,800 models), then
+  `sbatch -C 2080ti slurm/stage3.sbatch` on all seeds (descriptors cached incrementally).
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-18 · mac** — Code audit of targets + zoo runner: no correctness bugs found;
+  data invariants re-verified on real MNIST, zoo runs.csv consistent. Fixed summary text
+  (zoo cells = seeds × mappings, 960 models per target). Tests 85 pass.
+- **2026-10-18 · mac** — Wrote `slurm/zoo_full.sbatch` (seeds 0–19 → 4,800 models, resumes;
+  dry-run estimate 2.9 h on 4 GPUs × 2 + 8 CPU workers). Open: colour-SVM gamma sweep
+  (3 of 4 colour SVM seeds plateau at reliance ≈ 0.3 even at ρ = 1). Next: user runs it.
+- **2026-10-17 · mac** — Analysed zoo seeds 0–3 (job 25384, 960 ok) + mini detector (job
+  25385). Headline (agnostic probes, LR): mapping 0.62 colour / 0.82 LSB, reliance Spearman
+  0.84 / 0.91; entropy control nearly matches on reliance but not mapping. Verdict: go. Next:
+  zoo seeds 4–19, then re-run stage3.sbatch.
 - **2026-10-17 · mac** — Decisions made (grid {0.95,0.98,0.99,0.995,0.998} + extra 1.0;
   SVM gamma kept). Wrote zoo spec list + `slurm/zoo.sbatch` (seeds 0-3 → 960 models) and the
   detector (`probes/`, `detector/`, `scripts/detect.py`, `slurm/stage3.sbatch`); fixed LR

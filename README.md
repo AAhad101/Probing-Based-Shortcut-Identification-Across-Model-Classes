@@ -34,13 +34,13 @@ relies on it**?
 | Ada (SLURM) environment + job scripts | Member 1 | ✅ working (pilot job 24432) |
 | Pilot Stage 1 — cue-only learnability | Member 1 | ✅ done (see progress.md) |
 | Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | ✅ ran 309 pilot models, 0 failures |
-| Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ✅ run; top-up ρ 0.995/0.998/0.999 written, to run; grid not chosen |
-| Zoo spec list + job (`zoo/zoo.py`, `scripts/zoo.py`, `slurm/zoo.sbatch`) | Member 1 | ✅ written + tested locally; seeds 0–3 (960 models) to run |
+| Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ✅ done; grid {0.95, 0.98, 0.99, 0.995, 0.998} + 1.0 |
+| Zoo spec list + job (`zoo/zoo.py`, `scripts/zoo.py`, `slurm/zoo.sbatch`) | Member 1 | ✅ seeds 0–3 trained (960 models, job 25384) |
 | Random probes + descriptors (`probes/`) | Member 2 | ✅ written + tested |
 | Meta-classifiers LR + MLP, entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
-| Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ⬜ to run |
+| Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ✅ done (job 25385) → go |
 | Pilot Stage 4 — timing | both | ⬜ |
-| Full zoo (4,000 models) | Member 1 | ⬜ |
+| Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✍️ written; ⬜ to run |
 | Learned probes (ProbeGen), RF/MLP heads | Member 2 | ⬜ |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | Report | both | ⬜ |
@@ -269,6 +269,7 @@ sbatch slurm/pilot_stage2.sbatch        # 270 models  (4 GPUs, 40 CPUs, ≤ 1 da
 sbatch slurm/pilot_all.sbatch           # stage 1 then stage 2 in one job (≤ 1.5 days)
 sbatch -C 2080ti slurm/pilot_topup.sbatch   # stage 2 extra rho 0.995/0.998/0.999 (90 models)
 sbatch -C 2080ti slurm/zoo.sbatch           # zoo seeds 0-3: 960 models (~1-1.5 h); SEEDS="4 5" for more
+sbatch -C 2080ti slurm/zoo_full.sbatch      # full zoo, seeds 0-19: 4,800 models (~3 h; skips finished ones)
 sbatch -C 2080ti slurm/stage3.sbatch        # mini detector on all zoo models so far (1 GPU, 20 CPUs)
 .venv/bin/python scripts/show_hparams.py --stage 2 --family colour --kind svm   # hparams vs results
 sbatch --export=ALL,STAGE=2 slurm/summarise.sbatch   # re-summarise only
@@ -349,7 +350,12 @@ Detector (planned)
 ## Results
 
 Pilot results will be summarised here (small tables; raw outputs in `artifacts/`,
-summaries in `results/`).
+summaries in `results/`). Detailed interpretation is in `progress.md`.
+
+**Mini detector (zoo seeds 0–3, leave-one-seed-out, cue-agnostic probes, 2026-10-17):**
+mapping accuracy 0.62 / 0.66 (colour, LR / MLP head) and 0.82 / 0.84 (LSB), chance 0.25;
+reliance Spearman 0.84 / 0.84 (colour) and 0.91 / 0.94 (LSB). Full table:
+`results/stage3/summary.md`.
 
 ### Smoke test of module A (2026-10-16, Mac, MPS, not a pilot result)
 
@@ -393,6 +399,12 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-18** — Audit of targets/zoo code (no bugs found). `summarise_pilot.py`: summary header
+  now says cells average over seeds × mappings; full-zoo timing uses 960 models per target.
+- **2026-10-18** — `slurm/zoo_full.sbatch`: full zoo, seeds 0–19 (4,800 models; resumes, so
+  seeds 0–3 are skipped), logs disk usage. `EST_SECONDS` updated from zoo job 25384.
+- **2026-10-17** — Zoo seeds 0–3 trained (job 25384, 960/960) and mini detector run (job
+  25385): go for seeds 4–19. Results in `progress.md` / `results/stage3/`.
 - **2026-10-17** — Decisions: ρ grid {0.95, 0.98, 0.99, 0.995, 0.998} + extra 1.0, colour-SVM
   gamma_scale kept. Zoo spec list + `slurm/zoo.sbatch` (seeds 0–3 → 960 models), detector code
   (`probes/`, `detector/`, `scripts/detect.py`, `slurm/stage3.sbatch`). Fixed: LR target

@@ -1,6 +1,6 @@
 # Zoo — reliance vs rho (all zoo models so far)
 
-reliance = acc A − acc B. Mean ± std over seeds (each seed uses a different mapping).
+reliance = acc A − acc B. Mean ± std over the 16 models in each cell (4 seeds × 4 mappings).
 
 ## colour: reliance
 

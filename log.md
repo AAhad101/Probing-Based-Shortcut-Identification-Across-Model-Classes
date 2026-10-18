@@ -2328,3 +2328,25 @@ written to results/stage3
 ```
 
 </details>
+
+## 2026-10-17 — Hand analysis of the mini detector (mac)
+
+ρ-only oracle (Spearman of true training ρ with true reliance, main grid) vs detector headline
+(agnostic, logp, LR), from `results/stage3/predictions_<family>.csv`:
+
+```
+colour 400 rho-only 0.865 detector 0.842
+  per held-out seed mapping acc: 0 0.650 | 1 0.680 | 2 0.490 | 3 0.640
+  cnn            det 0.860  rho-only 0.973
+  lr             det 0.809  rho-only 0.958
+  mlp            det 0.919  rho-only 0.979
+  resnet_linear  det 0.734  rho-only 0.977
+  svm            det 0.567  rho-only 0.749
+lsb 400 rho-only 0.485 detector 0.912
+  per held-out seed mapping acc: 0 0.750 | 1 0.930 | 2 0.910 | 3 0.690
+  cnn            det 0.869  rho-only 0.970
+  lr             det 0.795  rho-only 0.980
+  mlp            det 0.911  rho-only 0.974
+  resnet_linear  det -0.387  rho-only 0.550
+  svm            det 0.582  rho-only 0.730
+```

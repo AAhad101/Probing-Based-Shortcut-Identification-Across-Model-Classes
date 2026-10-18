@@ -15,9 +15,10 @@ _Last updated: 2026-10-17_
 | Target models (CNN, MLP, ResNet-18 linear, LR, SVM) | ✅ done |
 | Pilot code + Ada environment/job scripts | ✅ working (309/309 pilot models ran, 0 failures) |
 | Pilot Stage 1 — can each model learn each cue? | ✅ done (job 24432) |
-| Pilot Stage 2 — reliance vs ρ | ✅ done (jobs 24432 + top-up 24487; 360 models) → ρ grid recommended, awaiting decision |
-| Probes, descriptors, mini detector (Stage 3) | ✅ code written + tested; ⬜ run on zoo seeds 0–3 |
-| Full zoo (4,000 models) | ⬜ |
+| Pilot Stage 2 — reliance vs ρ | ✅ done (jobs 24432 + top-up 24487; 360 models) → ρ grid decided |
+| Zoo seeds 0–3 (960 models) | ✅ done (job 25384, 960/960 ok, 53 min) |
+| Probes, descriptors, mini detector (Stage 3) | ✅ done (job 25385, 42 min) → **go** |
+| Full zoo (seeds 0–19, 4,800 models) | ✍️ `slurm/zoo_full.sbatch` written; ⬜ to run |
 | Detector experiments, report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -126,6 +127,49 @@ Per model: MLP ~12 s, ResNet head ~22 s, CNN ~31 s (GPU); LR ~60 s, SVM ~62 s (C
 Extrapolated full zoo (4,000 models): ≈ 14 GPU-worker-hours / 8 workers ≈ 2 h and ≈ 27
 CPU-worker-hours / 8 workers ≈ 3.5 h → **≈ 4 h on one node**; CPU (LR/SVM) is the bottleneck.
 
+## Zoo seeds 0–3 + mini detector (jobs 25384 / 25385, 2026-10-17)
+
+**Zoo**: 960/960 models OK in 53 min (`results/zoo/summary.md`). Reliance vs ρ matches the
+pilot; every target spans roughly 0.05 → 0.8 except LSB ResNet (≈ 0.03 always) and colour SVM
+(plateaus at 0.4 ± 0.2, seed-dependent).
+
+**Mini detector** (`results/stage3/summary.md`): 400 models per family on the main grid,
+leave-one-seed-out (each test fold = one CNN/MLP/... architecture never seen in training),
+k = 64 probes per kind. Headline = cue-agnostic probes (noise + MNIST digits), log-probs.
+
+| Family | Head | Mapping acc (chance 0.25) | Reliance Spearman | within-ρ Spearman | R² |
+|---|---|---|---|---|---|
+| colour | LR | 0.62 | 0.84 | 0.76 | 0.74 |
+| colour | MLP | 0.66 | 0.84 | 0.77 | 0.81 |
+| lsb | LR | 0.82 | 0.91 | 0.85 | 0.85 |
+| lsb | MLP | 0.84 | 0.94 | 0.89 | 0.90 |
+
+What it means:
+1. **Both tasks work from cue-agnostic probes.** Mapping is 2.5–3.4× chance; reliance ranks
+   well, and *within* a single ρ level too (0.76 / 0.85), so the detector is not just
+   reading off ρ.
+2. **Cued probes** (digits carrying the family's cues) give mapping acc 1.00 and reliance
+   Spearman 0.96–0.98 — the expected upper bound when you know the cue family.
+3. **Entropy control**: confidence alone already predicts reliance almost as well (colour
+   0.82 vs 0.84, LSB 0.85 vs 0.91) but not the mapping (0.42 / 0.45). So *how much* a
+   model relies on a shortcut largely shows up as low confidence on clean digits; *which*
+   shortcut needs the full log-prob pattern.
+4. **Noise probes**: useless for colour reliance (Spearman ≈ 0), but give LSB mapping 0.80 —
+   random pixels carry random LSB bits, so they partly act as cued probes for LSB.
+5. **MLP head ≥ LR head** everywhere (inner-CV tuned alpha works); margins are small.
+6. **Per target** (headline): colour SVM (0.57) and colour LR mapping (0.31, ≈ chance) are
+   the weak spots. LSB ResNet: mapping 1.00 although reliance is ≈ 0.03 — its tiny but
+   systematic LSB sensitivity (cue-only 0.41 in Stage 1) still encodes the mapping; its
+   reliance Spearman (−0.39) is meaningless because the true values span only 0.02–0.04.
+7. **ρ-only oracle** (Spearman of true ρ with reliance; the detector never sees ρ): colour
+   0.87 vs detector 0.84; LSB 0.49 vs detector 0.91. Within a single target class, ρ-only
+   is better (≈ 0.97) — the detector's advantage is ranking *across* model classes.
+8. Seed variation in mapping acc: colour 0.49–0.68, LSB 0.69–0.93 per held-out seed —
+   only 3 training architectures per fold; more seeds should help.
+
+**Go / no-go: go.** Both criteria met (mapping ≫ 0.25; full descriptor beats the entropy
+control on mapping clearly and on reliance modestly).
+
 ## Decisions (2026-10-17)
 
 1. ✅ **ρ grid**: {0.95, 0.98, 0.99, 0.995, 0.998} for both families (most even spread of
@@ -138,12 +182,14 @@ Full context in README.md → *Open decisions*.
 
 ## Next steps
 
-1. **Train zoo seeds 0–3** (960 models = 2 families × 5 targets × 4 mappings × 6 ρ × 4 seeds,
-   every seed crossed with every mapping): `sbatch -C 2080ti slurm/zoo.sbatch` (~1–1.5 h).
-2. **Run the mini detector**: `sbatch -C 2080ti slurm/stage3.sbatch` (or chain it with
-   `--dependency=afterok:<zoo job id>`). Results in `results/stage3/summary.md`.
-3. Go / no-go: is mapping accuracy clearly above 0.25 and does the full descriptor beat the
-   entropy control on reliance? If yes → zoo seeds 4–19; if not → rethink the probes first.
+1. **Train the full zoo** (seeds 0–19, 4,800 models; seeds 0–3 are skipped as done, so
+   3,840 to train, ≈ 2.5–3.5 h): `sbatch -C 2080ti slurm/zoo_full.sbatch`. Check disk quota
+   first (`quota -s`; the zoo is roughly 5–20 GB). If the colour-SVM gamma sweep later
+   changes the SVM ranges, only the 480 colour SVMs need retraining.
+2. Re-run `slurm/stage3.sbatch` on all 20 seeds (descriptors are cached; only new models
+   are probed).
+3. Possible detector additions: ρ-only oracle row in the summary; per-target heads; learned
+   probes (ProbeGen); cross-paradigm and held-out-cue-family experiments.
 
 ## Run history
 
