@@ -6346,3 +6346,117 @@ colour SVM, mean reliance at rho = 1 per seed (sorted):
 0.79 s14 1.03 4.32 ppc7 | 0.80 s4 0.37 1.67 ppc7 | 0.80 s15 0.83 1.30 ppc7 | 0.80 s12 0.35 2.63 ppc7
 0.80 s3 0.42 1.42 ppc7
 ```
+
+## 2026-10-18 14:45 — Full zoo, seeds 0-19 (4,800 models) (job 26291)
+
+- node: gnode058; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: a5d4c47
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/zoo.py --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 --jobs-per-gpu 2 --cpu-workers 8 --threads 2 --features /ssd_scratch/kaushik.yadala/shortcut_probe/features --gpus 0 1 2 3`
+- finished: 2026-10-18 14:57, 11 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Sun Oct 18 02:45:53 PM IST 2026 on gnode058, GPUs [0 1 2 3], features in /ssd_scratch/kaushik.yadala/shortcut_probe/features
+index, name, memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 11264 MiB
+== disk before
+ada5:/home2/kaushik.yadala   50G   39G   12G  77% /home2/kaushik.yadala
+14G	artifacts/zoo
+zoo: 4800 specs (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], rho (0.95, 0.98, 0.99, 0.995, 0.998, 1.0)), 4798 done, 2 to run (0 GPU / 2 CPU); by kind {'svm': 2}
+rough estimate: 0.0 h
+2 to run (0 GPU, 2 CPU), 4798 already done; by kind {'svm': 2}
+precomputing fixed-extractor features ...
+  features hog_ppc4_o12_b4 / colour / train: done
+  features hog_ppc4_o12_b4 / colour / val: done
+  features hog_ppc4_o12_b4 / colour / test_a: done
+  features hog_ppc4_o9_b4 / colour / train: done
+  features hog_ppc4_o9_b4 / colour / val: done
+  features hog_ppc4_o9_b4 / colour / test_a: done
+[cpu] ok     colour_svm_m0_r0.99_s9                           57.2s  acc_a 0.984 acc_b 0.902 reliance +0.082
+[cpu] ok     colour_svm_m3_r0.95_s18                          63.4s  acc_a 0.982 acc_b 0.922 reliance +0.060
+finished in 1.1 min: {'ok': 2}
+== disk after
+14G	artifacts/zoo
+ada5:/home2/kaushik.yadala   50G   39G   12G  77% /home2/kaushik.yadala
+== summary
+# Zoo — reliance vs rho (all zoo models so far)
+
+reliance = acc A − acc B. Mean ± std over all models in each cell (pilot: one model per seed, each seed with its own mapping; zoo: every seed × every mapping).
+
+## colour: reliance
+
+| Target | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=1 |
+|---|---|---|---|---|---|---|
+| cnn | 0.055 ± 0.015 | 0.122 ± 0.030 | 0.200 ± 0.051 | 0.375 ± 0.094 | 0.724 ± 0.083 | 0.800 ± 0.000 |
+| lr | 0.114 ± 0.024 | 0.183 ± 0.038 | 0.260 ± 0.043 | 0.374 ± 0.037 | 0.547 ± 0.034 | 0.786 ± 0.025 |
+| mlp | 0.124 ± 0.011 | 0.250 ± 0.026 | 0.389 ± 0.042 | 0.566 ± 0.063 | 0.712 ± 0.030 | 0.794 ± 0.006 |
+| resnet_linear | 0.137 ± 0.012 | 0.225 ± 0.019 | 0.317 ± 0.028 | 0.430 ± 0.045 | 0.616 ± 0.062 | 0.766 ± 0.016 |
+| svm | 0.108 ± 0.051 | 0.193 ± 0.111 | 0.276 ± 0.170 | 0.362 ± 0.226 | 0.442 ± 0.270 | 0.507 ± 0.292 |
+
+## colour: acc A / acc B / cue-follow C (means)
+
+| Target | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=1 |
+|---|---|---|---|---|---|---|
+| cnn | 0.99 / 0.94 / 0.06 | 1.00 / 0.87 / 0.13 | 1.00 / 0.80 / 0.22 | 1.00 / 0.62 / 0.44 | 1.00 / 0.27 / 0.89 | 1.00 / 0.20 / 1.00 |
+| lr | 0.99 / 0.87 / 0.13 | 0.99 / 0.81 / 0.21 | 0.99 / 0.73 / 0.30 | 1.00 / 0.62 / 0.45 | 1.00 / 0.45 / 0.67 | 1.00 / 0.21 / 0.98 |
+| mlp | 0.99 / 0.86 / 0.13 | 0.99 / 0.74 / 0.27 | 0.99 / 0.60 / 0.44 | 0.99 / 0.43 / 0.66 | 1.00 / 0.29 / 0.85 | 1.00 / 0.21 / 0.99 |
+| resnet_linear | 0.99 / 0.85 / 0.15 | 0.99 / 0.77 / 0.25 | 0.99 / 0.68 / 0.36 | 1.00 / 0.57 / 0.51 | 1.00 / 0.38 / 0.75 | 1.00 / 0.23 / 0.95 |
+| svm | 0.99 / 0.88 / 0.13 | 0.99 / 0.80 / 0.24 | 0.99 / 0.72 / 0.34 | 0.99 / 0.63 / 0.45 | 0.99 / 0.55 / 0.55 | 1.00 / 0.49 / 0.63 |
+
+## lsb: reliance
+
+| Target | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=1 |
+|---|---|---|---|---|---|---|
+| cnn | 0.047 ± 0.011 | 0.101 ± 0.027 | 0.168 ± 0.037 | 0.291 ± 0.072 | 0.581 ± 0.116 | 0.799 ± 0.001 |
+| lr | 0.324 ± 0.004 | 0.442 ± 0.008 | 0.518 ± 0.014 | 0.600 ± 0.017 | 0.706 ± 0.013 | 0.800 ± 0.000 |
+| mlp | 0.112 ± 0.016 | 0.218 ± 0.027 | 0.349 ± 0.044 | 0.503 ± 0.055 | 0.675 ± 0.035 | 0.788 ± 0.010 |
+| resnet_linear | 0.014 ± 0.010 | 0.016 ± 0.013 | 0.017 ± 0.013 | 0.018 ± 0.014 | 0.018 ± 0.014 | 0.018 ± 0.014 |
+| svm | 0.321 ± 0.094 | 0.515 ± 0.114 | 0.615 ± 0.091 | 0.675 ± 0.064 | 0.716 ± 0.043 | 0.747 ± 0.036 |
+
+## lsb: acc A / acc B / cue-follow C (means)
+
+| Target | ρ=0.95 | ρ=0.98 | ρ=0.99 | ρ=0.995 | ρ=0.998 | ρ=1 |
+|---|---|---|---|---|---|---|
+| cnn | 0.99 / 0.95 / 0.05 | 1.00 / 0.90 / 0.12 | 1.00 / 0.83 / 0.20 | 1.00 / 0.71 / 0.35 | 1.00 / 0.42 / 0.72 | 1.00 / 0.20 / 1.00 |
+| lr | 0.96 / 0.64 / 0.39 | 0.98 / 0.54 / 0.52 | 0.99 / 0.47 / 0.61 | 0.99 / 0.39 / 0.72 | 1.00 / 0.29 / 0.87 | 1.00 / 0.20 / 1.00 |
+| mlp | 0.99 / 0.87 / 0.13 | 0.99 / 0.77 / 0.25 | 0.99 / 0.64 / 0.41 | 1.00 / 0.49 / 0.61 | 1.00 / 0.32 / 0.83 | 1.00 / 0.21 / 0.98 |
+| resnet_linear | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 | 0.97 / 0.95 / 0.02 |
+| svm | 0.96 / 0.64 / 0.41 | 0.97 / 0.46 / 0.65 | 0.98 / 0.36 / 0.77 | 0.98 / 0.31 / 0.85 | 0.98 / 0.27 / 0.90 | 0.99 / 0.24 / 0.93 |
+
+![reliance](reliance_vs_rho.png)
+![acc_b](acc_vs_rho.png)
+![cue_follow_c](cue_follow_vs_rho.png)
+![reliance zoom](reliance_vs_rho_zoom.png)
+
+## Timing
+
+| Target | Device | Models | Mean s / model | Max s | Full zoo (960 models), worker-hours |
+|---|---|---|---|---|---|
+| cnn | cuda:0 | 230 | 23.2 | 58.2 | 6.2 |
+| cnn | cuda:1 | 245 | 21.8 | 53.8 | 5.8 |
+| cnn | cuda:2 | 242 | 22.2 | 58.0 | 5.9 |
+| cnn | cuda:3 | 243 | 22.1 | 68.1 | 5.9 |
+| lr | cpu | 960 | 32.7 | 94.6 | 8.7 |
+| mlp | cuda:0 | 241 | 10.8 | 27.1 | 2.9 |
+| mlp | cuda:1 | 241 | 10.8 | 28.4 | 2.9 |
+| mlp | cuda:2 | 232 | 11.1 | 26.3 | 3.0 |
+| mlp | cuda:3 | 246 | 10.6 | 31.6 | 2.8 |
+| resnet_linear | cuda:0 | 233 | 20.7 | 37.1 | 5.5 |
+| resnet_linear | cuda:1 | 235 | 20.5 | 39.9 | 5.5 |
+| resnet_linear | cuda:2 | 246 | 19.5 | 40.7 | 5.2 |
+| resnet_linear | cuda:3 | 246 | 19.6 | 35.3 | 5.2 |
+| svm | cpu | 960 | 43.5 | 132.2 | 11.6 |
+
+Divide worker-hours by the number of parallel workers for wall-clock time. ResNet/HOG times exclude the one-off feature precomputation.
+
+4800 models summarised from `artifacts/zoo`.
+
+written to results/zoo
+```
+
+</details>

@@ -229,3 +229,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-17 19:39 | 25384 | Zoo, seeds 0 1 2 3 | done | 960 ok, 0 failed (all seeds so far) | results/zoo/summary.md |
 | 2026-10-17 20:21 | 25385 | Stage 3 mini detector | done | 960 ok, 0 failed zoo models | results/stage3/summary.md |
 | 2026-10-18 14:26 | 26098 | Full zoo, seeds 0-19 | done | 4798 ok, **2 failed** (row said 0: workers died silently; reporting fixed) | results/zoo/summary.md |
+| 2026-10-18 14:57 | 26291 | Full zoo, seeds 0-19 | done | 4800 ok, 0 failed (all seeds) | results/zoo/summary.md |

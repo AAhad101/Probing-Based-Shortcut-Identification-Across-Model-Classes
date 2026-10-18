@@ -10,7 +10,7 @@ reliance = acc A − acc B. Mean ± std over all models in each cell (pilot: one
 | lr | 0.114 ± 0.024 | 0.183 ± 0.038 | 0.260 ± 0.043 | 0.374 ± 0.037 | 0.547 ± 0.034 | 0.786 ± 0.025 |
 | mlp | 0.124 ± 0.011 | 0.250 ± 0.026 | 0.389 ± 0.042 | 0.566 ± 0.063 | 0.712 ± 0.030 | 0.794 ± 0.006 |
 | resnet_linear | 0.137 ± 0.012 | 0.225 ± 0.019 | 0.317 ± 0.028 | 0.430 ± 0.045 | 0.616 ± 0.062 | 0.766 ± 0.016 |
-| svm | 0.109 ± 0.051 | 0.193 ± 0.111 | 0.279 ± 0.170 | 0.362 ± 0.226 | 0.442 ± 0.270 | 0.507 ± 0.292 |
+| svm | 0.108 ± 0.051 | 0.193 ± 0.111 | 0.276 ± 0.170 | 0.362 ± 0.226 | 0.442 ± 0.270 | 0.507 ± 0.292 |
 
 ## colour: acc A / acc B / cue-follow C (means)
 
@@ -20,7 +20,7 @@ reliance = acc A − acc B. Mean ± std over all models in each cell (pilot: one
 | lr | 0.99 / 0.87 / 0.13 | 0.99 / 0.81 / 0.21 | 0.99 / 0.73 / 0.30 | 1.00 / 0.62 / 0.45 | 1.00 / 0.45 / 0.67 | 1.00 / 0.21 / 0.98 |
 | mlp | 0.99 / 0.86 / 0.13 | 0.99 / 0.74 / 0.27 | 0.99 / 0.60 / 0.44 | 0.99 / 0.43 / 0.66 | 1.00 / 0.29 / 0.85 | 1.00 / 0.21 / 0.99 |
 | resnet_linear | 0.99 / 0.85 / 0.15 | 0.99 / 0.77 / 0.25 | 0.99 / 0.68 / 0.36 | 1.00 / 0.57 / 0.51 | 1.00 / 0.38 / 0.75 | 1.00 / 0.23 / 0.95 |
-| svm | 0.99 / 0.88 / 0.13 | 0.99 / 0.80 / 0.24 | 0.99 / 0.71 / 0.34 | 0.99 / 0.63 / 0.45 | 0.99 / 0.55 / 0.55 | 1.00 / 0.49 / 0.63 |
+| svm | 0.99 / 0.88 / 0.13 | 0.99 / 0.80 / 0.24 | 0.99 / 0.72 / 0.34 | 0.99 / 0.63 / 0.45 | 0.99 / 0.55 / 0.55 | 1.00 / 0.49 / 0.63 |
 
 ## lsb: reliance
 
@@ -64,8 +64,8 @@ reliance = acc A − acc B. Mean ± std over all models in each cell (pilot: one
 | resnet_linear | cuda:1 | 235 | 20.5 | 39.9 | 5.5 |
 | resnet_linear | cuda:2 | 246 | 19.5 | 40.7 | 5.2 |
 | resnet_linear | cuda:3 | 246 | 19.6 | 35.3 | 5.2 |
-| svm | cpu | 958 | 43.5 | 132.2 | 11.6 |
+| svm | cpu | 960 | 43.5 | 132.2 | 11.6 |
 
 Divide worker-hours by the number of parallel workers for wall-clock time. ResNet/HOG times exclude the one-off feature precomputation.
 
-4798 models summarised from `artifacts/zoo`.
+4800 models summarised from `artifacts/zoo`.
