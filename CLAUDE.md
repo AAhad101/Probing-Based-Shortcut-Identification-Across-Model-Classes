@@ -84,9 +84,13 @@ Data
   mapped cue).
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
-  20 target hyperparameters, 30 probe sets. Pick
+  20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
+  `configs/probes.json`: never renumber or reuse one). Pick
   a new unused key for new purposes and list it here.
-- Seeds: zoo seeds 0-19, pilot seeds 100+. Zoo specs (`zoo/zoo.py`) cross every seed with
+- Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
+  (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
+  variants, heads, hyperparameters) — `detect.py` drops them; they are scored once, at the end.
+  Develop on `DEV_SEEDS` 0-15 only, and don't look at detector results on 16-19 before then. Zoo specs (`zoo/zoo.py`) cross every seed with
   every mapping (pilot specs do not: there seed fixed the mapping — never use pilot models
   for detector training). Zoo ρ grid {0.95, 0.98, 0.99, 0.995, 0.998} + extra 1.0
   (analysed separately); detector main results exclude ρ = 1.0.
@@ -118,15 +122,33 @@ Code style
 - Done: data, targets, pilot (Stages 1–2 + top-up), ρ grid decided, zoo seeds 0–3 (960
   models in `artifacts/zoo` on Ada), probes/descriptors/detector, Stage 3 mini detector
   (`results/stage3/`, verdict: go).
-- Full zoo trained (job 26098): 4,798/4,800; re-run `sbatch -C 2080ti slurm/zoo_full.sbatch` for the
-  2 missing colour SVMs (dead workers), then
-  `sbatch -C 2080ti slurm/stage3.sbatch` on all seeds (descriptors cached incrementally).
+- Full zoo complete: 4,800/4,800 (jobs 26098 + 26291, `artifacts/zoo` 14 GB on Ada); locked
+  test seeds 16–19 dropped by `detect.py`.
+- Probes: 9 fixed types in 3 tiers (`configs/probes.json`), 64 each; meta-classifiers one file
+  each in `detector/` (lr, mlp, rf, mtl heads). Nothing run on the zoo with them yet.
+- Experiments (user-approved): `types`, `tiers`, `cumulative` probe groups
+  (`configs/probe_groups/`); rf/mtl only on groups marked heavy, 300 trees, 4 inner folds.
+  Next: user runs `bash slurm/submit_detectors.sh -C 2080ti` on Ada (descriptor job, then the
+  three detector jobs; the descriptor cache is single-writer: detector jobs use `--no-probe`).
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-28 · mac** — Detector split into one file per meta-classifier + RF and multi-task
+  MLP heads; reliance tuned by Spearman. Probes moved to `configs/probes.json` +
+  `probes/generate.py` (9 types, tiers 0–2), examples in `results/probes/`. 107 tests pass;
+  smoke `detect.py` run on a 24-model real zoo OK. Next: user decides probe groups and the open
+  items in Current state, then stage3 on Ada (all descriptors get re-probed: types changed).
+  Later same day: probe groups → experiment files (types / tiers / cumulative) + Ada jobs
+  `descriptors.sbatch`, `detect_*.sbatch`, `submit_detectors.sh`; 109 tests pass, chain
+  smoke-tested on a 24-model zoo. Next: user submits on Ada.
+
+- **2026-10-19 · mac** — Added `scripts/zoo_plots.py` (per-model reliance scatter from runs.csv).
+- **2026-10-19 · mac** — Locked test seeds 16-19 (`zoo.zoo.TEST_SEEDS`/`DEV_SEEDS`); `detect.py`
+  drops them before fitting; test added (87 pass). Final-evaluation step not written yet.
+- **2026-10-18 · mac** — Re-run job 26291 trained the 2 missing colour SVMs: zoo is 4,800/4,800.
 - **2026-10-18 · mac** — Analysed full zoo (job 26098): 4,798/4,800, 2 colour SVMs lost to dead
   CPU workers that were reported as "0 failed"; fixed the launcher/exit-status reporting (86 tests
   pass). Colour-SVM spread is driven by HOG pixels_per_cell (7 → ~0.8, 4 → 0.04–0.6), not gamma.

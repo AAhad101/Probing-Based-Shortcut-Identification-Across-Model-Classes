@@ -6460,3 +6460,24 @@ written to results/zoo
 ```
 
 </details>
+
+## 2026-10-28 — Probe types + meta-classifiers: tests and smoke run (mac)
+
+- `uv run pytest -q` → **107 passed** (new `tests/test_probes.py`; detector tests cover lr, mlp, rf, mtl).
+- `noise`, `mnist`, `cued` from `probes/generate.py` checked pixel-identical to the Stage 3 generator
+  (`probes/random.py` at HEAD), both families, k = 64.
+- Timing of one outer fold at full size (synthetic 1,600 × 640, 16 seeds, 12 threads): rf_classifier 39 s,
+  rf_regressor 35 s, mlp_multitask 49 s; single sklearn MLP fits 0.1–1.1 s.
+- Smoke run of `scripts/detect.py --k 8 --families lsb --jobs 1 --no-extra` on 24 quickly trained LSB LR
+  models (3 seeds, ρ 0.95/0.99, max_iter 5) with all heads (old 3 probe types): runs end to end, 3.8 min;
+  numbers meaningless at this size.
+- `scripts/show_probes.py` → `results/probes/examples_colour.png`, `examples_lsb.png`.
+
+## 2026-10-28 — Probe-group experiments + Ada job chain: smoke test (mac)
+
+- `uv run pytest -q` → **109 passed**.
+- On the 24-model smoke zoo (LSB LR, 3 seeds, k = 8, heads lr + rf): `detect.py --no-probe` on an empty
+  cache exits with "24 models are missing … fill the cache first"; `--descriptors-only` probes 24 models
+  (all 8 LSB types) and stops; `--groups types | tiers | cumulative --no-probe` each run from the cache
+  and write their summary (rf only on the heavy groups: cued in types, tier0 in tiers). Numbers meaningless.
+- Probing cost from job 25385: 480 models × 192 probes in 24 s → full zoo × 512 probes ≈ 10–15 min.

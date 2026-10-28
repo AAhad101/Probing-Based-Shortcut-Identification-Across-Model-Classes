@@ -1,0 +1,11 @@
+{
+  "_comment": "One detector per knowledge tier (see configs/probes.json). Format as in types.json.",
+  "name": "tiers",
+  "description": "each tier alone: 0 no knowledge, 1 knows the cue type, 2 knows the cues",
+  "headline": "tier0",
+  "groups": {
+    "tier0": {"tiers": [0], "heavy": true},
+    "tier1": {"tiers": [1]},
+    "tier2": {"tiers": [2]}
+  }
+}

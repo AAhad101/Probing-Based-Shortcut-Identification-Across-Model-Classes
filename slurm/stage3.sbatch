@@ -2,8 +2,9 @@
 # Stage 3 / mini detector on every zoo model trained so far (artifacts/zoo):
 #   1. probe each model with 3 x K fixed probes (noise, mnist, cued) -> descriptors
 #      (GPU; cached in artifacts/detector/, only new models are probed on re-runs)
-#   2. per family: LR and MLP detectors for mapping + reliance, leave-one-seed-out CV,
-#      detector hyperparameters tuned inside each training fold (CPU-heavy grid search)
+#   2. per family: LR, MLP, RF and multi-task MLP detectors for mapping + reliance,
+#      leave-one-seed-out CV, detector hyperparameters tuned inside each training fold
+#      (CPU-heavy grid search; RF + multi-task only on the agnostic and cued probe sets)
 # Needs >= 2 zoo seeds. Outputs: results/stage3/{summary.md, results.csv, results.json, ...}
 # Submit from the project root, after the zoo job:
 #   sbatch -C 2080ti slurm/stage3.sbatch

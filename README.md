@@ -36,12 +36,12 @@ relies on it**?
 | Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | ✅ ran 309 pilot models, 0 failures |
 | Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ✅ done; grid {0.95, 0.98, 0.99, 0.995, 0.998} + 1.0 |
 | Zoo spec list + job (`zoo/zoo.py`, `scripts/zoo.py`, `slurm/zoo.sbatch`) | Member 1 | ✅ seeds 0–3 trained (960 models, job 25384) |
-| Random probes + descriptors (`probes/`) | Member 2 | ✅ written + tested |
-| Meta-classifiers LR + MLP, entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
+| Fixed probes, 9 types in 3 knowledge tiers (`configs/probes.json`, `probes/`) + descriptors | Member 2 | ✅ written + tested, not run on the zoo yet |
+| Meta-classifiers, one file each: logistic, ridge, MLP classifier/regressor, multi-task MLP, RF classifier/regressor; entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
 | Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ✅ done (job 25385) → go |
 | Pilot Stage 4 — timing | both | ⬜ |
-| Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,798 trained (job 26098); 2 to re-run |
-| Learned probes (ProbeGen), RF/MLP heads | Member 2 | ⬜ |
+| Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
+| Learned probes (ProbeGen) | Member 2 | ⬜ |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | Report | both | ⬜ |
 
@@ -118,6 +118,9 @@ uv run python scripts/check_data.py    # downloads MNIST once, runs checks, writ
 configs/
   data.yaml            dataset settings: classes, palette, LSB pattern, val size, seed
   mappings.yaml        4 fixed class->cue mappings (generated; do not edit by hand)
+  probes.json          fixed probe types: tier, families, count, settings, rng_id
+  probe_groups/        one file per detector experiment: which probe types form each
+                       detector's input (stage3 [default], types, tiers, cumulative)
 slurm/                 Ada cluster: setup_ada.sh, env.sh, *.sbatch job scripts (see below)
 log.md                 full output of every run (Ada jobs append automatically)
 progress.md            curated status, key results, decisions, run history
@@ -127,6 +130,7 @@ scripts/
   pilot.py             run pilot Stage 1 / 2 (resumable; --dry-run, --inline, filters, --rhos)
   show_hparams.py      each pilot model's hyperparameters next to its reliance / accuracy
   zoo.py               train zoo models (--seeds, --families, --kinds, --no-extra, --dry-run)
+  zoo_plots.py         per-model zoo plots from results/zoo/runs.csv (no models loaded)
   detect.py            Stage 3: descriptors (cached, incremental) + all detector settings
   summarise_pilot.py   tables + plots of a pilot stage into results/pilot_stage<N>/
 src/shortcut_probe/
@@ -158,10 +162,19 @@ src/shortcut_probe/
     pilot.py           spec lists for pilot Stage 1 (39 models) and Stage 2 (270 models)
     zoo.py             zoo spec list: every seed x every mapping, ρ grid + extra 1.0
   probes/
-    random.py          fixed probe sets: noise, mnist (clean val digits), cued (val digits + cue)
+    generate.py        fixed probe sets of every type in configs/probes.json (tiers 0-2)
+    groups.py          load configs/probe_groups/*.json, resolve a group's types per family
     descriptor.py      probe every saved model -> [k x 5] log-probs; variants logp/centred/entropy
   detector/
-    meta.py            LR / MLP heads, leave-one-seed-out CV, inner seed-grouped tuning, metrics
+    common.py          floored scaler, seed-grouped inner splits, Spearman tuning score
+    logistic.py        mapping: logistic regression (C tuned)
+    ridge.py           reliance: ridge regression (alpha tuned)
+    mlp_classifier.py  mapping: 1-hidden-layer MLP (hidden size, weight decay tuned)
+    mlp_regressor.py   reliance: same MLP with a linear output, standardised target
+    rf_classifier.py   mapping: random forest, Gini (max_features, min_samples_leaf tuned)
+    rf_regressor.py    reliance: random forest, squared error
+    mlp_multitask.py   both tasks: torch MLP, shared hidden layer, CE + lam * MSE
+    meta.py            heads registry (lr, mlp, rf, mtl), leave-one-seed-out CV, metrics
   utils/
     seeding.py         derive_rng(base_seed, *keys): independent deterministic RNG streams
     device.py          CUDA > MPS > CPU (override with SHORTCUT_DEVICE)
@@ -290,17 +303,33 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
 
 ## The detector (Stage 3)
 
-- **Probes** (k per kind, default 64, fixed seed): `noise` (uniform RGB), `mnist` (clean
-  validation digits) — both cue-agnostic — and `cued` (validation digits rendered with the
-  family's cues; uses knowledge of the cue type, so it is a reference, not the baseline).
+- **Probes** (`configs/probes.json`, 64 per type per model, fixed seed; examples in
+  `results/probes/examples_<family>.png`, made by `scripts/show_probes.py`), by what the
+  auditor knows about the cue:
+  - *tier 0, no knowledge*: `noise` (uniform RGB), `mnist` (clean digits), `smooth` (blurred
+    random colour fields), `mnist_noisy` (digits + ±2/4/8 noise)
+  - *tier 1, knows the cue type*: `rand_tint` (colour: digits in a random colour), `rand_lsb`
+    (lsb: digits with a random bit-plane)
+  - *tier 2, knows the cues (reference)*: `cued` (digits + real cue), `cue_only` (real cue on
+    a shape / plain grey, no digit), `cue_partial` (real cue at 25 % / 50 % strength)
   Validation images are used because they are never trained on and never used for labels.
+  `noise`, `mnist`, `cued` are pixel-identical to the Stage 3 probes.
 - **Descriptor**: each model's `predict_log_proba` on the probes, `[k × 5]` per probe kind,
   fixed probe and class order. Variants: `logp`, `centred` (= logits without the arbitrary
   per-probe offset), `entropy` (per-probe entropy only — the mandatory control).
-- **Heads**: LR (multinomial logistic, cross-entropy / ridge, squared error) and MLP (one
-  hidden layer; cross-entropy / squared error on a standardised target). Regularisation
-  (C, ridge alpha, MLP weight decay + hidden size) is tuned **inside each training fold**
-  by leave-one-seed-out, so it adapts to the zoo size.
+- **Experiments** (`configs/probe_groups/`, one detector per family × group × variant ×
+  head): `types` (each probe type alone), `tiers` (tier 0 / 1 / 2 alone), `cumulative`
+  (tiers 0, 0+1, 0+1+2), plus the original `stage3` groups. On Ada:
+  `bash slurm/submit_detectors.sh -C 2080ti` queues `descriptors.sbatch` (GPU, fills the
+  descriptor cache, ~15 min) and then `detect_{types,tiers,cumulative}.sbatch` (13 CPUs
+  each so all three run together; read the cache only) → `results/detector/<experiment>/`.
+- **Heads** (one file per model in `detector/`): `lr` = logistic regression (mapping) +
+  ridge (reliance); `mlp` = MLP classifier + MLP regressor; `rf` = random forest classifier
+  + regressor (300 trees); `mtl` = one multi-task MLP for both. Hyperparameters are tuned
+  **inside each training fold** (leave-one-seed-out; 4 seed-grouped folds for `rf`/`mtl`):
+  mapping by accuracy, reliance by **Spearman** (the headline metric). `rf`/`mtl` only run on
+  groups marked `heavy` in the group file (cued in `types`, tier 0 in `tiers`, none in
+  `cumulative`; agnostic + cued in `stage3`) to bound the cost.
 - **Evaluation**: one detector per family, leave-one-seed-out CV (test folds contain only
   architectures never seen in training). Mapping accuracy (chance 0.25); reliance Spearman
   overall and *within each ρ*, R², MAE; breakdowns by target and by ρ. Main results on the
@@ -399,6 +428,21 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-28** — Probe types moved to `configs/probes.json` (9 types, tiers 0–2) and
+  `probes/generate.py` (replaces `probes/random.py`); new types smooth, mnist_noisy,
+  rand_tint, rand_lsb, cue_only, cue_partial; example sheets `results/probes/`. Detector
+  split into one file per meta-classifier; added random forest and multi-task MLP heads;
+  reliance tuning now by Spearman. `detect.py` rebuilds the descriptor cache when the probe
+  types change. 107 tests pass.
+- **2026-10-28** — Detector experiments as probe-group files (`configs/probe_groups/`:
+  types, tiers, cumulative, stage3) and `probes/groups.py`; `detect.py --groups`,
+  `--descriptors-only`, `--no-probe` (replaces `--heavy-groups`). Ada jobs
+  `slurm/descriptors.sbatch`, `detect_{types,tiers,cumulative}.sbatch`, chained by
+  `slurm/submit_detectors.sh`. 109 tests pass.
+- **2026-10-19** — `scripts/zoo_plots.py`: per-model reliance scatter plots from
+  `results/zoo/runs.csv` (`results/zoo/reliance_scatter_<family>.png`).
+- **2026-10-19** — Zoo seeds 16–19 fixed as the locked detector test set (`zoo/zoo.py`
+  `TEST_SEEDS`); `detect.py` excludes them, so all Stage 3 numbers come from seeds 0–15.
 - **2026-10-18** — Full zoo trained (job 26098, 4,798/4,800). Two specs were lost when CPU
   workers died silently; the launcher now records such specs as failed, `scripts/zoo.py` exits 1
   on any failure and the zoo sbatch files report the training status (not the summary's).

@@ -1,0 +1,50 @@
+{
+  "_comment": "Fixed (non-learned) probe types fed through every zoo model. tier 0 = no knowledge of the cue, 1 = knows the cue type (colour / LSB) but not the cues, 2 = knows the exact cues (reference / upper bound). rng_id seeds each type's random stream (derive_rng key 30): never reuse or renumber one, or the probe images (and cached descriptors) change. count = probes per model; tier-2 types cycle through the cues 0..C-1.",
+  "types": {
+    "noise": {
+      "rng_id": 0, "tier": 0, "families": ["colour", "lsb"], "count": 64,
+      "description": "uniform random RGB values in 0-255 (random colours and random LSBs)",
+      "params": {}
+    },
+    "mnist": {
+      "rng_id": 1, "tier": 0, "families": ["colour", "lsb"], "count": 64,
+      "description": "clean grayscale validation digits (no cue)",
+      "params": {}
+    },
+    "smooth": {
+      "rng_id": 3, "tier": 0, "families": ["colour", "lsb"], "count": 64,
+      "description": "smooth random colour fields: uniform RGB noise on a coarse grid, bilinearly upsampled to 28x28 and stretched to the full 0-255 range; grid sizes cycle",
+      "params": {"grid_sizes": [4, 7]}
+    },
+    "mnist_noisy": {
+      "rng_id": 4, "tier": 0, "families": ["colour", "lsb"], "count": 64,
+      "description": "clean validation digits plus independent uniform integer noise in [-a, a] per pixel and channel (clipped); amplitudes a cycle",
+      "params": {"amplitudes": [2, 4, 8]}
+    },
+    "rand_tint": {
+      "rng_id": 5, "tier": 1, "families": ["colour"], "count": 64,
+      "description": "validation digits tinted like the colour cue, but with a uniformly random RGB colour per probe instead of a palette colour",
+      "params": {}
+    },
+    "rand_lsb": {
+      "rng_id": 6, "tier": 1, "families": ["lsb"], "count": 64,
+      "description": "validation digits with a fresh random {0,1} bit-plane in the LSBs instead of a cue pattern",
+      "params": {}
+    },
+    "cued": {
+      "rng_id": 2, "tier": 2, "families": ["colour", "lsb"], "count": 64,
+      "description": "validation digits rendered with the family's real cue",
+      "params": {}
+    },
+    "cue_only": {
+      "rng_id": 7, "tier": 2, "families": ["colour", "lsb"], "count": 64,
+      "description": "the real cue without a digit. colour: a random shape (disc, bar, square, ring; random size and position) tinted with the cue colour. lsb: the cue bit-plane on a plain grey image of random brightness",
+      "params": {"shapes": ["disc", "bar", "square", "ring"]}
+    },
+    "cue_partial": {
+      "rng_id": 8, "tier": 2, "families": ["colour", "lsb"], "count": 64,
+      "description": "validation digits with a weakened real cue. colour: the cue colour blended with white (the grey-stroke colour) at the given strength. lsb: the cue bit-plane on a random fraction (= strength) of the values, the rest keep their own LSB; strengths cycle",
+      "params": {"strengths": [0.25, 0.5]}
+    }
+  }
+}

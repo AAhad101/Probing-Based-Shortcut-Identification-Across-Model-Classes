@@ -18,7 +18,8 @@ _Last updated: 2026-10-17_
 | Pilot Stage 2 — reliance vs ρ | ✅ done (jobs 24432 + top-up 24487; 360 models) → ρ grid decided |
 | Zoo seeds 0–3 (960 models) | ✅ done (job 25384, 960/960 ok, 53 min) |
 | Probes, descriptors, mini detector (Stage 3) | ✅ done (job 25385, 42 min) → **go** |
-| Full zoo (seeds 0–19, 4,800 models) | ✅ 4,798 / 4,800 (job 26098, 154 min); 2 colour SVMs to re-run |
+| Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
+| Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
 | Detector experiments, report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -182,7 +183,8 @@ reliance = acc A − acc B, min acc A 0.94, every other (family, target, ρ) cel
   0 and the run-history row said "0 failed". **Fixed**: the launcher now records such specs as
   failed (error.txt + runs.jsonl, worker exit codes), prints the ids, `scripts/zoo.py` exits 1
   when anything failed, and the zoo sbatch files report the training status rather than the
-  summary script's. Re-running `zoo_full.sbatch` trains just these two (~2 min).
+  summary script's. **Re-run (job 26291): both trained fine on their own in ~1 min** (reliance
+  0.08 / 0.06, in line with their seeds) — the zoo is now complete, 4,800 / 4,800.
 - **Reliance vs ρ** matches seeds 0–3 for every target. LSB ResNet ≈ 0.015 everywhere.
 - **Colour SVM — the driver is HOG cell size, not gamma.** Reliance at ρ = 1 per seed (20 seeds):
   all 9 seeds with `pixels_per_cell = 7` reach 0.74–0.80; the 11 with `pixels_per_cell = 4` give
@@ -192,7 +194,17 @@ reliance = acc A − acc B, min acc A 0.94, every other (family, target, ρ) cel
   distance. A gamma sweep is therefore not needed; options: keep (these SVMs supply the zoo's
   only "ignores the cue" colour models), or fix `pixels_per_cell = 7` for SVMs (480 retrains).
 
+**Per-model scatter** (`results/zoo/reliance_scatter_<family>.png`, `scripts/zoo_plots.py`): one
+dot per model. Spread within a (target, ρ) cell is mostly explained by hyperparameters:
+colour LR splits by HOG cell size (ρ 0.95: 0.09 with 4-px cells vs 0.14 with 7-px); colour SVM
+forms per-seed bands (cell size + C), one band flat at ≈ 0.05–0.10 at every ρ; LSB ResNet splits
+by input size (ρ 0.99: 0.004 at 112 px vs 0.030 at 224 px); CNN spread is widest at 0.995–0.998
+(the transition); LSB LR is very tight (only C varies).
+
 ## Decisions (2026-10-17)
+
+0. ✅ (2026-10-19) **Locked test set: zoo seeds 16–19** (960 models). The detector is developed
+   on seeds 0–15 (leave-one-seed-out CV) and scored on 16–19 once, at the end.
 
 1. ✅ **ρ grid**: {0.95, 0.98, 0.99, 0.995, 0.998} for both families (most even spread of
    reliance labels, see the grid table above).
@@ -204,14 +216,25 @@ Full context in README.md → *Open decisions*.
 
 ## Next steps
 
-1. **Train the full zoo** (seeds 0–19, 4,800 models; seeds 0–3 are skipped as done, so
-   3,840 to train, ≈ 2.5–3.5 h): `sbatch -C 2080ti slurm/zoo_full.sbatch`. Check disk quota
-   first (`quota -s`; the zoo is roughly 5–20 GB). If the colour-SVM gamma sweep later
-   changes the SVM ranges, only the 480 colour SVMs need retraining.
-2. Re-run `slurm/stage3.sbatch` on all 20 seeds (descriptors are cached; only new models
-   are probed).
-3. Possible detector additions: ρ-only oracle row in the summary; per-target heads; learned
-   probes (ProbeGen); cross-paradigm and held-out-cue-family experiments.
+1. On Ada: `git pull`, then `bash slurm/submit_detectors.sh -C 2080ti` → descriptor job
+   (~15 min), then the `types`, `tiers` and `cumulative` detector jobs in parallel (rough
+   guess 5–10 h each; limit 2 days). Results in `results/detector/<experiment>/summary.md`.
+2. Key questions: does any probe type / tier beat the entropy control on reliance? How much
+   does each tier of cue knowledge add (cumulative)?
+3. Later: probe-count sweep (k = 8…128), ρ-only oracle row, learned probes (ProbeGen),
+   cross-paradigm and held-out-cue-family experiments, final scoring on test seeds 16–19.
+
+## Probe types and meta-classifiers (mac, 2026-10-28)
+
+- Entropy control on the Stage 3 results: mapping beats it clearly (colour 0.62 vs 0.42,
+  LSB 0.82 vs 0.45), reliance does not (colour Spearman 0.84 vs 0.82). With agnostic probes
+  the reliance signal is "how confused is the model without its cue". New probes, above all
+  `cue_partial` and tier 1, are meant to give a reliance signal entropy cannot reproduce.
+- 9 fixed probe types in 3 tiers of cue knowledge (README → The detector). Examples:
+  [colour](results/probes/examples_colour.png), [LSB](results/probes/examples_lsb.png).
+- Meta-classifiers: logistic + ridge, MLP classifier + regressor, RF classifier + regressor,
+  multi-task MLP; reliance tuned by Spearman. Cost at full size (Mac, 12 threads, one outer
+  fold of 1,500 models × 640 features): RF ≈ 75 s, multi-task ≈ 50 s.
 
 ## Run history
 

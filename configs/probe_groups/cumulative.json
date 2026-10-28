@@ -1,0 +1,11 @@
+{
+  "_comment": "Cumulative tiers: what each extra level of cue knowledge adds on top of the previous ones. Format as in types.json.",
+  "name": "cumulative",
+  "description": "cumulative tiers: 0, 0+1, 0+1+2",
+  "headline": "tier0",
+  "groups": {
+    "tier0": {"tiers": [0]},
+    "tier0-1": {"tiers": [0, 1]},
+    "tier0-2": {"tiers": [0, 1, 2]}
+  }
+}

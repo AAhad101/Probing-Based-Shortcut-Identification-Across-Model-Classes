@@ -109,3 +109,12 @@ def test_lost_specs_are_recorded_as_failed(tmp_path):
     assert "-9" in (tmp_path / lost.id / "error.txt").read_text()
     entry = json.loads((tmp_path / RUNS_FILE).read_text().splitlines()[-1])
     assert entry["id"] == lost.id and entry["status"] == "failed"
+
+
+def test_locked_test_seeds():
+    from shortcut_probe.zoo.zoo import DEV_SEEDS, TEST_SEEDS, ZOO_SEEDS, is_test_seed
+
+    assert TEST_SEEDS == (16, 17, 18, 19)
+    assert set(DEV_SEEDS) | set(TEST_SEEDS) == set(ZOO_SEEDS) and not set(DEV_SEEDS) & set(TEST_SEEDS)
+    assert is_test_seed([0, 15, 16, 19]).tolist() == [False, False, True, True]
+    assert is_test_seed(["16", "3"]).tolist() == [True, False]  # seeds read back as strings

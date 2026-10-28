@@ -1,0 +1,13 @@
+{
+  "_comment": "The original Stage 3 groups (default of scripts/detect.py). Format as in types.json.",
+  "name": "stage3",
+  "description": "Stage 3 groups: noise, mnist, cued, agnostic (noise + mnist), all types",
+  "headline": "agnostic",
+  "groups": {
+    "noise": {"types": ["noise"]},
+    "mnist": {"types": ["mnist"]},
+    "cued": {"types": ["cued"], "heavy": true},
+    "agnostic": {"types": ["noise", "mnist"], "heavy": true},
+    "all": {"tiers": [0, 1, 2]}
+  }
+}

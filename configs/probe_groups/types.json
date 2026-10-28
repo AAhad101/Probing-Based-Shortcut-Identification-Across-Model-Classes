@@ -1,0 +1,17 @@
+{
+  "_comment": "One detector per single probe type. A group lists probe types ('types') or whole tiers ('tiers'); types that do not exist for a family are skipped (rand_tint: colour only, rand_lsb: lsb only). 'heavy': the expensive heads (rf, mtl) also run on this group. 'headline' marks the group starred in the summary and drawn in the reliance scatter (null = none).",
+  "name": "types",
+  "description": "each probe type alone",
+  "headline": null,
+  "groups": {
+    "noise": {"types": ["noise"]},
+    "mnist": {"types": ["mnist"]},
+    "smooth": {"types": ["smooth"]},
+    "mnist_noisy": {"types": ["mnist_noisy"]},
+    "rand_tint": {"types": ["rand_tint"]},
+    "rand_lsb": {"types": ["rand_lsb"]},
+    "cued": {"types": ["cued"], "heavy": true},
+    "cue_only": {"types": ["cue_only"]},
+    "cue_partial": {"types": ["cue_partial"]}
+  }
+}

@@ -1,6 +1,12 @@
-"""Meta-classifiers that predict a model's shortcut mapping and reliance from its descriptor."""
+"""Meta-classifiers that predict a model's shortcut mapping and reliance from its descriptor.
 
-from shortcut_probe.detector.meta import (HEADS, TASKS, cross_val_predict_grouped, evaluate_detector,
-                                          inner_splits, make_model)
+One module per model: logistic, ridge, mlp_classifier, mlp_regressor, mlp_multitask,
+rf_classifier, rf_regressor. meta.py pairs them into heads and runs the cross-validation.
+"""
 
-__all__ = ["HEADS", "TASKS", "cross_val_predict_grouped", "evaluate_detector", "inner_splits", "make_model"]
+from shortcut_probe.detector.common import TASKS, FlooredStandardScaler, inner_splits
+from shortcut_probe.detector.meta import (HEADS, JOINT, SEPARATE, cross_val_predict_grouped,
+                                          cross_val_predict_joint, evaluate_detector, make_model)
+
+__all__ = ["HEADS", "JOINT", "SEPARATE", "TASKS", "FlooredStandardScaler", "cross_val_predict_grouped",
+           "cross_val_predict_joint", "evaluate_detector", "inner_splits", "make_model"]

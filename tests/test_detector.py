@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from shortcut_probe.detector import evaluate_detector
-from shortcut_probe.probes import (PROBE_KINDS, extract_descriptors, featurize, find_runs, load_descriptors,
-                                   make_probe_sets, make_probes, save_descriptors)
+from shortcut_probe.detector import HEADS, evaluate_detector, mlp_multitask, rf_classifier
+from shortcut_probe.probes import (extract_descriptors, featurize, find_runs, kinds_for, load_descriptors,
+                                   make_probe_sets, save_descriptors)
 from shortcut_probe.zoo import ModelSpec, launch
 from shortcut_probe.zoo.zoo import ZOO_RHOS, zoo_specs
 from tests.conftest import make_builder, make_cfg
@@ -16,6 +16,16 @@ def builder():
     return make_builder(make_cfg(classes=PAIRED))
 
 
+@pytest.fixture(autouse=True)
+def small_grids(monkeypatch):
+    """Keep the forest and multi-task grids small so the tests stay fast."""
+    monkeypatch.setattr(rf_classifier, "N_TREES", 30)
+    monkeypatch.setattr(rf_classifier, "GRID", {"max_features": ["sqrt"], "min_samples_leaf": [1, 5]})
+    monkeypatch.setattr("shortcut_probe.detector.rf_regressor.GRID", rf_classifier.GRID)
+    monkeypatch.setattr(mlp_multitask, "GRID", {"hidden": [32], "weight_decay": [1e-3, 1e-1], "lam": [1.0]})
+    monkeypatch.setattr(mlp_multitask, "MAX_EPOCHS", 150)
+
+
 def test_zoo_specs_cross_seeds_and_mappings():
     specs = zoo_specs(seeds=(0, 1, 2, 3))
     assert len(specs) == 960 and len({s.id for s in specs}) == 960
@@ -23,20 +33,6 @@ def test_zoo_specs_cross_seeds_and_mappings():
         assert {s.mapping_id for s in specs if s.seed == seed} == {0, 1, 2, 3}
     assert {s.rho for s in specs} == set(ZOO_RHOS) | {1.0}
     assert len(zoo_specs()) == 4800
-
-
-@pytest.mark.parametrize("family", ["colour", "lsb"])
-def test_probe_sets(builder, family):
-    sets = make_probe_sets(family, 10, builder)
-    assert set(sets) == set(PROBE_KINDS)
-    for x in sets.values():
-        assert x.shape == (10, 28, 28, 3) and x.dtype == np.uint8
-    again = make_probe_sets(family, 10, builder)
-    assert all(np.array_equal(sets[k], again[k]) for k in sets)
-    assert not np.array_equal(make_probes("noise", family, 10, builder, seed=1), sets["noise"])
-    if family == "lsb":
-        cue = np.arange(10) % 5
-        assert np.array_equal(sets["cued"] & 1, builder.lsb_patterns[cue])
 
 
 def test_featurize_variants():
@@ -62,7 +58,7 @@ def _synthetic_meta(n_per=40, seeds=(0, 1, 2, 3)):
     return {"mapping_id": mapping, "seed": seed, "rho": rho, "reliance": reliance, "kind": kind}
 
 
-@pytest.mark.parametrize("head", ["lr", "mlp"])
+@pytest.mark.parametrize("head", HEADS)
 def test_detector_finds_planted_signal(head):
     meta = _synthetic_meta()
     rng = np.random.default_rng(1)
@@ -89,7 +85,8 @@ def test_end_to_end_tiny_zoo(builder, tmp_path):
     runs = find_runs(tmp_path / "zoo")
     probes = make_probe_sets("lsb", 6, builder)
     logp, meta = extract_descriptors(runs, probes, verbose=False)
-    assert logp["cued"].shape == (8, 6, 5) and np.all(np.isfinite(logp["noise"]))
+    assert list(logp) == kinds_for("lsb")
+    assert logp["cued"].shape == (8, 6, 5) and all(np.isfinite(v).all() for v in logp.values())
     assert sorted(meta["mapping_id"].tolist()) == [0, 0, 1, 1, 2, 2, 3, 3]
 
     save_descriptors(tmp_path / "d.npz", logp, meta, {"k": 6, "probe_seed": 0})
@@ -118,7 +115,11 @@ def test_inner_splits_grouped_and_fallbacks():
     assert len(inner_splits(x[:4], y[:4].astype(float), one_seed[:4], "reliance")) == 3
 
 
-@pytest.mark.parametrize("head", ["lr", "mlp"])
+EXPECTED_HPARAMS = {"lr": ({"C"}, {"alpha"}), "mlp": ({"alpha", "hidden_layer_sizes"},) * 2,
+                   "rf": ({"max_features", "min_samples_leaf"},) * 2, "mtl": ({"hidden", "weight_decay", "lam"},) * 2}
+
+
+@pytest.mark.parametrize("head", HEADS)
 def test_chosen_hparams_are_reported(head):
     meta = _synthetic_meta()
     rng = np.random.default_rng(3)
@@ -127,8 +128,60 @@ def test_chosen_hparams_are_reported(head):
     res = evaluate_detector(x, meta, head)
     for task in ("mapping", "reliance"):
         assert len(res["chosen_hparams"][task]) == 4  # one per outer fold
-    keys = set(res["chosen_hparams"]["reliance"][0])
-    assert keys == ({"alpha"} if head == "lr" else {"alpha", "hidden_layer_sizes"})
+    assert set(res["chosen_hparams"]["mapping"][0]) == EXPECTED_HPARAMS[head][0]
+    assert set(res["chosen_hparams"]["reliance"][0]) == EXPECTED_HPARAMS[head][1]
+
+
+def test_heads_have_one_module_per_model():
+    from shortcut_probe.detector import JOINT, SEPARATE
+
+    modules = [m for pair in SEPARATE.values() for m in pair.values()] + list(JOINT.values())
+    assert len({m.__name__ for m in modules}) == 7
+    for head, pair in SEPARATE.items():
+        assert pair["mapping"].TASK == "mapping" and pair["reliance"].TASK == "reliance"
+    with pytest.raises(ValueError):
+        evaluate_detector(np.zeros((4, 2)), _synthetic_meta(), "svm")
+
+
+def test_multitask_mlp_learns_both_outputs():
+    rng = np.random.default_rng(5)
+    y_map = np.repeat(np.arange(4), 30)
+    y_rel = rng.uniform(0, 0.8, size=len(y_map))
+    x = rng.normal(size=(len(y_map), 8))
+    x[:, :4] += 4 * np.eye(4)[y_map]
+    x[:, 4] += 10 * y_rel
+    model = mlp_multitask.MultiTaskMLP(hidden=32, seed=0).fit(x, y_map, y_rel)
+    p_map, p_rel = model.predict(x)
+    assert p_map.dtype == y_map.dtype and (p_map == y_map).mean() > 0.9
+    assert np.corrcoef(p_rel, y_rel)[0, 1] > 0.9
+    again = mlp_multitask.MultiTaskMLP(hidden=32, seed=0).fit(x, y_map, y_rel).predict(x)
+    assert np.array_equal(again[1], p_rel)  # seeded: reproducible
+
+
+def test_reliance_heads_tune_on_spearman():
+    from shortcut_probe.detector import SEPARATE
+    from shortcut_probe.detector.common import SPEARMAN_SCORER, spearman_score
+
+    y = np.array([0.1, 0.4, 0.7, 0.2])
+    assert spearman_score(y, y ** 3) == pytest.approx(1.0)  # order right, values wrong: still perfect
+    assert spearman_score(y, np.full(4, 0.3)) == 0.0  # constant predictions: no ranking
+    folds = [(np.arange(20), np.arange(20, 30))]
+    for head in SEPARATE:
+        model = SEPARATE[head]["reliance"].build(0, cv=folds)
+        search = model.regressor if head == "mlp" else model if head == "rf" else model[-1]
+        assert search.scoring is SPEARMAN_SCORER
+
+
+def test_inner_splits_max_splits():
+    from shortcut_probe.detector import inner_splits
+
+    x = np.zeros((40, 2))
+    y = np.tile([0, 1, 2, 3], 10)
+    groups = np.repeat(np.arange(10), 4)
+    splits = inner_splits(x, y, groups, "mapping", max_splits=4)
+    assert len(splits) == 4
+    for train, test in splits:
+        assert not set(groups[train]) & set(groups[test])
 
 
 def test_near_constant_features_do_not_explode():
