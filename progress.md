@@ -216,9 +216,10 @@ Full context in README.md → *Open decisions*.
 
 ## Next steps
 
-1. On Ada: `git pull`, then `bash slurm/submit_detectors.sh -C 2080ti` → descriptor job
-   (~15 min), then the `types`, `tiers` and `cumulative` detector jobs in parallel (rough
-   guess 5–10 h each; limit 2 days). Results in `results/detector/<experiment>/summary.md`.
+1. On Ada: `git pull`, then `bash slurm/submit_detectors.sh` → descriptor job (~15 min),
+   then the `types`, `tiers` and `cumulative` detector jobs one after another, 40 CPUs each
+   (estimated ~3–4 h each, ~10–12 h in total; limit 2 days each). Results in
+   `results/detector/<experiment>/summary.md`.
 2. Key questions: does any probe type / tier beat the entropy control on reliance? How much
    does each tier of cue knowledge add (cumulative)?
 3. Later: probe-count sweep (k = 8…128), ρ-only oracle row, learned probes (ProbeGen),

@@ -4,8 +4,8 @@
 # the detector jobs (detect_*.sbatch), which only read the cache; slurm/submit_detectors.sh
 # chains them. Incremental: only models not yet cached are probed; changing the probe
 # types or K re-probes everything.
-#   sbatch -C 2080ti slurm/descriptors.sbatch
-#   K=128 sbatch -C 2080ti slurm/descriptors.sbatch
+#   sbatch slurm/descriptors.sbatch
+#   K=128 sbatch slurm/descriptors.sbatch
 #SBATCH --job-name=sp-descriptors
 #SBATCH -A research
 #SBATCH --qos=medium
@@ -13,8 +13,9 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
+#SBATCH --constraint=2080ti
 #SBATCH --mem-per-cpu=3000
-#SBATCH --time=12:00:00
+#SBATCH --time=2-00:00:00
 #SBATCH --output=logs/slurm/%x-%j.out
 #SBATCH --mail-type=END,FAIL
 

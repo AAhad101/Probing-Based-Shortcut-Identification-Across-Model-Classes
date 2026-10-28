@@ -2,7 +2,8 @@
 
 scaler + one hidden ReLU layer + one linear output (squared error + L2 weight decay
 `alpha`), Adam, no early stopping. The reliance target is standardised while fitting.
-Hidden size and alpha are tuned by grid search on the inner splits (scored by Spearman).
+Hidden size and alpha are tuned by grid search on a few seed-grouped inner folds (as the
+classifier), scored by Spearman.
 """
 
 from sklearn.compose import TransformedTargetRegressor
@@ -15,7 +16,7 @@ from shortcut_probe.detector import mlp_classifier
 from shortcut_probe.detector.common import SPEARMAN_SCORER, FlooredStandardScaler
 
 TASK = "reliance"
-INNER_FOLDS = None  # leave-one-seed-out
+INNER_FOLDS = mlp_classifier.INNER_FOLDS
 GRID = mlp_classifier.GRID
 
 

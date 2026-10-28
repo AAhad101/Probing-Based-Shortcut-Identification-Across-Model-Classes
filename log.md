@@ -6481,3 +6481,10 @@ written to results/zoo
   (all 8 LSB types) and stops; `--groups types | tiers | cumulative --no-probe` each run from the cache
   and write their summary (rf only on the heavy groups: cued in types, tier0 in tiers). Numbers meaningless.
 - Probing cost from job 25385: 480 models × 192 probes in 24 s → full zoo × 512 probes ≈ 10–15 min.
+
+## 2026-10-28 — Detector cost per setting (mac, synthetic 1,600 × 320, 16 seeds, 12 threads)
+
+- `evaluate_detector` one setting: lr 0.2 min; mlp 34.9 min with leave-one-seed-out inner tuning
+  (15 inner folds, ~7,200 fits) → **8.5 min** with 4 seed-grouped inner folds (now the default for mlp).
+- Estimate per detector job at 40 CPUs on Ada: ~3–4 h (types, tiers, cumulative), chained → ~10–12 h total.
+- `uv run pytest -q` → 109 passed.

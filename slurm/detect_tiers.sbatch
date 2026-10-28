@@ -6,16 +6,18 @@
 # so run slurm/descriptors.sbatch first (slurm/submit_detectors.sh chains them).
 # Outputs: results/detector/tiers/{summary.md, results.csv, results.json, ...}
 #   sbatch --dependency=afterok:<descriptors job id> slurm/detect_tiers.sbatch
-# 13 CPUs so the three detector jobs fit together in the 40-CPU per-user limit. The GPU is
-# only requested because u22 is the partition known to work; it is not used.
+# 40 CPUs (the per-user limit), so the detector jobs run one after another
+# (slurm/submit_detectors.sh chains them). The GPU is only requested because u22 is the
+# partition known to work; it is not used.
 #SBATCH --job-name=sp-detect-tiers
 #SBATCH -A research
 #SBATCH --qos=medium
 #SBATCH -p u22
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=13
+#SBATCH --cpus-per-task=40
 #SBATCH --gres=gpu:1
-#SBATCH --mem-per-cpu=3000
+#SBATCH --constraint=2080ti
+#SBATCH --mem-per-cpu=2500
 #SBATCH --time=2-00:00:00
 #SBATCH --output=logs/slurm/%x-%j.out
 #SBATCH --mail-type=END,FAIL

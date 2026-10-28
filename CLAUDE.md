@@ -127,9 +127,11 @@ Code style
 - Probes: 9 fixed types in 3 tiers (`configs/probes.json`), 64 each; meta-classifiers one file
   each in `detector/` (lr, mlp, rf, mtl heads). Nothing run on the zoo with them yet.
 - Experiments (user-approved): `types`, `tiers`, `cumulative` probe groups
-  (`configs/probe_groups/`); rf/mtl only on groups marked heavy, 300 trees, 4 inner folds.
-  Next: user runs `bash slurm/submit_detectors.sh -C 2080ti` on Ada (descriptor job, then the
-  three detector jobs; the descriptor cache is single-writer: detector jobs use `--no-probe`).
+  (`configs/probe_groups/`); rf/mtl only on groups marked heavy, 300 trees; mlp/rf/mtl tune
+  on 4 seed-grouped inner folds (lr: leave-one-seed-out). Outer CV: leave-one-seed-out.
+  Next: user runs `bash slurm/submit_detectors.sh` on Ada (descriptor job, then the three
+  detector jobs chained, 40 CPUs each; the descriptor cache is single-writer: detector jobs
+  use `--no-probe`).
 
 ## Handoff log
 

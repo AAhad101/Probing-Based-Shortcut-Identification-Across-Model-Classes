@@ -13,7 +13,7 @@ Heads (one module per model, see each file for the loss and tuning grid)
 Cross-validation folds are grouped by zoo seed: a seed's architecture/hyperparameters
 are shared by all its models, so test folds only contain architectures the detector has
 never seen. Hyperparameters are tuned by an inner CV on the training fold only, also grouped
-by seed (leave-one-seed-out, or a few seed-grouped folds for the expensive heads), so tuning
+by seed (leave-one-seed-out for the linear head, 4 seed-grouped folds for mlp, rf and mtl), so tuning
 favours settings that transfer to unseen architectures. With a single seed in the training
 fold (tiny test setups) the inner CV falls back to (stratified) k-fold, or to fixed defaults.
 

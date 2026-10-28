@@ -320,13 +320,15 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
 - **Experiments** (`configs/probe_groups/`, one detector per family × group × variant ×
   head): `types` (each probe type alone), `tiers` (tier 0 / 1 / 2 alone), `cumulative`
   (tiers 0, 0+1, 0+1+2), plus the original `stage3` groups. On Ada:
-  `bash slurm/submit_detectors.sh -C 2080ti` queues `descriptors.sbatch` (GPU, fills the
-  descriptor cache, ~15 min) and then `detect_{types,tiers,cumulative}.sbatch` (13 CPUs
-  each so all three run together; read the cache only) → `results/detector/<experiment>/`.
+  `bash slurm/submit_detectors.sh` queues `descriptors.sbatch` (GPU, fills the descriptor
+  cache, ~15 min) and then `detect_{types,tiers,cumulative}.sbatch` one after another (40
+  CPUs each = the per-user limit; read the cache only; 2080 Ti nodes; ~3–4 h each,
+  estimated) → `results/detector/<experiment>/`.
 - **Heads** (one file per model in `detector/`): `lr` = logistic regression (mapping) +
   ridge (reliance); `mlp` = MLP classifier + MLP regressor; `rf` = random forest classifier
   + regressor (300 trees); `mtl` = one multi-task MLP for both. Hyperparameters are tuned
-  **inside each training fold** (leave-one-seed-out; 4 seed-grouped folds for `rf`/`mtl`):
+  **inside each training fold** (leave-one-seed-out for `lr`; 4 seed-grouped folds for
+  `mlp`, `rf`, `mtl`):
   mapping by accuracy, reliance by **Spearman** (the headline metric). `rf`/`mtl` only run on
   groups marked `heavy` in the group file (cued in `types`, tier 0 in `tiers`, none in
   `cumulative`; agnostic + cued in `stage3`) to bound the cost.
@@ -439,6 +441,9 @@ Findings to carry into the pilot:
   `--descriptors-only`, `--no-probe` (replaces `--heavy-groups`). Ada jobs
   `slurm/descriptors.sbatch`, `detect_{types,tiers,cumulative}.sbatch`, chained by
   `slurm/submit_detectors.sh`. 109 tests pass.
+- **2026-10-28** — MLP heads tune on 4 seed-grouped inner folds instead of leave-one-seed-out
+  (measured 35 min per setting before; ~3.5× fewer fits). Outer evaluation unchanged.
+  Detector jobs now take 40 CPUs each and run chained (types → tiers → cumulative).
 - **2026-10-19** — `scripts/zoo_plots.py`: per-model reliance scatter plots from
   `results/zoo/runs.csv` (`results/zoo/reliance_scatter_<family>.png`).
 - **2026-10-19** — Zoo seeds 16–19 fixed as the locked detector test set (`zoo/zoo.py`

@@ -2,7 +2,8 @@
 
 scaler + one hidden ReLU layer + softmax output (cross-entropy + L2 weight decay `alpha`),
 Adam, no early stopping. Hidden size and alpha are tuned by grid search on the inner
-splits (scored by accuracy).
+splits (scored by accuracy). The grid is fitted on a few seed-grouped folds rather than once
+per seed: leave-one-seed-out made this head ~7,200 fits per setting (~35 min).
 """
 
 from sklearn.model_selection import GridSearchCV
@@ -12,7 +13,7 @@ from sklearn.pipeline import Pipeline
 from shortcut_probe.detector.common import FlooredStandardScaler
 
 TASK = "mapping"
-INNER_FOLDS = None  # leave-one-seed-out
+INNER_FOLDS = 4
 GRID = {"mlp__alpha": [1e-3, 1e-2, 1e-1, 1.0, 10.0],
         "mlp__hidden_layer_sizes": [(64,), (128,), (256,)]}
 
