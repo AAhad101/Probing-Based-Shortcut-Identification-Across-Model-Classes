@@ -6488,3 +6488,483 @@ written to results/zoo
   (15 inner folds, ~7,200 fits) → **8.5 min** with 4 seed-grouped inner folds (now the default for mlp).
 - Estimate per detector job at 40 CPUs on Ada: ~3–4 h (types, tiers, cumulative), chained → ~10–12 h total.
 - `uv run pytest -q` → 109 passed.
+
+## 2026-10-28 19:40 — Descriptors, all probe types (k=64 per type) (job 45093)
+
+- node: gnode050; GPUs: 0; CPUs: 8
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 6fca0a1
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/detect.py --runs artifacts/zoo --k 64 --descriptors-only`
+- finished: 2026-10-28 19:53, 13 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Wed Oct 28 07:40:46 PM IST 2026 on gnode050, GPU 0
+colour: 2400 models, 0 cached descriptors, 2400 to probe
+  descriptors: 50/2400 models (5s)
+  descriptors: 100/2400 models (7s)
+  descriptors: 150/2400 models (10s)
+  descriptors: 200/2400 models (13s)
+  descriptors: 250/2400 models (15s)
+  descriptors: 300/2400 models (18s)
+  descriptors: 350/2400 models (21s)
+  descriptors: 400/2400 models (23s)
+  descriptors: 450/2400 models (26s)
+  descriptors: 500/2400 models (35s)
+  descriptors: 550/2400 models (54s)
+  descriptors: 600/2400 models (72s)
+  descriptors: 650/2400 models (89s)
+  descriptors: 700/2400 models (106s)
+  descriptors: 750/2400 models (124s)
+  descriptors: 800/2400 models (141s)
+  descriptors: 850/2400 models (160s)
+  descriptors: 900/2400 models (179s)
+  descriptors: 950/2400 models (198s)
+  descriptors: 1000/2400 models (206s)
+  descriptors: 1050/2400 models (211s)
+  descriptors: 1100/2400 models (216s)
+  descriptors: 1150/2400 models (221s)
+  descriptors: 1200/2400 models (226s)
+  descriptors: 1250/2400 models (231s)
+  descriptors: 1300/2400 models (237s)
+  descriptors: 1350/2400 models (242s)
+  descriptors: 1400/2400 models (247s)
+  descriptors: 1450/2400 models (258s)
+  descriptors: 1500/2400 models (265s)
+  descriptors: 1550/2400 models (271s)
+  descriptors: 1600/2400 models (278s)
+  descriptors: 1650/2400 models (284s)
+  descriptors: 1700/2400 models (290s)
+  descriptors: 1750/2400 models (297s)
+  descriptors: 1800/2400 models (303s)
+  descriptors: 1850/2400 models (310s)
+  descriptors: 1900/2400 models (316s)
+  descriptors: 1950/2400 models (333s)
+  descriptors: 2000/2400 models (357s)
+  descriptors: 2050/2400 models (380s)
+  descriptors: 2100/2400 models (405s)
+  descriptors: 2150/2400 models (427s)
+  descriptors: 2200/2400 models (452s)
+  descriptors: 2250/2400 models (475s)
+  descriptors: 2300/2400 models (499s)
+  descriptors: 2350/2400 models (522s)
+  descriptors: 2400/2400 models (546s)
+lsb: 2400 models, 0 cached descriptors, 2400 to probe
+  descriptors: 50/2400 models (2s)
+  descriptors: 100/2400 models (5s)
+  descriptors: 150/2400 models (7s)
+  descriptors: 200/2400 models (10s)
+  descriptors: 250/2400 models (12s)
+  descriptors: 300/2400 models (15s)
+  descriptors: 350/2400 models (17s)
+  descriptors: 400/2400 models (19s)
+  descriptors: 450/2400 models (22s)
+  descriptors: 500/2400 models (24s)
+  descriptors: 550/2400 models (25s)
+  descriptors: 600/2400 models (26s)
+  descriptors: 650/2400 models (27s)
+  descriptors: 700/2400 models (28s)
+  descriptors: 750/2400 models (29s)
+  descriptors: 800/2400 models (29s)
+  descriptors: 850/2400 models (30s)
+  descriptors: 900/2400 models (31s)
+  descriptors: 950/2400 models (32s)
+  descriptors: 1000/2400 models (38s)
+  descriptors: 1050/2400 models (44s)
+  descriptors: 1100/2400 models (51s)
+  descriptors: 1150/2400 models (57s)
+  descriptors: 1200/2400 models (64s)
+  descriptors: 1250/2400 models (70s)
+  descriptors: 1300/2400 models (77s)
+  descriptors: 1350/2400 models (83s)
+  descriptors: 1400/2400 models (90s)
+  descriptors: 1450/2400 models (96s)
+  descriptors: 1500/2400 models (101s)
+  descriptors: 1550/2400 models (107s)
+  descriptors: 1600/2400 models (112s)
+  descriptors: 1650/2400 models (117s)
+  descriptors: 1700/2400 models (123s)
+  descriptors: 1750/2400 models (128s)
+  descriptors: 1800/2400 models (133s)
+  descriptors: 1850/2400 models (139s)
+  descriptors: 1900/2400 models (144s)
+  descriptors: 1950/2400 models (151s)
+  descriptors: 2000/2400 models (159s)
+  descriptors: 2050/2400 models (167s)
+  descriptors: 2100/2400 models (175s)
+  descriptors: 2150/2400 models (183s)
+  descriptors: 2200/2400 models (191s)
+  descriptors: 2250/2400 models (199s)
+  descriptors: 2300/2400 models (207s)
+  descriptors: 2350/2400 models (215s)
+  descriptors: 2400/2400 models (223s)
+descriptor cache is up to date
+```
+
+</details>
+
+## 2026-10-28 19:54 — Detector, types probe groups (k=64 per type) (job 45094)
+
+- node: gnode071; GPUs: 0; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 6fca0a1
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/detect.py --runs artifacts/zoo --groups types --out results/detector/types --k 64 --no-probe --jobs 38`
+- finished: 2026-10-29 03:36, 462 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Wed Oct 28 07:54:02 PM IST 2026 on gnode071
+colour: 2400 models, 2400 cached descriptors, 0 to probe
+colour: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  colour grid      noise        logp     lr   mapping acc 0.603  reliance spearman 0.175 (within-rho 0.183) R2 -0.072
+  colour grid      noise        logp     mlp  mapping acc 0.434  reliance spearman 0.118 (within-rho 0.132) R2 -0.021
+  colour grid      noise        centred  lr   mapping acc 0.644  reliance spearman 0.214 (within-rho 0.194) R2 0.023
+  colour grid      noise        centred  mlp  mapping acc 0.484  reliance spearman 0.161 (within-rho 0.156) R2 -0.022
+  colour grid      noise        entropy  lr   mapping acc 0.295  reliance spearman 0.150 (within-rho 0.165) R2 -0.005
+  colour grid      noise        entropy  mlp  mapping acc 0.334  reliance spearman 0.326 (within-rho 0.243) R2 0.067
+  colour grid      mnist        logp     lr   mapping acc 0.671  reliance spearman 0.856 (within-rho 0.695) R2 0.752
+  colour grid      mnist        logp     mlp  mapping acc 0.772  reliance spearman 0.927 (within-rho 0.785) R2 0.893
+  colour grid      mnist        centred  lr   mapping acc 0.645  reliance spearman 0.823 (within-rho 0.703) R2 0.655
+  colour grid      mnist        centred  mlp  mapping acc 0.794  reliance spearman 0.908 (within-rho 0.808) R2 0.858
+  colour grid      mnist        entropy  lr   mapping acc 0.484  reliance spearman 0.820 (within-rho 0.766) R2 0.714
+  colour grid      mnist        entropy  mlp  mapping acc 0.597  reliance spearman 0.868 (within-rho 0.741) R2 0.814
+  colour grid      smooth       logp     lr   mapping acc 0.699  reliance spearman 0.262 (within-rho 0.168) R2 -0.043
+  colour grid      smooth       logp     mlp  mapping acc 0.560  reliance spearman 0.208 (within-rho 0.245) R2 0.025
+  colour grid      smooth       centred  lr   mapping acc 0.739  reliance spearman 0.269 (within-rho 0.211) R2 0.068
+  colour grid      smooth       centred  mlp  mapping acc 0.626  reliance spearman 0.205 (within-rho 0.190) R2 -0.002
+  colour grid      smooth       entropy  lr   mapping acc 0.284  reliance spearman 0.179 (within-rho 0.206) R2 0.009
+  colour grid      smooth       entropy  mlp  mapping acc 0.346  reliance spearman 0.352 (within-rho 0.292) R2 0.140
+  colour grid      mnist_noisy  logp     lr   mapping acc 0.631  reliance spearman 0.736 (within-rho 0.530) R2 0.484
+  colour grid      mnist_noisy  logp     mlp  mapping acc 0.671  reliance spearman 0.800 (within-rho 0.615) R2 0.666
+  colour grid      mnist_noisy  centred  lr   mapping acc 0.628  reliance spearman 0.685 (within-rho 0.465) R2 0.388
+  colour grid      mnist_noisy  centred  mlp  mapping acc 0.695  reliance spearman 0.807 (within-rho 0.627) R2 0.662
+  colour grid      mnist_noisy  entropy  lr   mapping acc 0.401  reliance spearman 0.577 (within-rho 0.534) R2 0.414
+  colour grid      mnist_noisy  entropy  mlp  mapping acc 0.474  reliance spearman 0.746 (within-rho 0.637) R2 0.624
+  colour grid      rand_tint    logp     lr   mapping acc 0.999  reliance spearman 0.918 (within-rho 0.751) R2 0.853
+  colour grid      rand_tint    logp     mlp  mapping acc 0.999  reliance spearman 0.962 (within-rho 0.862) R2 0.943
+  colour grid      rand_tint    centred  lr   mapping acc 0.998  reliance spearman 0.857 (within-rho 0.701) R2 0.738
+  colour grid      rand_tint    centred  mlp  mapping acc 0.999  reliance spearman 0.939 (within-rho 0.831) R2 0.907
+  colour grid      rand_tint    entropy  lr   mapping acc 0.934  reliance spearman 0.898 (within-rho 0.765) R2 0.822
+  colour grid      rand_tint    entropy  mlp  mapping acc 0.943  reliance spearman 0.936 (within-rho 0.801) R2 0.895
+  colour grid      cued         logp     lr   mapping acc 1.000  reliance spearman 0.953 (within-rho 0.815) R2 0.908
+  colour grid      cued         logp     mlp  mapping acc 1.000  reliance spearman 0.985 (within-rho 0.929) R2 0.976
+  colour grid      cued         logp     rf   mapping acc 1.000  reliance spearman 0.987 (within-rho 0.946) R2 0.970
+  colour grid      cued         logp     mtl  mapping acc 1.000  reliance spearman 0.988 (within-rho 0.930) R2 0.980
+  colour grid      cued         centred  lr   mapping acc 1.000  reliance spearman 0.900 (within-rho 0.729) R2 0.786
+  colour grid      cued         centred  mlp  mapping acc 1.000  reliance spearman 0.966 (within-rho 0.871) R2 0.943
+  colour grid      cued         centred  rf   mapping acc 1.000  reliance spearman 0.971 (within-rho 0.924) R2 0.929
+  colour grid      cued         centred  mtl  mapping acc 1.000  reliance spearman 0.959 (within-rho 0.837) R2 0.932
+  colour grid      cued         entropy  lr   mapping acc 0.984  reliance spearman 0.895 (within-rho 0.573) R2 0.688
+  colour grid      cued         entropy  mlp  mapping acc 0.984  reliance spearman 0.943 (within-rho 0.743) R2 0.888
+  colour grid      cued         entropy  rf   mapping acc 0.999  reliance spearman 0.958 (within-rho 0.810) R2 0.837
+  colour grid      cued         entropy  mtl  mapping acc 0.984  reliance spearman 0.940 (within-rho 0.724) R2 0.877
+  colour grid      cue_only     logp     lr   mapping acc 1.000  reliance spearman 0.867 (within-rho 0.716) R2 0.742
+  colour grid      cue_only     logp     mlp  mapping acc 1.000  reliance spearman 0.908 (within-rho 0.774) R2 0.839
+  colour grid      cue_only     centred  lr   mapping acc 1.000  reliance spearman 0.827 (within-rho 0.701) R2 0.667
+  colour grid      cue_only     centred  mlp  mapping acc 1.000  reliance spearman 0.909 (within-rho 0.776) R2 0.854
+  colour grid      cue_only     entropy  lr   mapping acc 0.867  reliance spearman 0.630 (within-rho 0.464) R2 0.428
+  colour grid      cue_only     entropy  mlp  mapping acc 0.938  reliance spearman 0.750 (within-rho 0.544) R2 0.617
+  colour grid      cue_partial  logp     lr   mapping acc 0.968  reliance spearman 0.876 (within-rho 0.735) R2 0.780
+  colour grid      cue_partial  logp     mlp  mapping acc 0.961  reliance spearman 0.929 (within-rho 0.803) R2 0.890
+  colour grid      cue_partial  centred  lr   mapping acc 0.971  reliance spearman 0.839 (within-rho 0.715) R2 0.686
+  colour grid      cue_partial  centred  mlp  mapping acc 0.971  reliance spearman 0.917 (within-rho 0.772) R2 0.874
+  colour grid      cue_partial  entropy  lr   mapping acc 0.739  reliance spearman 0.849 (within-rho 0.809) R2 0.752
+  colour grid      cue_partial  entropy  mlp  mapping acc 0.770  reliance spearman 0.903 (within-rho 0.770) R2 0.854
+  colour with_1.0  noise        logp     lr   mapping acc 0.554  reliance spearman 0.285 (within-rho 0.204) R2 0.084
+  colour with_1.0  noise        centred  lr   mapping acc 0.587  reliance spearman 0.275 (within-rho 0.173) R2 0.063
+  colour with_1.0  noise        entropy  lr   mapping acc 0.307  reliance spearman 0.219 (within-rho 0.135) R2 0.046
+  colour with_1.0  mnist        logp     lr   mapping acc 0.701  reliance spearman 0.859 (within-rho 0.618) R2 0.750
+  colour with_1.0  mnist        centred  lr   mapping acc 0.685  reliance spearman 0.854 (within-rho 0.642) R2 0.725
+  colour with_1.0  mnist        entropy  lr   mapping acc 0.489  reliance spearman 0.802 (within-rho 0.687) R2 0.644
+  colour with_1.0  smooth       logp     lr   mapping acc 0.701  reliance spearman 0.345 (within-rho 0.233) R2 0.149
+  colour with_1.0  smooth       centred  lr   mapping acc 0.741  reliance spearman 0.338 (within-rho 0.206) R2 0.150
+  colour with_1.0  smooth       entropy  lr   mapping acc 0.324  reliance spearman 0.277 (within-rho 0.179) R2 0.091
+  colour with_1.0  mnist_noisy  logp     lr   mapping acc 0.671  reliance spearman 0.725 (within-rho 0.393) R2 0.488
+  colour with_1.0  mnist_noisy  centred  lr   mapping acc 0.660  reliance spearman 0.680 (within-rho 0.338) R2 0.425
+  colour with_1.0  mnist_noisy  entropy  lr   mapping acc 0.406  reliance spearman 0.567 (within-rho 0.414) R2 0.379
+  colour with_1.0  rand_tint    logp     lr   mapping acc 0.999  reliance spearman 0.892 (within-rho 0.678) R2 0.809
+  colour with_1.0  rand_tint    centred  lr   mapping acc 0.999  reliance spearman 0.870 (within-rho 0.652) R2 0.770
+  colour with_1.0  rand_tint    entropy  lr   mapping acc 0.909  reliance spearman 0.875 (within-rho 0.560) R2 0.767
+  colour with_1.0  cued         logp     lr   mapping acc 1.000  reliance spearman 0.657 (within-rho 0.264) R2 0.076
+  colour with_1.0  cued         centred  lr   mapping acc 1.000  reliance spearman 0.869 (within-rho 0.673) R2 0.752
+  colour with_1.0  cued         entropy  lr   mapping acc 0.948  reliance spearman 0.829 (within-rho 0.289) R2 0.667
+  colour with_1.0  cue_only     logp     lr   mapping acc 0.999  reliance spearman 0.826 (within-rho 0.653) R2 0.679
+  colour with_1.0  cue_only     centred  lr   mapping acc 0.999  reliance spearman 0.836 (within-rho 0.654) R2 0.693
+  colour with_1.0  cue_only     entropy  lr   mapping acc 0.836  reliance spearman 0.666 (within-rho 0.349) R2 0.455
+  colour with_1.0  cue_partial  logp     lr   mapping acc 0.968  reliance spearman 0.871 (within-rho 0.660) R2 0.768
+  colour with_1.0  cue_partial  centred  lr   mapping acc 0.968  reliance spearman 0.860 (within-rho 0.664) R2 0.731
+  colour with_1.0  cue_partial  entropy  lr   mapping acc 0.733  reliance spearman 0.826 (within-rho 0.670) R2 0.693
+lsb: 2400 models, 2400 cached descriptors, 0 to probe
+lsb: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  lsb    grid      noise        logp     lr   mapping acc 0.803  reliance spearman 0.561 (within-rho 0.499) R2 0.240
+  lsb    grid      noise        logp     mlp  mapping acc 0.796  reliance spearman 0.687 (within-rho 0.675) R2 0.418
+  lsb    grid      noise        centred  lr   mapping acc 0.822  reliance spearman 0.568 (within-rho 0.498) R2 0.245
+  lsb    grid      noise        centred  mlp  mapping acc 0.806  reliance spearman 0.644 (within-rho 0.603) R2 0.368
+  lsb    grid      noise        entropy  lr   mapping acc 0.393  reliance spearman 0.494 (within-rho 0.542) R2 0.274
+  lsb    grid      noise        entropy  mlp  mapping acc 0.417  reliance spearman 0.557 (within-rho 0.622) R2 0.348
+  lsb    grid      mnist        logp     lr   mapping acc 0.566  reliance spearman 0.937 (within-rho 0.883) R2 0.886
+  lsb    grid      mnist        logp     mlp  mapping acc 0.627  reliance spearman 0.970 (within-rho 0.925) R2 0.945
+  lsb    grid      mnist        centred  lr   mapping acc 0.569  reliance spearman 0.919 (within-rho 0.861) R2 0.840
+  lsb    grid      mnist        centred  mlp  mapping acc 0.648  reliance spearman 0.958 (within-rho 0.907) R2 0.923
+  lsb    grid      mnist        entropy  lr   mapping acc 0.514  reliance spearman 0.904 (within-rho 0.902) R2 0.791
+  lsb    grid      mnist        entropy  mlp  mapping acc 0.563  reliance spearman 0.956 (within-rho 0.913) R2 0.912
+  lsb    grid      smooth       logp     lr   mapping acc 0.822  reliance spearman 0.652 (within-rho 0.588) R2 0.396
+  lsb    grid      smooth       logp     mlp  mapping acc 0.805  reliance spearman 0.740 (within-rho 0.719) R2 0.540
+  lsb    grid      smooth       centred  lr   mapping acc 0.828  reliance spearman 0.634 (within-rho 0.557) R2 0.366
+  lsb    grid      smooth       centred  mlp  mapping acc 0.814  reliance spearman 0.709 (within-rho 0.667) R2 0.481
+  lsb    grid      smooth       entropy  lr   mapping acc 0.396  reliance spearman 0.520 (within-rho 0.586) R2 0.276
+  lsb    grid      smooth       entropy  mlp  mapping acc 0.432  reliance spearman 0.597 (within-rho 0.662) R2 0.360
+  lsb    grid      mnist_noisy  logp     lr   mapping acc 0.981  reliance spearman 0.934 (within-rho 0.875) R2 0.882
+  lsb    grid      mnist_noisy  logp     mlp  mapping acc 0.974  reliance spearman 0.968 (within-rho 0.927) R2 0.940
+  lsb    grid      mnist_noisy  centred  lr   mapping acc 0.986  reliance spearman 0.911 (within-rho 0.868) R2 0.815
+  lsb    grid      mnist_noisy  centred  mlp  mapping acc 0.986  reliance spearman 0.956 (within-rho 0.906) R2 0.919
+  lsb    grid      mnist_noisy  entropy  lr   mapping acc 0.776  reliance spearman 0.900 (within-rho 0.881) R2 0.798
+  lsb    grid      mnist_noisy  entropy  mlp  mapping acc 0.854  reliance spearman 0.950 (within-rho 0.904) R2 0.902
+  lsb    grid      rand_lsb     logp     lr   mapping acc 0.909  reliance spearman 0.949 (within-rho 0.892) R2 0.908
+  lsb    grid      rand_lsb     logp     mlp  mapping acc 0.930  reliance spearman 0.978 (within-rho 0.937) R2 0.960
+  lsb    grid      rand_lsb     centred  lr   mapping acc 0.932  reliance spearman 0.927 (within-rho 0.874) R2 0.851
+  lsb    grid      rand_lsb     centred  mlp  mapping acc 0.943  reliance spearman 0.965 (within-rho 0.922) R2 0.939
+  lsb    grid      rand_lsb     entropy  lr   mapping acc 0.653  reliance spearman 0.913 (within-rho 0.910) R2 0.806
+  lsb    grid      rand_lsb     entropy  mlp  mapping acc 0.708  reliance spearman 0.959 (within-rho 0.922) R2 0.919
+  lsb    grid      cued         logp     lr   mapping acc 1.000  reliance spearman 0.962 (within-rho 0.889) R2 0.934
+  lsb    grid      cued         logp     mlp  mapping acc 1.000  reliance spearman 0.993 (within-rho 0.964) R2 0.989
+  lsb    grid      cued         logp     rf   mapping acc 1.000  reliance spearman 0.993 (within-rho 0.968) R2 0.985
+  lsb    grid      cued         logp     mtl  mapping acc 1.000  reliance spearman 0.990 (within-rho 0.959) R2 0.989
+  lsb    grid      cued         centred  lr   mapping acc 1.000  reliance spearman 0.946 (within-rho 0.876) R2 0.895
+  lsb    grid      cued         centred  mlp  mapping acc 1.000  reliance spearman 0.985 (within-rho 0.943) R2 0.975
+  lsb    grid      cued         centred  rf   mapping acc 1.000  reliance spearman 0.984 (within-rho 0.954) R2 0.957
+  lsb    grid      cued         centred  mtl  mapping acc 1.000  reliance spearman 0.981 (within-rho 0.940) R2 0.970
+  lsb    grid      cued         entropy  lr   mapping acc 0.963  reliance spearman 0.913 (within-rho 0.791) R2 0.800
+  lsb    grid      cued         entropy  mlp  mapping acc 0.969  reliance spearman 0.969 (within-rho 0.911) R2 0.943
+  lsb    grid      cued         entropy  rf   mapping acc 0.989  reliance spearman 0.978 (within-rho 0.934) R2 0.935
+  lsb    grid      cued         entropy  mtl  mapping acc 0.966  reliance spearman 0.965 (within-rho 0.906) R2 0.938
+  lsb    grid      cue_only     logp     lr   mapping acc 0.932  reliance spearman 0.779 (within-rho 0.750) R2 0.610
+  lsb    grid      cue_only     logp     mlp  mapping acc 0.834  reliance spearman 0.768 (within-rho 0.760) R2 0.575
+  lsb    grid      cue_only     centred  lr   mapping acc 0.937  reliance spearman 0.771 (within-rho 0.776) R2 0.601
+  lsb    grid      cue_only     centred  mlp  mapping acc 0.873  reliance spearman 0.759 (within-rho 0.756) R2 0.570
+  lsb    grid      cue_only     entropy  lr   mapping acc 0.496  reliance spearman 0.548 (within-rho 0.629) R2 0.259
+  lsb    grid      cue_only     entropy  mlp  mapping acc 0.547  reliance spearman 0.636 (within-rho 0.727) R2 0.372
+  lsb    grid      cue_partial  logp     lr   mapping acc 0.993  reliance spearman 0.951 (within-rho 0.895) R2 0.909
+  lsb    grid      cue_partial  logp     mlp  mapping acc 0.998  reliance spearman 0.981 (within-rho 0.939) R2 0.965
+  lsb    grid      cue_partial  centred  lr   mapping acc 0.996  reliance spearman 0.933 (within-rho 0.878) R2 0.873
+  lsb    grid      cue_partial  centred  mlp  mapping acc 0.999  reliance spearman 0.975 (within-rho 0.928) R2 0.955
+  lsb    grid      cue_partial  entropy  lr   mapping acc 0.858  reliance spearman 0.900 (within-rho 0.893) R2 0.801
+  lsb    grid      cue_partial  entropy  mlp  mapping acc 0.899  reliance spearman 0.966 (within-rho 0.925) R2 0.935
+  lsb    with_1.0  noise        logp     lr   mapping acc 0.799  reliance spearman 0.526 (within-rho 0.439) R2 0.183
+  lsb    with_1.0  noise        centred  lr   mapping acc 0.815  reliance spearman 0.507 (within-rho 0.401) R2 0.141
+  lsb    with_1.0  noise        entropy  lr   mapping acc 0.411  reliance spearman 0.481 (within-rho 0.495) R2 0.275
+  lsb    with_1.0  mnist        logp     lr   mapping acc 0.576  reliance spearman 0.932 (within-rho 0.819) R2 0.876
+  lsb    with_1.0  mnist        centred  lr   mapping acc 0.573  reliance spearman 0.925 (within-rho 0.817) R2 0.857
+  lsb    with_1.0  mnist        entropy  lr   mapping acc 0.524  reliance spearman 0.910 (within-rho 0.853) R2 0.805
+  lsb    with_1.0  smooth       logp     lr   mapping acc 0.824  reliance spearman 0.633 (within-rho 0.541) R2 0.381
+  lsb    with_1.0  smooth       centred  lr   mapping acc 0.825  reliance spearman 0.617 (within-rho 0.539) R2 0.357
+  lsb    with_1.0  smooth       entropy  lr   mapping acc 0.395  reliance spearman 0.476 (within-rho 0.518) R2 0.252
+  lsb    with_1.0  mnist_noisy  logp     lr   mapping acc 0.976  reliance spearman 0.930 (within-rho 0.833) R2 0.860
+  lsb    with_1.0  mnist_noisy  centred  lr   mapping acc 0.982  reliance spearman 0.921 (within-rho 0.822) R2 0.844
+  lsb    with_1.0  mnist_noisy  entropy  lr   mapping acc 0.764  reliance spearman 0.903 (within-rho 0.838) R2 0.804
+  lsb    with_1.0  rand_lsb     logp     lr   mapping acc 0.924  reliance spearman 0.944 (within-rho 0.824) R2 0.897
+  lsb    with_1.0  rand_lsb     centred  lr   mapping acc 0.939  reliance spearman 0.929 (within-rho 0.824) R2 0.865
+  lsb    with_1.0  rand_lsb     entropy  lr   mapping acc 0.667  reliance spearman 0.911 (within-rho 0.876) R2 0.801
+  lsb    with_1.0  cued         logp     lr   mapping acc 0.999  reliance spearman 0.940 (within-rho 0.817) R2 0.889
+  lsb    with_1.0  cued         centred  lr   mapping acc 0.997  reliance spearman 0.933 (within-rho 0.826) R2 0.874
+  lsb    with_1.0  cued         entropy  lr   mapping acc 0.917  reliance spearman 0.878 (within-rho 0.628) R2 0.792
+  lsb    with_1.0  cue_only     logp     lr   mapping acc 0.895  reliance spearman 0.788 (within-rho 0.746) R2 0.628
+  lsb    with_1.0  cue_only     centred  lr   mapping acc 0.912  reliance spearman 0.771 (within-rho 0.741) R2 0.607
+  lsb    with_1.0  cue_only     entropy  lr   mapping acc 0.515  reliance spearman 0.555 (within-rho 0.582) R2 0.298
+  lsb    with_1.0  cue_partial  logp     lr   mapping acc 0.991  reliance spearman 0.940 (within-rho 0.837) R2 0.894
+  lsb    with_1.0  cue_partial  centred  lr   mapping acc 0.992  reliance spearman 0.935 (within-rho 0.835) R2 0.879
+  lsb    with_1.0  cue_partial  entropy  lr   mapping acc 0.857  reliance spearman 0.898 (within-rho 0.853) R2 0.809
+# Detector — types: each probe type alone
+
+Development seeds only (locked test seeds 16–19 excluded). Leave-one-seed-out CV (test folds only contain unseen architectures). Mapping chance = 0.25. Reliance = acc A − acc B. *Within-ρ* = mean Spearman inside each ρ level (does the detector rank models beyond just recovering ρ?). Groups: `configs/probe_groups/types.json`; the expensive heads (rf, mtl) only run on groups marked heavy.
+
+## colour — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| noise | logp | lr | 0.603 | 0.175 | 0.183 | -0.072 | 0.177 |
+| noise | logp | mlp | 0.434 | 0.118 | 0.132 | -0.021 | 0.178 |
+| noise | centred | lr | 0.644 | 0.214 | 0.194 | 0.023 | 0.172 |
+| noise | centred | mlp | 0.484 | 0.161 | 0.156 | -0.022 | 0.177 |
+| noise | entropy | lr | 0.295 | 0.150 | 0.165 | -0.005 | 0.174 |
+| noise | entropy | mlp | 0.334 | 0.326 | 0.243 | 0.067 | 0.165 |
+| mnist | logp | lr | 0.671 | 0.856 | 0.695 | 0.752 | 0.083 |
+| mnist | logp | mlp | 0.772 | 0.927 | 0.785 | 0.893 | 0.052 |
+| mnist | centred | lr | 0.645 | 0.823 | 0.703 | 0.655 | 0.099 |
+| mnist | centred | mlp | 0.794 | 0.908 | 0.808 | 0.858 | 0.061 |
+| mnist | entropy | lr | 0.484 | 0.820 | 0.766 | 0.714 | 0.090 |
+| mnist | entropy | mlp | 0.597 | 0.868 | 0.741 | 0.814 | 0.069 |
+| smooth | logp | lr | 0.699 | 0.262 | 0.168 | -0.043 | 0.172 |
+| smooth | logp | mlp | 0.560 | 0.208 | 0.245 | 0.025 | 0.174 |
+| smooth | centred | lr | 0.739 | 0.269 | 0.211 | 0.068 | 0.166 |
+| smooth | centred | mlp | 0.626 | 0.205 | 0.190 | -0.002 | 0.176 |
+| smooth | entropy | lr | 0.284 | 0.179 | 0.206 | 0.009 | 0.174 |
+| smooth | entropy | mlp | 0.346 | 0.352 | 0.292 | 0.140 | 0.156 |
+| mnist_noisy | logp | lr | 0.631 | 0.736 | 0.530 | 0.484 | 0.120 |
+| mnist_noisy | logp | mlp | 0.671 | 0.800 | 0.615 | 0.666 | 0.092 |
+| mnist_noisy | centred | lr | 0.628 | 0.685 | 0.465 | 0.388 | 0.131 |
+| mnist_noisy | centred | mlp | 0.695 | 0.807 | 0.627 | 0.662 | 0.095 |
+| mnist_noisy | entropy | lr | 0.401 | 0.577 | 0.534 | 0.414 | 0.129 |
+| mnist_noisy | entropy | mlp | 0.474 | 0.746 | 0.637 | 0.624 | 0.099 |
+| rand_tint | logp | lr | 0.999 | 0.918 | 0.751 | 0.853 | 0.062 |
+| rand_tint | logp | mlp | 0.999 | 0.962 | 0.862 | 0.943 | 0.038 |
+| rand_tint | centred | lr | 0.998 | 0.857 | 0.701 | 0.738 | 0.085 |
+| rand_tint | centred | mlp | 0.999 | 0.939 | 0.831 | 0.907 | 0.048 |
+| rand_tint | entropy | lr | 0.934 | 0.898 | 0.765 | 0.822 | 0.069 |
+| rand_tint | entropy | mlp | 0.943 | 0.936 | 0.801 | 0.895 | 0.049 |
+| cued | logp | lr | 1.000 | 0.953 | 0.815 | 0.908 | 0.050 |
+| cued | logp | mlp | 1.000 | 0.985 | 0.929 | 0.976 | 0.025 |
+| cued | logp | rf | 1.000 | 0.987 | 0.946 | 0.970 | 0.029 |
+| cued | logp | mtl | 1.000 | 0.988 | 0.930 | 0.980 | 0.022 |
+| cued | centred | lr | 1.000 | 0.900 | 0.729 | 0.786 | 0.078 |
+| cued | centred | mlp | 1.000 | 0.966 | 0.871 | 0.943 | 0.038 |
+| cued | centred | rf | 1.000 | 0.971 | 0.924 | 0.929 | 0.044 |
+| cued | centred | mtl | 1.000 | 0.959 | 0.837 | 0.932 | 0.041 |
+| cued | entropy | lr | 0.984 | 0.895 | 0.573 | 0.688 | 0.086 |
+| cued | entropy | mlp | 0.984 | 0.943 | 0.743 | 0.888 | 0.049 |
+| cued | entropy | rf | 0.999 | 0.958 | 0.810 | 0.837 | 0.062 |
+| cued | entropy | mtl | 0.984 | 0.940 | 0.724 | 0.877 | 0.051 |
+| cue_only | logp | lr | 1.000 | 0.867 | 0.716 | 0.742 | 0.086 |
+| cue_only | logp | mlp | 1.000 | 0.908 | 0.774 | 0.839 | 0.063 |
+| cue_only | centred | lr | 1.000 | 0.827 | 0.701 | 0.667 | 0.099 |
+| cue_only | centred | mlp | 1.000 | 0.909 | 0.776 | 0.854 | 0.062 |
+| cue_only | entropy | lr | 0.867 | 0.630 | 0.464 | 0.428 | 0.127 |
+| cue_only | entropy | mlp | 0.938 | 0.750 | 0.544 | 0.617 | 0.102 |
+| cue_partial | logp | lr | 0.968 | 0.876 | 0.735 | 0.780 | 0.077 |
+| cue_partial | logp | mlp | 0.961 | 0.929 | 0.803 | 0.890 | 0.053 |
+| cue_partial | centred | lr | 0.971 | 0.839 | 0.715 | 0.686 | 0.096 |
+| cue_partial | centred | mlp | 0.971 | 0.917 | 0.772 | 0.874 | 0.058 |
+| cue_partial | entropy | lr | 0.739 | 0.849 | 0.809 | 0.752 | 0.085 |
+| cue_partial | entropy | mlp | 0.770 | 0.903 | 0.770 | 0.854 | 0.061 |
+
+### colour — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| noise | logp | 0.554 | 0.562 | 0.285 | 0.084 |
+| noise | centred | 0.587 | 0.616 | 0.275 | 0.063 |
+| noise | entropy | 0.307 | 0.366 | 0.219 | 0.046 |
+| mnist | logp | 0.701 | 0.847 | 0.859 | 0.750 |
+| mnist | centred | 0.685 | 0.831 | 0.854 | 0.725 |
+| mnist | entropy | 0.489 | 0.516 | 0.802 | 0.644 |
+| smooth | logp | 0.701 | 0.781 | 0.345 | 0.149 |
+| smooth | centred | 0.741 | 0.828 | 0.338 | 0.150 |
+| smooth | entropy | 0.324 | 0.403 | 0.277 | 0.091 |
+| mnist_noisy | logp | 0.671 | 0.784 | 0.725 | 0.488 |
+| mnist_noisy | centred | 0.660 | 0.775 | 0.680 | 0.425 |
+| mnist_noisy | entropy | 0.406 | 0.419 | 0.567 | 0.379 |
+| rand_tint | logp | 0.999 | 1.000 | 0.892 | 0.809 |
+| rand_tint | centred | 0.999 | 1.000 | 0.870 | 0.770 |
+| rand_tint | entropy | 0.909 | 0.822 | 0.875 | 0.767 |
+| cued | logp | 1.000 | 1.000 | 0.657 | 0.076 |
+| cued | centred | 1.000 | 1.000 | 0.869 | 0.752 |
+| cued | entropy | 0.948 | 0.812 | 0.829 | 0.667 |
+| cue_only | logp | 0.999 | 1.000 | 0.826 | 0.679 |
+| cue_only | centred | 0.999 | 1.000 | 0.836 | 0.693 |
+| cue_only | entropy | 0.836 | 0.728 | 0.666 | 0.455 |
+| cue_partial | logp | 0.968 | 0.997 | 0.871 | 0.768 |
+| cue_partial | centred | 0.968 | 1.000 | 0.860 | 0.731 |
+| cue_partial | entropy | 0.733 | 0.744 | 0.826 | 0.693 |
+
+## lsb — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| noise | logp | lr | 0.803 | 0.561 | 0.499 | 0.240 | 0.186 |
+| noise | logp | mlp | 0.796 | 0.687 | 0.675 | 0.418 | 0.153 |
+| noise | centred | lr | 0.822 | 0.568 | 0.498 | 0.245 | 0.187 |
+| noise | centred | mlp | 0.806 | 0.644 | 0.603 | 0.368 | 0.163 |
+| noise | entropy | lr | 0.393 | 0.494 | 0.542 | 0.274 | 0.185 |
+| noise | entropy | mlp | 0.417 | 0.557 | 0.622 | 0.348 | 0.169 |
+| mnist | logp | lr | 0.566 | 0.937 | 0.883 | 0.886 | 0.067 |
+| mnist | logp | mlp | 0.627 | 0.970 | 0.925 | 0.945 | 0.043 |
+| mnist | centred | lr | 0.569 | 0.919 | 0.861 | 0.840 | 0.080 |
+| mnist | centred | mlp | 0.648 | 0.958 | 0.907 | 0.923 | 0.052 |
+| mnist | entropy | lr | 0.514 | 0.904 | 0.902 | 0.791 | 0.090 |
+| mnist | entropy | mlp | 0.563 | 0.956 | 0.913 | 0.912 | 0.054 |
+| smooth | logp | lr | 0.822 | 0.652 | 0.588 | 0.396 | 0.161 |
+| smooth | logp | mlp | 0.805 | 0.740 | 0.719 | 0.540 | 0.135 |
+| smooth | centred | lr | 0.828 | 0.634 | 0.557 | 0.366 | 0.164 |
+| smooth | centred | mlp | 0.814 | 0.709 | 0.667 | 0.481 | 0.144 |
+| smooth | entropy | lr | 0.396 | 0.520 | 0.586 | 0.276 | 0.186 |
+| smooth | entropy | mlp | 0.432 | 0.597 | 0.662 | 0.360 | 0.173 |
+| mnist_noisy | logp | lr | 0.981 | 0.934 | 0.875 | 0.882 | 0.068 |
+| mnist_noisy | logp | mlp | 0.974 | 0.968 | 0.927 | 0.940 | 0.043 |
+| mnist_noisy | centred | lr | 0.986 | 0.911 | 0.868 | 0.815 | 0.086 |
+| mnist_noisy | centred | mlp | 0.986 | 0.956 | 0.906 | 0.919 | 0.051 |
+| mnist_noisy | entropy | lr | 0.776 | 0.900 | 0.881 | 0.798 | 0.088 |
+| mnist_noisy | entropy | mlp | 0.854 | 0.950 | 0.904 | 0.902 | 0.058 |
+| rand_lsb | logp | lr | 0.909 | 0.949 | 0.892 | 0.908 | 0.059 |
+| rand_lsb | logp | mlp | 0.930 | 0.978 | 0.937 | 0.960 | 0.036 |
+| rand_lsb | centred | lr | 0.932 | 0.927 | 0.874 | 0.851 | 0.077 |
+| rand_lsb | centred | mlp | 0.943 | 0.965 | 0.922 | 0.939 | 0.045 |
+| rand_lsb | entropy | lr | 0.653 | 0.913 | 0.910 | 0.806 | 0.086 |
+| rand_lsb | entropy | mlp | 0.708 | 0.959 | 0.922 | 0.919 | 0.051 |
+| cued | logp | lr | 1.000 | 0.962 | 0.889 | 0.934 | 0.052 |
+| cued | logp | mlp | 1.000 | 0.993 | 0.964 | 0.989 | 0.018 |
+| cued | logp | rf | 1.000 | 0.993 | 0.968 | 0.985 | 0.024 |
+| cued | logp | mtl | 1.000 | 0.990 | 0.959 | 0.989 | 0.019 |
+| cued | centred | lr | 1.000 | 0.946 | 0.876 | 0.895 | 0.065 |
+| cued | centred | mlp | 1.000 | 0.985 | 0.943 | 0.975 | 0.029 |
+| cued | centred | rf | 1.000 | 0.984 | 0.954 | 0.957 | 0.039 |
+| cued | centred | mtl | 1.000 | 0.981 | 0.940 | 0.970 | 0.032 |
+| cued | entropy | lr | 0.963 | 0.913 | 0.791 | 0.800 | 0.089 |
+| cued | entropy | mlp | 0.969 | 0.969 | 0.911 | 0.943 | 0.042 |
+| cued | entropy | rf | 0.989 | 0.978 | 0.934 | 0.935 | 0.048 |
+| cued | entropy | mtl | 0.966 | 0.965 | 0.906 | 0.938 | 0.045 |
+| cue_only | logp | lr | 0.932 | 0.779 | 0.750 | 0.610 | 0.120 |
+| cue_only | logp | mlp | 0.834 | 0.768 | 0.760 | 0.575 | 0.125 |
+| cue_only | centred | lr | 0.937 | 0.771 | 0.776 | 0.601 | 0.123 |
+| cue_only | centred | mlp | 0.873 | 0.759 | 0.756 | 0.570 | 0.130 |
+| cue_only | entropy | lr | 0.496 | 0.548 | 0.629 | 0.259 | 0.191 |
+| cue_only | entropy | mlp | 0.547 | 0.636 | 0.727 | 0.372 | 0.163 |
+| cue_partial | logp | lr | 0.993 | 0.951 | 0.895 | 0.909 | 0.060 |
+| cue_partial | logp | mlp | 0.998 | 0.981 | 0.939 | 0.965 | 0.034 |
+| cue_partial | centred | lr | 0.996 | 0.933 | 0.878 | 0.873 | 0.072 |
+| cue_partial | centred | mlp | 0.999 | 0.975 | 0.928 | 0.955 | 0.038 |
+| cue_partial | entropy | lr | 0.858 | 0.900 | 0.893 | 0.801 | 0.090 |
+| cue_partial | entropy | mlp | 0.899 | 0.966 | 0.925 | 0.935 | 0.046 |
+
+### lsb — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| noise | logp | 0.799 | 0.822 | 0.526 | 0.183 |
+| noise | centred | 0.815 | 0.822 | 0.507 | 0.141 |
+| noise | entropy | 0.411 | 0.516 | 0.481 | 0.275 |
+| mnist | logp | 0.576 | 0.725 | 0.932 | 0.876 |
+| mnist | centred | 0.573 | 0.703 | 0.925 | 0.857 |
+| mnist | entropy | 0.524 | 0.653 | 0.910 | 0.805 |
+| smooth | logp | 0.824 | 0.828 | 0.633 | 0.381 |
+| smooth | centred | 0.825 | 0.831 | 0.617 | 0.357 |
+| smooth | entropy | 0.395 | 0.459 | 0.476 | 0.252 |
+| mnist_noisy | logp | 0.976 | 0.988 | 0.930 | 0.860 |
+| mnist_noisy | centred | 0.982 | 1.000 | 0.921 | 0.844 |
+| mnist_noisy | entropy | 0.764 | 0.722 | 0.903 | 0.804 |
+| rand_lsb | logp | 0.924 | 0.981 | 0.944 | 0.897 |
+| rand_lsb | centred | 0.939 | 0.997 | 0.929 | 0.865 |
+| rand_lsb | entropy | 0.667 | 0.744 | 0.911 | 0.801 |
+| cued | logp | 0.999 | 1.000 | 0.940 | 0.889 |
+| cued | centred | 0.997 | 0.997 | 0.933 | 0.874 |
+| cued | entropy | 0.917 | 0.787 | 0.878 | 0.792 |
+| cue_only | logp | 0.895 | 0.909 | 0.788 | 0.628 |
+| cue_only | centred | 0.912 | 0.925 | 0.771 | 0.607 |
+| cue_only | entropy | 0.515 | 0.522 | 0.555 | 0.298 |
+| cue_partial | logp | 0.991 | 1.000 | 0.940 | 0.894 |
+| cue_partial | centred | 0.992 | 1.000 | 0.935 | 0.879 |
+| cue_partial | entropy | 0.857 | 0.841 | 0.898 | 0.809 |
+
+
+written to results/detector/types
+```
+
+</details>
+
+## 2026-10-29 03:36 — Detector, tiers probe groups (k=64 per type) (job 45095)
+
+- node: gnode071; GPUs: 0; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 6fca0a1
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/detect.py --runs artifacts/zoo --groups tiers --out results/detector/tiers --k 64 --no-probe --jobs 38`
