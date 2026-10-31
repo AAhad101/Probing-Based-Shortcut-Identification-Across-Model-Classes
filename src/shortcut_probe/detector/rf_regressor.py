@@ -24,3 +24,9 @@ def build(seed: int = 0, cv=None, n_jobs=None):
 
 
 chosen_hparams = rf_classifier.chosen_hparams
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams)."""
+    return RandomForestRegressor(n_estimators=rf_classifier.N_TREES, criterion="squared_error",
+                                 random_state=seed, **hparams)

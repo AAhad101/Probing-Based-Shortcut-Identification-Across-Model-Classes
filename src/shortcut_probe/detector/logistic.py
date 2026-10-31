@@ -25,3 +25,8 @@ def build(seed: int = 0, cv=None, n_jobs=None):
 def chosen_hparams(model) -> dict:
     est = model[-1]
     return {"C": float(est.C_[0])} if isinstance(est, LogisticRegressionCV) else {}
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams)."""
+    return make_pipeline(FlooredStandardScaler(), LogisticRegression(C=hparams["C"], max_iter=3000))

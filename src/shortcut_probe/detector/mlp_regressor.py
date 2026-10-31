@@ -22,12 +22,21 @@ GRID = mlp_classifier.GRID
 
 def build(seed: int = 0, cv=None, n_jobs=None):
     """Untrained model; `cv` = inner splits for tuning (None -> hidden 128, alpha 0.1)."""
-    model = Pipeline([("scale", FlooredStandardScaler()),
-                      ("mlp", MLPRegressor(hidden_layer_sizes=(128,), alpha=0.1, max_iter=2000,
-                                           random_state=seed))])
+    model = _mlp({"hidden_layer_sizes": [128], "alpha": 0.1}, seed)
     if cv is not None:
         model = GridSearchCV(model, GRID, cv=cv, n_jobs=n_jobs, scoring=SPEARMAN_SCORER)
     return TransformedTargetRegressor(regressor=model, transformer=StandardScaler())
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams)."""
+    return TransformedTargetRegressor(regressor=_mlp(hparams, seed), transformer=StandardScaler())
+
+
+def _mlp(hparams: dict, seed: int) -> Pipeline:
+    return Pipeline([("scale", FlooredStandardScaler()),
+                     ("mlp", MLPRegressor(hidden_layer_sizes=tuple(hparams["hidden_layer_sizes"]),
+                                          alpha=hparams["alpha"], max_iter=2000, random_state=seed))])
 
 
 def chosen_hparams(model) -> dict:

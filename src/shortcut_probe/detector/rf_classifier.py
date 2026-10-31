@@ -24,3 +24,8 @@ def build(seed: int = 0, cv=None, n_jobs=None):
 
 def chosen_hparams(model) -> dict:
     return dict(model.best_params_) if isinstance(model, GridSearchCV) else {}
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams)."""
+    return RandomForestClassifier(n_estimators=N_TREES, criterion="gini", random_state=seed, **hparams)

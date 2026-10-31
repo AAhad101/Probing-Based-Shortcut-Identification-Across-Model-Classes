@@ -6,7 +6,7 @@ when there are no inner splits.
 """
 
 import numpy as np
-from sklearn.linear_model import RidgeCV
+from sklearn.linear_model import Ridge, RidgeCV
 from sklearn.pipeline import make_pipeline
 
 from shortcut_probe.detector.common import SPEARMAN_SCORER, FlooredStandardScaler
@@ -22,3 +22,8 @@ def build(seed: int = 0, cv=None, n_jobs=None):
 
 def chosen_hparams(model) -> dict:
     return {"alpha": float(model[-1].alpha_)}
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams)."""
+    return make_pipeline(FlooredStandardScaler(), Ridge(alpha=hparams["alpha"]))

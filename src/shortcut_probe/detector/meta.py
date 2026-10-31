@@ -19,6 +19,9 @@ fold (tiny test setups) the inner CV falls back to (stratified) k-fold, or to fi
 
 Reliance predictions are clipped to the training fold's range. All metrics are computed on
 out-of-fold predictions (every model predicted once).
+
+Final evaluation (scripts/final_eval.py): `tune` picks one setting per head on all dev seeds
+(leave-one-seed-out), `fit_predict_fixed` refits it on the dev seeds and predicts the test seeds.
 """
 
 import warnings
@@ -95,6 +98,43 @@ def cross_val_predict_joint(x: np.ndarray, y_map: np.ndarray, y_rel: np.ndarray,
         p_map[test], p_rel[test] = m, _clip(r, y_rel[train])
         chosen.append(module.chosen_hparams(model))
     return p_map, p_rel, chosen
+
+
+def tune(x: np.ndarray, y_map: np.ndarray, y_rel: np.ndarray, groups: np.ndarray, head: str,
+         seed: int = 0, n_jobs=None) -> dict:
+    """Hyperparameters of `head` chosen on all of (x, y) by leave-one-seed-out CV over the
+    head's grids: {"mapping": {...}, "reliance": {...}} (a joint head: the same dict twice).
+    Used for the final evaluation, where one setting is fixed before the test seeds are seen."""
+    n_splits = len(np.unique(groups))
+    if n_splits < 2:
+        raise ValueError("need at least two seeds (groups) for leave-one-seed-out tuning")
+    splits = list(GroupKFold(n_splits=n_splits).split(x, y_map, groups))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        if head in JOINT:
+            module = JOINT[head]
+            hp = module.chosen_hparams(module.build(seed, cv=splits, n_jobs=n_jobs).fit(x, y_map, y_rel))
+            return {"mapping": hp, "reliance": hp}
+        out = {}
+        for task, y in (("mapping", y_map), ("reliance", y_rel)):
+            module = head_module(task, head)
+            out[task] = module.chosen_hparams(module.build(seed, cv=splits, n_jobs=n_jobs).fit(x, y))
+        return out
+
+
+def fit_predict_fixed(x_train: np.ndarray, y_map: np.ndarray, y_rel: np.ndarray, x_test: np.ndarray, head: str,
+                      hparams: dict, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Fit `head` with fixed hyperparameters (from tune) on the training set and predict the
+    test set: (mapping, reliance). Only the input size adapts to x; nothing is re-tuned."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        if head in JOINT:
+            model = JOINT[head].build_fixed(hparams["mapping"], seed).fit(x_train, y_map, y_rel)
+            p_map, p_rel = model.predict(x_test)
+        else:
+            p_map = head_module("mapping", head).build_fixed(hparams["mapping"], seed).fit(x_train, y_map).predict(x_test)
+            p_rel = head_module("reliance", head).build_fixed(hparams["reliance"], seed).fit(x_train, y_rel).predict(x_test)
+    return p_map, _clip(np.asarray(p_rel, dtype=np.float64), y_rel)
 
 
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:

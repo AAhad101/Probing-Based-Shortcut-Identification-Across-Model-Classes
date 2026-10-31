@@ -125,19 +125,30 @@ Code style
 - Full zoo complete: 4,800/4,800 (jobs 26098 + 26291, `artifacts/zoo` 14 GB on Ada); locked
   test seeds 16–19 dropped by `detect.py`.
 - Probes: 9 fixed types in 3 tiers (`configs/probes.json`), 64 each; meta-classifiers one file
-  each in `detector/` (lr, mlp, rf, mtl heads). Nothing run on the zoo with them yet.
+  each in `detector/` (lr, mlp, rf, mtl heads).
 - Experiments (user-approved): `types`, `tiers`, `cumulative` probe groups
   (`configs/probe_groups/`); rf/mtl only on groups marked heavy, 300 trees; mlp/rf/mtl tune
   on 4 seed-grouped inner folds (lr: leave-one-seed-out). Outer CV: leave-one-seed-out.
-  Next: user runs `bash slurm/submit_detectors.sh` on Ada (descriptor job, then the three
-  detector jobs chained, 40 CPUs each; the descriptor cache is single-writer: detector jobs
-  use `--no-probe`).
+  All three ran on Ada (jobs 45093–45096; `results/detector/`; analysis in progress.md).
+- **Final-evaluation plan (user decided 2026-10-31, script not written yet):** keep all 4 heads;
+  per family and per head, pick hyperparameters by leave-one-seed-out CV on dev seeds 0–15 using
+  **tier 0 + logp** only (existing grids); fix those, train on all dev seeds and score locked
+  seeds 16–19 once for tiers 0, 1, 2 × variants logp, centred, entropy. Then compare.
+  MLPs keep 1 hidden layer (user, 2026-10-31). (User wrote "tier 0, tier 2, tier 3"; assumed
+  tiers 0, 1, 2 — confirm.) Written + tested: `scripts/final_eval.py`, `slurm/final_tune.sbatch`
+  (dev only) then `slurm/final_eval.sbatch` (scores test seeds once). Not run yet.
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-31 · mac** — Final evaluation written (user's plan): `final_eval.py` + `detector/final.py`,
+  `build_fixed` per head, `final_tune.sbatch` → `final_eval.sbatch`; 116 tests pass. Not run.
+  Next: user confirms tiers 0/1/2, then runs final_tune, checks hparams, runs final_eval.
+- **2026-10-31 · mac** — Analysed tiers (45095) + cumulative (45096): tier-0 mapping 0.72–0.79
+  colour / 0.97–0.98 LSB, tier 1 solves colour mapping; tier-0 reliance does not beat entropy
+  for any head; heads within a few hundredths (RF best tier-0 reliance). progress.md updated.
 - **2026-10-29 · mac** — Analysed job 45094 (types experiment, `results/detector/types/`):
   mapping beats entropy for every type (best tier 0: colour mnist 0.77, lsb mnist_noisy 0.98);
   reliance beats entropy clearly only for cued / cue_only, not cue_partial. Interpretation in

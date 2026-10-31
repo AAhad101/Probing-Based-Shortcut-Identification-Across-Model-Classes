@@ -147,3 +147,9 @@ def build(seed: int = 0, cv=None, n_jobs=None) -> TunedMultiTaskMLP:
 
 def chosen_hparams(model: TunedMultiTaskMLP) -> dict:
     return dict(model.best_params_)
+
+
+def build_fixed(hparams: dict, seed: int = 0) -> MultiTaskMLP:
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams); the input
+    layer takes whatever feature count it is fitted on."""
+    return MultiTaskMLP(**hparams, seed=seed)

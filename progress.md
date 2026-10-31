@@ -216,14 +216,15 @@ Full context in README.md → *Open decisions*.
 
 ## Next steps
 
-1. On Ada: `git pull`, then `bash slurm/submit_detectors.sh` → descriptor job (~15 min),
-   then the `types`, `tiers` and `cumulative` detector jobs one after another, 40 CPUs each
-   (estimated ~3–4 h each, ~10–12 h in total; limit 2 days each). Results in
-   `results/detector/<experiment>/summary.md`.
-2. Key questions: does any probe type / tier beat the entropy control on reliance? How much
-   does each tier of cue knowledge add (cumulative)?
+1. Done: types / tiers / cumulative detector runs (jobs 45094–45096), analysis above.
+2. **Final evaluation (plan decided 2026-10-31; written + tested, not run —
+   `sbatch slurm/final_tune.sbatch`, check `results/final/chosen_hparams.json`, then
+   `sbatch slurm/final_eval.sbatch`):** 1-hidden-layer MLPs; all 4 heads; per family and
+   head, choose hyperparameters by leave-one-seed-out CV on dev seeds 0–15 with tier 0 + logp;
+   train on all dev seeds with those; score locked seeds 16–19 once for tiers 0/1/2 × logp /
+   centred / entropy; compare. (Tiers "0, 2, 3" in the request assumed to mean 0, 1, 2.)
 3. Later: probe-count sweep (k = 8…128), ρ-only oracle row, learned probes (ProbeGen),
-   cross-paradigm and held-out-cue-family experiments, final scoring on test seeds 16–19.
+   cross-paradigm and held-out-cue-family experiments.
 
 ## Probe types and meta-classifiers (mac, 2026-10-28)
 
@@ -269,6 +270,35 @@ Interpretation:
   MLP 0.43 / 0.56). rf / mtl (cued only) ≈ MLP; multi-task gives no gain.
 - No error bars yet: differences of a few hundredths may be noise across 16 seeds.
 - Runtime 462 min (~2× my estimate); tiers / cumulative have bigger inputs, so expect longer.
+
+## Detector, tiers + cumulative (jobs 45095 / 45096, 2026-10-29/30, dev seeds 0–15)
+
+Mapping acc / reliance within-ρ Spearman, logp; entropy control (same head) in brackets.
+Full tables: `results/detector/{tiers,cumulative}/summary.md`.
+
+| | colour LR | MLP | RF | MTL | lsb LR | MLP | RF | MTL |
+|---|---|---|---|---|---|---|---|---|
+| tier 0 | 0.73 / 0.72 [0.78] | 0.78 / 0.78 [0.73] | 0.72 / **0.84** [0.82] | **0.79** / 0.74 [0.69] | 0.98 / 0.89 [0.90] | 0.98 / 0.94 [0.91] | 0.97 / **0.95** [0.94] | 0.98 / 0.92 [0.92] |
+| tier 1 | 1.00 / 0.75 [0.77] | 1.00 / 0.86 [0.80] | – | – | 0.91 / 0.89 [0.91] | 0.93 / 0.94 [0.92] | – | – |
+| tier 2 | 1.00 / 0.82 [0.81] | 1.00 / 0.94 [0.87] | – | – | 1.00 / 0.90 [0.90] | 1.00 / 0.96 [0.95] | – | – |
+| tier 0+1 | 1.00 / 0.76 [0.78] | 1.00 / 0.87 [0.80] | – | – | 0.99 / 0.89 [0.92] | 0.98 / 0.94 [0.93] | – | – |
+| tier 0+1+2 | 1.00 / 0.82 [0.83] | 1.00 / 0.79 [0.87] | – | – | 1.00 / 0.90 [0.92] | 1.00 / 0.96 [0.95] | – | – |
+
+Interpretation:
+- **Mapping without cue knowledge (tier 0)**: colour 0.72–0.79, LSB 0.97–0.98 (chance 0.25),
+  all well above entropy (0.52–0.66 / 0.82–0.88). Combining the four tier-0 types adds little
+  over the best single type (colour mnist 0.77, lsb mnist_noisy 0.98).
+- **Knowing the cue type (tier 1) solves colour mapping** (1.00); tier 2 adds nothing more.
+- **Reliance at tier 0 does not beat the entropy control** for any head (colour within-ρ
+  0.72–0.84 vs 0.69–0.82; LSB 0.89–0.95 vs 0.90–0.94): the agnostic reliance signal is
+  confidence. Only colour tier 1–2 with the MLP shows a gap (0.86 / 0.94 vs 0.80 / 0.87).
+- **Heads differ by a few hundredths.** RF has the best tier-0 reliance (0.84 / 0.95), MTL /
+  MLP the best colour mapping (0.79 / 0.78); LR is consistently lowest on reliance. The MLP
+  gets worse with the biggest input (colour tier 0+1+2, 2,560 features: 0.79 vs 0.87 for
+  tier 0+1), so more probes are not automatically better for it.
+- Per target (tier 0): the colour LR target stays hardest (mapping 0.38–0.52); every other
+  target ≥ 0.62 colour, ≥ 0.89 LSB. ResNet LSB reliance ranks are noise (reliance ≈ 0).
+- Run time 14 h per job (≈ 4× the estimate). No error bars yet.
 
 ## Run history
 

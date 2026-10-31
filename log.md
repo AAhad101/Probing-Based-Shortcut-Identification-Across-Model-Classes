@@ -7369,3 +7369,10 @@ written to results/detector/cumulative
 ```
 
 </details>
+
+## 2026-10-31 — Final-evaluation code: tests + synthetic smoke run (mac)
+
+- command: `.venv/bin/python -m pytest -q` → `116 passed in 62.27s` (7 new in `tests/test_final.py`)
+- smoke: `scripts/final_eval.py --score-test` on a synthetic colour cache (dev seeds 0–3, test
+  seeds 16–17, mapping planted in tier-0 `mnist` only): 36 settings scored; tier0 logp/centred
+  mapping 0.94–1.00, entropy and tiers 1–2 near chance, as planted. Nothing run on the real zoo.

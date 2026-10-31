@@ -36,9 +36,11 @@ relies on it**?
 | Zoo runner (spec, run, precompute, multi-GPU launcher) + pilot scripts | Member 1 | ✅ ran 309 pilot models, 0 failures |
 | Pilot Stage 2 — rho sweep, pick zoo rho grid | Member 1 | ✅ done; grid {0.95, 0.98, 0.99, 0.995, 0.998} + 1.0 |
 | Zoo spec list + job (`zoo/zoo.py`, `scripts/zoo.py`, `slurm/zoo.sbatch`) | Member 1 | ✅ seeds 0–3 trained (960 models, job 25384) |
-| Fixed probes, 9 types in 3 knowledge tiers (`configs/probes.json`, `probes/`) + descriptors | Member 2 | ✅ written + tested, not run on the zoo yet |
+| Fixed probes, 9 types in 3 knowledge tiers (`configs/probes.json`, `probes/`) + descriptors | Member 2 | ✅ run on the full zoo (job 45093) |
 | Meta-classifiers, one file each: logistic, ridge, MLP classifier/regressor, multi-task MLP, RF classifier/regressor; entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
 | Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ✅ done (job 25385) → go |
+| Detector experiments types / tiers / cumulative, dev seeds 0–15 | Member 2 | ✅ done (jobs 45094–45096) |
+| Final evaluation on locked seeds 16–19 (`scripts/final_eval.py`, `slurm/final_{tune,eval}.sbatch`) | Member 2 | ✅ written + tested, not run |
 | Pilot Stage 4 — timing | both | ⬜ |
 | Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
 | Learned probes (ProbeGen) | Member 2 | ⬜ |
@@ -132,6 +134,7 @@ scripts/
   zoo.py               train zoo models (--seeds, --families, --kinds, --no-extra, --dry-run)
   zoo_plots.py         per-model zoo plots from results/zoo/runs.csv (no models loaded)
   detect.py            Stage 3: descriptors (cached, incremental) + all detector settings
+  final_eval.py        final evaluation: tune heads on dev seeds, score locked test seeds once
   summarise_pilot.py   tables + plots of a pilot stage into results/pilot_stage<N>/
 src/shortcut_probe/
   data/
@@ -337,6 +340,18 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
   overall and *within each ρ*, R², MAE; breakdowns by target and by ρ. Main results on the
   5-value grid; ρ = 1.0 reported separately.
 - **Headline setting**: cue-agnostic probes (noise + mnist), `logp`, LR.
+- **Final evaluation** (`scripts/final_eval.py`, plan decided 2026-10-31; `detector/final.py`):
+  per family and head, hyperparameters chosen once by leave-one-seed-out CV over dev seeds
+  0–15 on tier 0 + `logp` (same grids as above, 1 hidden layer for the MLPs); then fixed, every
+  head is refitted on all dev models for tiers 0 / 1 / 2 × `logp` / `centred` / `entropy`
+  (only the input size follows the features) and scored once on locked seeds 16–19 (main ρ
+  grid). On Ada, in two steps so the hyperparameters can be checked before the test seeds
+  are touched:
+  ```bash
+  sbatch slurm/final_tune.sbatch     # -> results/final/chosen_hparams.json (dev seeds only)
+  sbatch slurm/final_eval.sbatch     # -> results/final/summary.md (+ csv/json, all predictions)
+  ```
+  `final_eval.py --score-test` refuses to overwrite earlier test results (`FORCE=1` to redo).
 
 ## Design decisions
 
@@ -430,6 +445,10 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-31** — Final evaluation: `scripts/final_eval.py`, `detector/final.py`,
+  `meta.tune` / `meta.fit_predict_fixed`, a `build_fixed(hparams)` in every head module,
+  `slurm/final_tune.sbatch` + `slurm/final_eval.sbatch`, `tests/test_final.py`. 116 tests pass.
+  Tiers / cumulative results analysed in progress.md.
 - **2026-10-28** — Probe types moved to `configs/probes.json` (9 types, tiers 0–2) and
   `probes/generate.py` (replaces `probes/random.py`); new types smooth, mnist_noisy,
   rand_tint, rand_lsb, cue_only, cue_partial; example sheets `results/probes/`. Detector

@@ -20,13 +20,19 @@ GRID = {"mlp__alpha": [1e-3, 1e-2, 1e-1, 1.0, 10.0],
 
 def build(seed: int = 0, cv=None, n_jobs=None):
     """Untrained model; `cv` = inner splits for tuning (None -> hidden 128, alpha 0.1)."""
-    model = Pipeline([("scale", FlooredStandardScaler()),
-                      ("mlp", MLPClassifier(hidden_layer_sizes=(128,), alpha=0.1, max_iter=2000,
-                                            random_state=seed))])
+    model = build_fixed({"hidden_layer_sizes": [128], "alpha": 0.1}, seed)
     return GridSearchCV(model, GRID, cv=cv, n_jobs=n_jobs) if cv is not None else model
+
+
+def build_fixed(hparams: dict, seed: int = 0):
+    """Untrained model with fixed hyperparameters (as returned by chosen_hparams); the input
+    layer takes whatever feature count it is fitted on."""
+    return Pipeline([("scale", FlooredStandardScaler()),
+                     ("mlp", MLPClassifier(hidden_layer_sizes=tuple(hparams["hidden_layer_sizes"]),
+                                           alpha=hparams["alpha"], max_iter=2000, random_state=seed))])
 
 
 def chosen_hparams(model) -> dict:
     if not isinstance(model, GridSearchCV):
-        return {}
+        return {}  # fixed defaults
     return {k.replace("mlp__", ""): (list(v) if isinstance(v, tuple) else v) for k, v in model.best_params_.items()}
