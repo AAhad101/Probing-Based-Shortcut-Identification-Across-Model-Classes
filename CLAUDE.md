@@ -138,6 +138,10 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-29 · mac** — Analysed job 45094 (types experiment, `results/detector/types/`):
+  mapping beats entropy for every type (best tier 0: colour mnist 0.77, lsb mnist_noisy 0.98);
+  reliance beats entropy clearly only for cued / cue_only, not cue_partial. Interpretation in
+  progress.md. tiers (45095) running, cumulative (45096) queued.
 - **2026-10-28 · mac** — Detector split into one file per meta-classifier + RF and multi-task
   MLP heads; reliance tuned by Spearman. Probes moved to `configs/probes.json` +
   `probes/generate.py` (9 types, tiers 0–2), examples in `results/probes/`. 107 tests pass;

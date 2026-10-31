@@ -237,6 +237,39 @@ Full context in README.md → *Open decisions*.
   multi-task MLP; reliance tuned by Spearman. Cost at full size (Mac, 12 threads, one outer
   fold of 1,500 models × 640 features): RF ≈ 75 s, multi-task ≈ 50 s.
 
+## Detector, single probe types (job 45094, 2026-10-29, dev seeds 0–15, 1,600 models per family)
+
+Best of LR / MLP per cell; *ent* = entropy control; wρ = Spearman within each ρ level.
+Full table: `results/detector/types/summary.md`.
+
+| | colour map | ent | colour rel | ent | colour wρ | ent | lsb map | ent | lsb rel | ent | lsb wρ | ent |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| noise (t0) | 0.60 | 0.33 | 0.18 | 0.33 | 0.18 | 0.24 | 0.80 | 0.42 | 0.69 | 0.56 | 0.68 | 0.62 |
+| mnist (t0) | 0.77 | 0.60 | 0.93 | 0.87 | 0.79 | 0.74 | 0.63 | 0.56 | 0.97 | 0.96 | 0.93 | 0.91 |
+| smooth (t0) | 0.70 | 0.35 | 0.26 | 0.35 | 0.17 | 0.29 | 0.82 | 0.43 | 0.74 | 0.60 | 0.72 | 0.66 |
+| mnist_noisy (t0) | 0.67 | 0.47 | 0.80 | 0.75 | 0.62 | 0.64 | **0.98** | 0.85 | 0.97 | 0.95 | 0.93 | 0.90 |
+| rand_tint / rand_lsb (t1) | **1.00** | 0.94 | 0.96 | 0.94 | 0.86 | 0.80 | 0.93 | 0.71 | 0.98 | 0.96 | 0.94 | 0.92 |
+| cued (t2) | 1.00 | 0.98 | 0.99 | 0.94 | **0.93** | 0.74 | 1.00 | 0.97 | 0.99 | 0.97 | 0.96 | 0.91 |
+| cue_only (t2) | 1.00 | 0.94 | 0.91 | 0.75 | 0.77 | **0.54** | 0.93 | 0.55 | 0.78 | 0.64 | 0.75 | 0.73 |
+| cue_partial (t2) | 0.97 | 0.77 | 0.93 | 0.90 | 0.80 | 0.77 | 1.00 | 0.90 | 0.98 | 0.97 | 0.94 | 0.93 |
+
+Interpretation:
+- **Mapping beats the entropy control for every probe type**, and a single tier-0 type is far
+  above Stage 3's agnostic 0.62 / 0.82: colour mnist 0.77 (MLP), lsb mnist_noisy 0.98 (the
+  small noise randomises the LSBs, so cue-free digits carry random bit-planes). Knowing only
+  the cue type (tier 1) solves colour mapping (rand_tint 0.999).
+- **Reliance still mostly does not beat entropy.** Gaps are 0.01–0.06 except where the probe
+  carries the real cue with little digit evidence: colour cued (within-ρ 0.93 vs 0.74) and
+  cue_only (0.77 vs 0.54), lsb cue_only (0.78 vs 0.64 overall). cue_partial, the type meant
+  to fix this, does not (within-ρ 0.80 vs 0.77 colour, 0.94 vs 0.93 lsb).
+- Entropy is not mapping-blind when a probe carries digit and cue together (rand_tint
+  entropy 0.94, cued 0.98): agreement or conflict between digit and cue shows up as
+  confidence. The control is cleanest on cue-free probes.
+- Heads: MLP ≥ LR almost everywhere, except colour noise / smooth mapping (LR 0.60 / 0.70 vs
+  MLP 0.43 / 0.56). rf / mtl (cued only) ≈ MLP; multi-task gives no gain.
+- No error bars yet: differences of a few hundredths may be noise across 16 seeds.
+- Runtime 462 min (~2× my estimate); tiers / cumulative have bigger inputs, so expect longer.
+
 ## Run history
 
 Every Ada job appends a row here automatically (newest at the bottom).
