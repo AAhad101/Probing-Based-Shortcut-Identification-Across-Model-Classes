@@ -322,3 +322,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-29 17:33 | 45095 | Detector, tiers groups | done | dev seeds 0-15 | results/detector/tiers/summary.md |
 | 2026-10-30 07:50 | 45096 | Detector, cumulative groups | done | dev seeds 0-15 | results/detector/cumulative/summary.md |
 | 2026-10-31 14:43 | 50291 | Final eval: tune (tier0/logp, LOSO) | done | dev seeds 0-15 | results/final/chosen_hparams.json |
+| 2026-10-31 18:04 | 50767 | Final eval: test seeds 16-19 | done | test seeds 16-19 | results/final/summary.md |
