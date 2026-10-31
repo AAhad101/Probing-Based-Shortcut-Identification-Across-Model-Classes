@@ -7637,3 +7637,13 @@ written to results/final
 ```
 
 </details>
+
+## 2026-10-31 — Final report: bootstrap CIs + figures (mac)
+
+- command: `.venv/bin/python scripts/final_report.py` (reads `results/final/predictions_*.csv` only;
+  no refit, test seeds not re-scored) → 24 s
+- output: `colour: 36 settings, 400 test models, 2000 replicates`, `lsb: 36 settings, 400 test models,
+  2000 replicates`; `results/final/bootstrap_scores.csv`, `bootstrap_diffs.csv`, `figures/{tiers,
+  reliance_scatter,by_target}.png`. Point estimates checked equal to `results.json` (0 mismatches).
+- tests: `.venv/bin/python -m pytest -q` → `120 passed`
+- summary written: `results/final/RESULTS.md`

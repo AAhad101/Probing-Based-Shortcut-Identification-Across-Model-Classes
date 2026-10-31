@@ -85,7 +85,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -134,15 +134,21 @@ Code style
   per family and per head, pick hyperparameters by leave-one-seed-out CV on dev seeds 0–15 using
   **tier 0 + logp** only (existing grids); fix those, train on all dev seeds and score locked
   seeds 16–19 once for tiers 0, 1, 2 × variants logp, centred, entropy. Then compare.
-  MLPs keep 1 hidden layer (user, 2026-10-31). (User wrote "tier 0, tier 2, tier 3"; assumed
-  tiers 0, 1, 2 — confirm.) Written + tested: `scripts/final_eval.py`, `slurm/final_tune.sbatch`
-  (dev only) then `slurm/final_eval.sbatch` (scores test seeds once). Not run yet.
+  MLPs keep 1 hidden layer (user, 2026-10-31). **Done**: jobs 50291 (tune) + 50767 (test seeds
+  scored once) → `results/final/`, analysis in progress.md. The test seeds are now spent:
+  any change to probes/heads/grids made after this must be reported as post-hoc.
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-10-31 · mac** — CIs + figures + one-page summary: `detector/bootstrap.py` (two-stage seed
+  bootstrap), `scripts/final_report.py` → `results/final/{bootstrap_*.csv, figures/, RESULTS.md}`;
+  rng key 40. 120 tests pass. No refit, test seeds not re-scored.
+- **2026-10-31 · mac** — Analysed final evaluation (jobs 50291/50767): test agrees with dev CV;
+  colour tier-0 mapping 0.81–0.86, LSB 0.97–1.00; reliance beats entropy for colour (clearly
+  from tier 1), not for LSB except RF. Next: CIs from saved predictions (user decides), write-up.
 - **2026-10-31 · mac** — Final evaluation written (user's plan): `final_eval.py` + `detector/final.py`,
   `build_fixed` per head, `final_tune.sbatch` → `final_eval.sbatch`; 116 tests pass. Not run.
   Next: user confirms tiers 0/1/2, then runs final_tune, checks hparams, runs final_eval.

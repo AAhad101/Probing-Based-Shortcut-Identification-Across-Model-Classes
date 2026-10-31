@@ -271,6 +271,46 @@ Interpretation:
 - No error bars yet: differences of a few hundredths may be noise across 16 seeds.
 - Runtime 462 min (~2× my estimate); tiers / cumulative have bigger inputs, so expect longer.
 
+## Final evaluation on locked test seeds 16–19 (jobs 50291 tune + 50767 score, 2026-10-31)
+
+Hyperparameters per head tuned once (leave-one-seed-out, dev seeds 0–15, tier 0 + logp), then
+fixed; refitted on all 1,600 dev models, scored once on 400 test models per family (4
+architectures). Full tables: `results/final/summary.md`. Mapping acc / reliance within-ρ
+Spearman; entropy control (same head) in brackets.
+
+| | colour LR | MLP | RF | MTL | lsb LR | MLP | RF | MTL |
+|---|---|---|---|---|---|---|---|---|
+| tier 0 | 0.81 / 0.68 [0.69] | 0.85 / 0.76 [0.70] | 0.81 / 0.78 [0.75] | 0.86 / 0.75 [0.64] | 1.00 / 0.80 [0.90] | 0.97 / 0.86 [0.89] | 0.97 / 0.92 [0.90] | 1.00 / 0.83 [0.86] |
+| tier 1 | 1.00 / 0.80 [0.70] | 1.00 / 0.89 [0.76] | 1.00 / 0.88 [0.84] | 1.00 / 0.91 [0.77] | 0.92 / 0.81 [0.87] | 0.94 / 0.88 [0.87] | 0.79 / 0.92 [0.88] | 0.96 / 0.83 [0.86] |
+| tier 2 | 1.00 / 0.85 [0.75] | 1.00 / 0.94 [0.88] | 1.00 / 0.93 [0.86] | 1.00 / 0.94 [0.83] | 1.00 / 0.80 [0.87] | 1.00 / 0.90 [0.90] | 1.00 / 0.94 [0.92] | 1.00 / 0.87 [0.90] |
+
+Chosen: MLPs hidden 64 (smallest in grid) with reliance alpha 10 (largest), MTL hidden 64,
+ridge alpha 316, RF max_features 0.1–0.3 / sqrt. Several picks sit at a grid edge.
+
+95 % intervals (two-stage seed bootstrap, `results/final/bootstrap_*.csv`, figures in
+`results/final/figures/`, one-page summary `results/final/RESULTS.md`): tier-0 colour mapping
+intervals ≈ ±0.05 and within-ρ reliance ≈ ±0.1–0.15, so only gaps of that size are real.
+Paired logp − entropy, within-ρ: colour tier 0 not significant except RF (+0.04); colour tiers 1–2
+significant for every head (+0.04 to +0.15); LSB only RF significant (tiers 1–2, +0.03), LR
+significantly worse at tier 0 (−0.10). Mapping logp > entropy significant everywhere except colour
+tier-0 RF and colour tier 2 (ceiling). Heads: LR significantly below ≥ 2 other heads on reliance at
+every tier; MLP / RF / MTL mostly within noise.
+
+Interpretation:
+- **Test agrees with dev CV**: same orderings; colour tier-0 mapping is a bit higher on test
+  (0.81–0.86 vs 0.72–0.79), within-ρ reliance similar or a little lower. Only 4 test
+  architectures, so differences of a few hundredths are within noise (no CIs yet).
+- **Mapping**: tier 0 already 0.81–0.86 colour / 0.97–1.00 LSB; tier 1 solves colour; tier 2
+  solves both. LSB tier 1 alone (rand_lsb) is *worse* than tier 0 (RF 0.79: cnn/mlp targets).
+- **Reliance vs entropy**: colour — logp beats entropy at every tier for MLP/RF/MTL, clearly
+  from tier 1 (MTL 0.91 vs 0.77, tier 2 0.94 vs 0.83). LSB — entropy matches or beats logp at
+  tiers 0 and 1 for LR/MLP/MTL; only RF is slightly ahead (0.92 vs 0.90; tier 2 0.94 vs 0.92).
+  So for LSB, the reliance signal is essentially model confidence even with cue knowledge.
+- Entropy is not mapping-blind (colour tier 0 RF entropy 0.79, LSB 0.75–0.81).
+- Per target: colour LR target hardest at tier 0 (0.45–0.60); LSB ResNet reliance Spearman is
+  noise (reliance ≈ 0; −0.41 to 0.78).
+- Best overall: MTL / MLP for colour, RF for LSB reliance; LR consistently lowest on reliance.
+
 ## Detector, tiers + cumulative (jobs 45095 / 45096, 2026-10-29/30, dev seeds 0–15)
 
 Mapping acc / reliance within-ρ Spearman, logp; entropy control (same head) in brackets.

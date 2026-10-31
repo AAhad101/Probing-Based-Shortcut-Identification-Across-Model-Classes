@@ -40,7 +40,7 @@ relies on it**?
 | Meta-classifiers, one file each: logistic, ridge, MLP classifier/regressor, multi-task MLP, RF classifier/regressor; entropy control (`detector/`, `scripts/detect.py`) | Member 2 | ✅ written + tested (tiny real zoo on Mac) |
 | Stage 3 — mini detector on zoo seeds 0–3 (`slurm/stage3.sbatch`) | Member 2 | ✅ done (job 25385) → go |
 | Detector experiments types / tiers / cumulative, dev seeds 0–15 | Member 2 | ✅ done (jobs 45094–45096) |
-| Final evaluation on locked seeds 16–19 (`scripts/final_eval.py`, `slurm/final_{tune,eval}.sbatch`) | Member 2 | ✅ written + tested, not run |
+| Final evaluation on locked seeds 16–19 (`scripts/final_eval.py`, `slurm/final_{tune,eval}.sbatch`) | Member 2 | ✅ done (jobs 50291 + 50767) → `results/final/` |
 | Pilot Stage 4 — timing | both | ⬜ |
 | Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
 | Learned probes (ProbeGen) | Member 2 | ⬜ |
@@ -135,6 +135,7 @@ scripts/
   zoo_plots.py         per-model zoo plots from results/zoo/runs.csv (no models loaded)
   detect.py            Stage 3: descriptors (cached, incremental) + all detector settings
   final_eval.py        final evaluation: tune heads on dev seeds, score locked test seeds once
+  final_report.py      bootstrap CIs + figures from results/final/ (no refitting)
   summarise_pilot.py   tables + plots of a pilot stage into results/pilot_stage<N>/
 src/shortcut_probe/
   data/
@@ -352,6 +353,10 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
   sbatch slurm/final_eval.sbatch     # -> results/final/summary.md (+ csv/json, all predictions)
   ```
   `final_eval.py --score-test` refuses to overwrite earlier test results (`FORCE=1` to redo).
+  Then `.venv/bin/python scripts/final_report.py` (seconds, on the Mac): two-stage seed bootstrap
+  (seeds, then models within seed × ρ; 2,000 replicates) → `bootstrap_scores.csv`,
+  `bootstrap_diffs.csv` (paired logp − entropy and head-vs-head), `figures/`. One-page summary of
+  the results: `results/final/RESULTS.md`.
 
 ## Design decisions
 
@@ -445,6 +450,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-10-31** — Final evaluation run (jobs 50291 + 50767). Confidence intervals and figures:
+  `detector/bootstrap.py`, `scripts/final_report.py`, `tests/test_bootstrap.py`; one-page summary
+  `results/final/RESULTS.md`. 120 tests pass.
 - **2026-10-31** — Final evaluation: `scripts/final_eval.py`, `detector/final.py`,
   `meta.tune` / `meta.fit_predict_fixed`, a `build_fixed(hparams)` in every head module,
   `slurm/final_tune.sbatch` + `slurm/final_eval.sbatch`, `tests/test_final.py`. 116 tests pass.
