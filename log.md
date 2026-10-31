@@ -6968,3 +6968,404 @@ written to results/detector/types
 - GPU model: 1 NVIDIA GeForce RTX 2080 Ti
 - git commit: 6fca0a1
 - command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/detect.py --runs artifacts/zoo --groups tiers --out results/detector/tiers --k 64 --no-probe --jobs 38`
+- finished: 2026-10-29 17:33, 837 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Thu Oct 29 03:36:21 AM IST 2026 on gnode071
+colour: 2400 models, 2400 cached descriptors, 0 to probe
+colour: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  colour grid      tier0        logp     lr   mapping acc 0.729  reliance spearman 0.865 (within-rho 0.721) R2 0.762
+  colour grid      tier0        logp     mlp  mapping acc 0.777  reliance spearman 0.891 (within-rho 0.777) R2 0.839
+  colour grid      tier0        logp     rf   mapping acc 0.719  reliance spearman 0.902 (within-rho 0.837) R2 0.841
+  colour grid      tier0        logp     mtl  mapping acc 0.787  reliance spearman 0.905 (within-rho 0.743) R2 0.864
+  colour grid      tier0        centred  lr   mapping acc 0.697  reliance spearman 0.839 (within-rho 0.719) R2 0.692
+  colour grid      tier0        centred  mlp  mapping acc 0.814  reliance spearman 0.866 (within-rho 0.742) R2 0.791
+  colour grid      tier0        centred  rf   mapping acc 0.734  reliance spearman 0.911 (within-rho 0.848) R2 0.842
+  colour grid      tier0        centred  mtl  mapping acc 0.796  reliance spearman 0.895 (within-rho 0.733) R2 0.839
+  colour grid      tier0        entropy  lr   mapping acc 0.518  reliance spearman 0.820 (within-rho 0.779) R2 0.722
+  colour grid      tier0        entropy  mlp  mapping acc 0.574  reliance spearman 0.853 (within-rho 0.733) R2 0.796
+  colour grid      tier0        entropy  rf   mapping acc 0.658  reliance spearman 0.883 (within-rho 0.821) R2 0.815
+  colour grid      tier0        entropy  mtl  mapping acc 0.587  reliance spearman 0.843 (within-rho 0.689) R2 0.788
+  colour grid      tier1        logp     lr   mapping acc 0.999  reliance spearman 0.918 (within-rho 0.751) R2 0.853
+  colour grid      tier1        logp     mlp  mapping acc 0.999  reliance spearman 0.962 (within-rho 0.862) R2 0.943
+  colour grid      tier1        centred  lr   mapping acc 0.998  reliance spearman 0.857 (within-rho 0.701) R2 0.738
+  colour grid      tier1        centred  mlp  mapping acc 0.999  reliance spearman 0.939 (within-rho 0.831) R2 0.907
+  colour grid      tier1        entropy  lr   mapping acc 0.934  reliance spearman 0.898 (within-rho 0.765) R2 0.822
+  colour grid      tier1        entropy  mlp  mapping acc 0.943  reliance spearman 0.936 (within-rho 0.801) R2 0.895
+  colour grid      tier2        logp     lr   mapping acc 1.000  reliance spearman 0.958 (within-rho 0.823) R2 0.924
+  colour grid      tier2        logp     mlp  mapping acc 1.000  reliance spearman 0.987 (within-rho 0.938) R2 0.978
+  colour grid      tier2        centred  lr   mapping acc 1.000  reliance spearman 0.902 (within-rho 0.746) R2 0.808
+  colour grid      tier2        centred  mlp  mapping acc 1.000  reliance spearman 0.961 (within-rho 0.853) R2 0.935
+  colour grid      tier2        entropy  lr   mapping acc 0.995  reliance spearman 0.948 (within-rho 0.813) R2 0.888
+  colour grid      tier2        entropy  mlp  mapping acc 0.991  reliance spearman 0.967 (within-rho 0.868) R2 0.944
+  colour with_1.0  tier0        logp     lr   mapping acc 0.749  reliance spearman 0.860 (within-rho 0.632) R2 0.757
+  colour with_1.0  tier0        centred  lr   mapping acc 0.728  reliance spearman 0.855 (within-rho 0.650) R2 0.739
+  colour with_1.0  tier0        entropy  lr   mapping acc 0.533  reliance spearman 0.803 (within-rho 0.687) R2 0.662
+  colour with_1.0  tier1        logp     lr   mapping acc 0.999  reliance spearman 0.892 (within-rho 0.678) R2 0.809
+  colour with_1.0  tier1        centred  lr   mapping acc 0.999  reliance spearman 0.870 (within-rho 0.652) R2 0.770
+  colour with_1.0  tier1        entropy  lr   mapping acc 0.909  reliance spearman 0.875 (within-rho 0.560) R2 0.767
+  colour with_1.0  tier2        logp     lr   mapping acc 0.997  reliance spearman 0.903 (within-rho 0.682) R2 0.827
+  colour with_1.0  tier2        centred  lr   mapping acc 1.000  reliance spearman 0.885 (within-rho 0.672) R2 0.799
+  colour with_1.0  tier2        entropy  lr   mapping acc 0.976  reliance spearman 0.916 (within-rho 0.602) R2 0.847
+lsb: 2400 models, 2400 cached descriptors, 0 to probe
+lsb: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  lsb    grid      tier0        logp     lr   mapping acc 0.982  reliance spearman 0.949 (within-rho 0.887) R2 0.913
+  lsb    grid      tier0        logp     mlp  mapping acc 0.979  reliance spearman 0.974 (within-rho 0.938) R2 0.950
+  lsb    grid      tier0        logp     rf   mapping acc 0.969  reliance spearman 0.974 (within-rho 0.951) R2 0.937
+  lsb    grid      tier0        logp     mtl  mapping acc 0.979  reliance spearman 0.972 (within-rho 0.924) R2 0.947
+  lsb    grid      tier0        centred  lr   mapping acc 0.988  reliance spearman 0.926 (within-rho 0.868) R2 0.855
+  lsb    grid      tier0        centred  mlp  mapping acc 0.982  reliance spearman 0.964 (within-rho 0.925) R2 0.932
+  lsb    grid      tier0        centred  rf   mapping acc 0.974  reliance spearman 0.971 (within-rho 0.946) R2 0.929
+  lsb    grid      tier0        centred  mtl  mapping acc 0.973  reliance spearman 0.960 (within-rho 0.913) R2 0.927
+  lsb    grid      tier0        entropy  lr   mapping acc 0.819  reliance spearman 0.934 (within-rho 0.903) R2 0.862
+  lsb    grid      tier0        entropy  mlp  mapping acc 0.835  reliance spearman 0.960 (within-rho 0.915) R2 0.925
+  lsb    grid      tier0        entropy  rf   mapping acc 0.880  reliance spearman 0.961 (within-rho 0.938) R2 0.911
+  lsb    grid      tier0        entropy  mtl  mapping acc 0.834  reliance spearman 0.961 (within-rho 0.916) R2 0.929
+  lsb    grid      tier1        logp     lr   mapping acc 0.909  reliance spearman 0.949 (within-rho 0.892) R2 0.908
+  lsb    grid      tier1        logp     mlp  mapping acc 0.930  reliance spearman 0.978 (within-rho 0.937) R2 0.960
+  lsb    grid      tier1        centred  lr   mapping acc 0.932  reliance spearman 0.927 (within-rho 0.874) R2 0.851
+  lsb    grid      tier1        centred  mlp  mapping acc 0.943  reliance spearman 0.965 (within-rho 0.922) R2 0.939
+  lsb    grid      tier1        entropy  lr   mapping acc 0.653  reliance spearman 0.913 (within-rho 0.910) R2 0.806
+  lsb    grid      tier1        entropy  mlp  mapping acc 0.708  reliance spearman 0.959 (within-rho 0.922) R2 0.919
+  lsb    grid      tier2        logp     lr   mapping acc 1.000  reliance spearman 0.965 (within-rho 0.902) R2 0.943
+  lsb    grid      tier2        logp     mlp  mapping acc 1.000  reliance spearman 0.990 (within-rho 0.959) R2 0.985
+  lsb    grid      tier2        centred  lr   mapping acc 1.000  reliance spearman 0.949 (within-rho 0.878) R2 0.913
+  lsb    grid      tier2        centred  mlp  mapping acc 1.000  reliance spearman 0.982 (within-rho 0.945) R2 0.969
+  lsb    grid      tier2        entropy  lr   mapping acc 0.980  reliance spearman 0.956 (within-rho 0.904) R2 0.913
+  lsb    grid      tier2        entropy  mlp  mapping acc 0.988  reliance spearman 0.983 (within-rho 0.949) R2 0.971
+  lsb    with_1.0  tier0        logp     lr   mapping acc 0.969  reliance spearman 0.947 (within-rho 0.844) R2 0.908
+  lsb    with_1.0  tier0        centred  lr   mapping acc 0.984  reliance spearman 0.934 (within-rho 0.841) R2 0.873
+  lsb    with_1.0  tier0        entropy  lr   mapping acc 0.813  reliance spearman 0.936 (within-rho 0.867) R2 0.863
+  lsb    with_1.0  tier1        logp     lr   mapping acc 0.924  reliance spearman 0.944 (within-rho 0.824) R2 0.897
+  lsb    with_1.0  tier1        centred  lr   mapping acc 0.939  reliance spearman 0.929 (within-rho 0.824) R2 0.865
+  lsb    with_1.0  tier1        entropy  lr   mapping acc 0.667  reliance spearman 0.911 (within-rho 0.876) R2 0.801
+  lsb    with_1.0  tier2        logp     lr   mapping acc 0.997  reliance spearman 0.945 (within-rho 0.832) R2 0.908
+  lsb    with_1.0  tier2        centred  lr   mapping acc 0.999  reliance spearman 0.941 (within-rho 0.840) R2 0.896
+  lsb    with_1.0  tier2        entropy  lr   mapping acc 0.971  reliance spearman 0.950 (within-rho 0.870) R2 0.911
+# Detector — tiers: each tier alone: 0 no knowledge, 1 knows the cue type, 2 knows the cues
+
+Development seeds only (locked test seeds 16–19 excluded). Leave-one-seed-out CV (test folds only contain unseen architectures). Mapping chance = 0.25. Reliance = acc A − acc B. *Within-ρ* = mean Spearman inside each ρ level (does the detector rank models beyond just recovering ρ?). Groups: `configs/probe_groups/tiers.json`; the expensive heads (rf, mtl) only run on groups marked heavy. Headline (⭐): tier0, logp, LR.
+
+## colour — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| tier0 ⭐ | logp | lr | 0.729 | 0.865 | 0.721 | 0.762 | 0.081 |
+| tier0 | logp | mlp | 0.777 | 0.891 | 0.777 | 0.839 | 0.063 |
+| tier0 | logp | rf | 0.719 | 0.902 | 0.837 | 0.841 | 0.066 |
+| tier0 | logp | mtl | 0.787 | 0.905 | 0.743 | 0.864 | 0.058 |
+| tier0 | centred | lr | 0.697 | 0.839 | 0.719 | 0.692 | 0.095 |
+| tier0 | centred | mlp | 0.814 | 0.866 | 0.742 | 0.791 | 0.072 |
+| tier0 | centred | rf | 0.734 | 0.911 | 0.848 | 0.842 | 0.067 |
+| tier0 | centred | mtl | 0.796 | 0.895 | 0.733 | 0.839 | 0.063 |
+| tier0 | entropy | lr | 0.518 | 0.820 | 0.779 | 0.722 | 0.088 |
+| tier0 | entropy | mlp | 0.574 | 0.853 | 0.733 | 0.796 | 0.073 |
+| tier0 | entropy | rf | 0.658 | 0.883 | 0.821 | 0.815 | 0.071 |
+| tier0 | entropy | mtl | 0.587 | 0.843 | 0.689 | 0.788 | 0.074 |
+| tier1 | logp | lr | 0.999 | 0.918 | 0.751 | 0.853 | 0.062 |
+| tier1 | logp | mlp | 0.999 | 0.962 | 0.862 | 0.943 | 0.038 |
+| tier1 | centred | lr | 0.998 | 0.857 | 0.701 | 0.738 | 0.085 |
+| tier1 | centred | mlp | 0.999 | 0.939 | 0.831 | 0.907 | 0.048 |
+| tier1 | entropy | lr | 0.934 | 0.898 | 0.765 | 0.822 | 0.069 |
+| tier1 | entropy | mlp | 0.943 | 0.936 | 0.801 | 0.895 | 0.049 |
+| tier2 | logp | lr | 1.000 | 0.958 | 0.823 | 0.924 | 0.044 |
+| tier2 | logp | mlp | 1.000 | 0.987 | 0.938 | 0.978 | 0.022 |
+| tier2 | centred | lr | 1.000 | 0.902 | 0.746 | 0.808 | 0.072 |
+| tier2 | centred | mlp | 1.000 | 0.961 | 0.853 | 0.935 | 0.041 |
+| tier2 | entropy | lr | 0.995 | 0.948 | 0.813 | 0.888 | 0.053 |
+| tier2 | entropy | mlp | 0.991 | 0.967 | 0.868 | 0.944 | 0.035 |
+
+### colour — headline setting by target and by ρ
+
+| Target | Mapping acc | Reliance Spearman |
+|---|---|---|
+| cnn | 0.775 | 0.923 |
+| lr | 0.428 | 0.736 |
+| mlp | 0.863 | 0.908 |
+| resnet_linear | 0.944 | 0.888 |
+| svm | 0.637 | 0.797 |
+
+| ρ | Mapping acc | Reliance Spearman |
+|---|---|---|
+| 0.95 | 0.672 | 0.530 |
+| 0.98 | 0.722 | 0.667 |
+| 0.99 | 0.725 | 0.756 |
+| 0.995 | 0.787 | 0.845 |
+| 0.998 | 0.741 | 0.807 |
+
+### colour — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| tier0 | logp | 0.749 | 0.887 | 0.860 | 0.757 |
+| tier0 | centred | 0.728 | 0.903 | 0.855 | 0.739 |
+| tier0 | entropy | 0.533 | 0.644 | 0.803 | 0.662 |
+| tier1 | logp | 0.999 | 1.000 | 0.892 | 0.809 |
+| tier1 | centred | 0.999 | 1.000 | 0.870 | 0.770 |
+| tier1 | entropy | 0.909 | 0.822 | 0.875 | 0.767 |
+| tier2 | logp | 0.997 | 0.997 | 0.903 | 0.827 |
+| tier2 | centred | 1.000 | 1.000 | 0.885 | 0.799 |
+| tier2 | entropy | 0.976 | 0.884 | 0.916 | 0.847 |
+
+## lsb — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| tier0 ⭐ | logp | lr | 0.982 | 0.949 | 0.887 | 0.913 | 0.058 |
+| tier0 | logp | mlp | 0.979 | 0.974 | 0.938 | 0.950 | 0.041 |
+| tier0 | logp | rf | 0.969 | 0.974 | 0.951 | 0.937 | 0.045 |
+| tier0 | logp | mtl | 0.979 | 0.972 | 0.924 | 0.947 | 0.042 |
+| tier0 | centred | lr | 0.988 | 0.926 | 0.868 | 0.855 | 0.075 |
+| tier0 | centred | mlp | 0.982 | 0.964 | 0.925 | 0.932 | 0.049 |
+| tier0 | centred | rf | 0.974 | 0.971 | 0.946 | 0.929 | 0.048 |
+| tier0 | centred | mtl | 0.973 | 0.960 | 0.913 | 0.927 | 0.049 |
+| tier0 | entropy | lr | 0.819 | 0.934 | 0.903 | 0.862 | 0.072 |
+| tier0 | entropy | mlp | 0.835 | 0.960 | 0.915 | 0.925 | 0.051 |
+| tier0 | entropy | rf | 0.880 | 0.961 | 0.938 | 0.911 | 0.056 |
+| tier0 | entropy | mtl | 0.834 | 0.961 | 0.916 | 0.929 | 0.050 |
+| tier1 | logp | lr | 0.909 | 0.949 | 0.892 | 0.908 | 0.059 |
+| tier1 | logp | mlp | 0.930 | 0.978 | 0.937 | 0.960 | 0.036 |
+| tier1 | centred | lr | 0.932 | 0.927 | 0.874 | 0.851 | 0.077 |
+| tier1 | centred | mlp | 0.943 | 0.965 | 0.922 | 0.939 | 0.045 |
+| tier1 | entropy | lr | 0.653 | 0.913 | 0.910 | 0.806 | 0.086 |
+| tier1 | entropy | mlp | 0.708 | 0.959 | 0.922 | 0.919 | 0.051 |
+| tier2 | logp | lr | 1.000 | 0.965 | 0.902 | 0.943 | 0.048 |
+| tier2 | logp | mlp | 1.000 | 0.990 | 0.959 | 0.985 | 0.022 |
+| tier2 | centred | lr | 1.000 | 0.949 | 0.878 | 0.913 | 0.060 |
+| tier2 | centred | mlp | 1.000 | 0.982 | 0.945 | 0.969 | 0.034 |
+| tier2 | entropy | lr | 0.980 | 0.956 | 0.904 | 0.913 | 0.057 |
+| tier2 | entropy | mlp | 0.988 | 0.983 | 0.949 | 0.971 | 0.029 |
+
+### lsb — headline setting by target and by ρ
+
+| Target | Mapping acc | Reliance Spearman |
+|---|---|---|
+| cnn | 0.925 | 0.881 |
+| lr | 1.000 | 0.853 |
+| mlp | 0.997 | 0.938 |
+| resnet_linear | 1.000 | 0.109 |
+| svm | 0.988 | 0.876 |
+
+| ρ | Mapping acc | Reliance Spearman |
+|---|---|---|
+| 0.95 | 0.975 | 0.868 |
+| 0.98 | 0.975 | 0.937 |
+| 0.99 | 0.984 | 0.948 |
+| 0.995 | 0.994 | 0.904 |
+| 0.998 | 0.981 | 0.777 |
+
+### lsb — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| tier0 | logp | 0.969 | 0.978 | 0.947 | 0.908 |
+| tier0 | centred | 0.984 | 0.991 | 0.934 | 0.873 |
+| tier0 | entropy | 0.813 | 0.756 | 0.936 | 0.863 |
+| tier1 | logp | 0.924 | 0.981 | 0.944 | 0.897 |
+| tier1 | centred | 0.939 | 0.997 | 0.929 | 0.865 |
+| tier1 | entropy | 0.667 | 0.744 | 0.911 | 0.801 |
+| tier2 | logp | 0.997 | 1.000 | 0.945 | 0.908 |
+| tier2 | centred | 0.999 | 1.000 | 0.941 | 0.896 |
+| tier2 | entropy | 0.971 | 0.922 | 0.950 | 0.911 |
+
+![reliance scatter](reliance_scatter.png)
+
+
+written to results/detector/tiers
+```
+
+</details>
+
+## 2026-10-29 17:33 — Detector, cumulative probe groups (k=64 per type) (job 45096)
+
+- node: gnode071; GPUs: 0; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 5b4bc6d
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/detect.py --runs artifacts/zoo --groups cumulative --out results/detector/cumulative --k 64 --no-probe --jobs 38`
+- finished: 2026-10-30 07:50, 857 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Thu Oct 29 05:33:44 PM IST 2026 on gnode071
+colour: 2400 models, 2400 cached descriptors, 0 to probe
+colour: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  colour grid      tier0        logp     lr   mapping acc 0.729  reliance spearman 0.865 (within-rho 0.721) R2 0.762
+  colour grid      tier0        logp     mlp  mapping acc 0.777  reliance spearman 0.891 (within-rho 0.777) R2 0.839
+  colour grid      tier0        centred  lr   mapping acc 0.697  reliance spearman 0.839 (within-rho 0.719) R2 0.692
+  colour grid      tier0        centred  mlp  mapping acc 0.814  reliance spearman 0.866 (within-rho 0.742) R2 0.791
+  colour grid      tier0        entropy  lr   mapping acc 0.518  reliance spearman 0.820 (within-rho 0.779) R2 0.722
+  colour grid      tier0        entropy  mlp  mapping acc 0.574  reliance spearman 0.853 (within-rho 0.733) R2 0.796
+  colour grid      tier0-1      logp     lr   mapping acc 0.999  reliance spearman 0.924 (within-rho 0.764) R2 0.872
+  colour grid      tier0-1      logp     mlp  mapping acc 0.999  reliance spearman 0.958 (within-rho 0.868) R2 0.936
+  colour grid      tier0-1      centred  lr   mapping acc 0.998  reliance spearman 0.868 (within-rho 0.717) R2 0.765
+  colour grid      tier0-1      centred  mlp  mapping acc 1.000  reliance spearman 0.916 (within-rho 0.787) R2 0.868
+  colour grid      tier0-1      entropy  lr   mapping acc 0.927  reliance spearman 0.912 (within-rho 0.777) R2 0.848
+  colour grid      tier0-1      entropy  mlp  mapping acc 0.937  reliance spearman 0.934 (within-rho 0.804) R2 0.893
+  colour grid      tier0-2      logp     lr   mapping acc 1.000  reliance spearman 0.956 (within-rho 0.820) R2 0.931
+  colour grid      tier0-2      logp     mlp  mapping acc 1.000  reliance spearman 0.933 (within-rho 0.790) R2 0.891
+  colour grid      tier0-2      centred  lr   mapping acc 1.000  reliance spearman 0.903 (within-rho 0.744) R2 0.832
+  colour grid      tier0-2      centred  mlp  mapping acc 1.000  reliance spearman 0.940 (within-rho 0.789) R2 0.897
+  colour grid      tier0-2      entropy  lr   mapping acc 0.994  reliance spearman 0.955 (within-rho 0.830) R2 0.906
+  colour grid      tier0-2      entropy  mlp  mapping acc 0.995  reliance spearman 0.968 (within-rho 0.874) R2 0.942
+  colour with_1.0  tier0        logp     lr   mapping acc 0.749  reliance spearman 0.860 (within-rho 0.632) R2 0.757
+  colour with_1.0  tier0        centred  lr   mapping acc 0.728  reliance spearman 0.855 (within-rho 0.650) R2 0.739
+  colour with_1.0  tier0        entropy  lr   mapping acc 0.533  reliance spearman 0.803 (within-rho 0.687) R2 0.662
+  colour with_1.0  tier0-1      logp     lr   mapping acc 1.000  reliance spearman 0.890 (within-rho 0.666) R2 0.815
+  colour with_1.0  tier0-1      centred  lr   mapping acc 0.999  reliance spearman 0.875 (within-rho 0.655) R2 0.778
+  colour with_1.0  tier0-1      entropy  lr   mapping acc 0.912  reliance spearman 0.897 (within-rho 0.628) R2 0.800
+  colour with_1.0  tier0-2      logp     lr   mapping acc 0.999  reliance spearman 0.902 (within-rho 0.686) R2 0.840
+  colour with_1.0  tier0-2      centred  lr   mapping acc 1.000  reliance spearman 0.892 (within-rho 0.682) R2 0.817
+  colour with_1.0  tier0-2      entropy  lr   mapping acc 0.982  reliance spearman 0.931 (within-rho 0.644) R2 0.874
+lsb: 2400 models, 2400 cached descriptors, 0 to probe
+lsb: holding out 480 models from locked test seeds [16, 17, 18, 19]; 1920 development models
+  lsb    grid      tier0        logp     lr   mapping acc 0.982  reliance spearman 0.949 (within-rho 0.887) R2 0.913
+  lsb    grid      tier0        logp     mlp  mapping acc 0.979  reliance spearman 0.974 (within-rho 0.938) R2 0.950
+  lsb    grid      tier0        centred  lr   mapping acc 0.988  reliance spearman 0.926 (within-rho 0.868) R2 0.855
+  lsb    grid      tier0        centred  mlp  mapping acc 0.982  reliance spearman 0.964 (within-rho 0.925) R2 0.932
+  lsb    grid      tier0        entropy  lr   mapping acc 0.819  reliance spearman 0.934 (within-rho 0.903) R2 0.862
+  lsb    grid      tier0        entropy  mlp  mapping acc 0.835  reliance spearman 0.960 (within-rho 0.915) R2 0.925
+  lsb    grid      tier0-1      logp     lr   mapping acc 0.988  reliance spearman 0.958 (within-rho 0.894) R2 0.929
+  lsb    grid      tier0-1      logp     mlp  mapping acc 0.985  reliance spearman 0.981 (within-rho 0.944) R2 0.961
+  lsb    grid      tier0-1      centred  lr   mapping acc 0.993  reliance spearman 0.935 (within-rho 0.877) R2 0.874
+  lsb    grid      tier0-1      centred  mlp  mapping acc 0.989  reliance spearman 0.967 (within-rho 0.932) R2 0.942
+  lsb    grid      tier0-1      entropy  lr   mapping acc 0.851  reliance spearman 0.942 (within-rho 0.919) R2 0.874
+  lsb    grid      tier0-1      entropy  mlp  mapping acc 0.866  reliance spearman 0.964 (within-rho 0.926) R2 0.931
+  lsb    grid      tier0-2      logp     lr   mapping acc 0.999  reliance spearman 0.967 (within-rho 0.903) R2 0.948
+  lsb    grid      tier0-2      logp     mlp  mapping acc 0.998  reliance spearman 0.990 (within-rho 0.960) R2 0.984
+  lsb    grid      tier0-2      centred  lr   mapping acc 1.000  reliance spearman 0.952 (within-rho 0.885) R2 0.919
+  lsb    grid      tier0-2      centred  mlp  mapping acc 0.999  reliance spearman 0.981 (within-rho 0.941) R2 0.965
+  lsb    grid      tier0-2      entropy  lr   mapping acc 0.992  reliance spearman 0.967 (within-rho 0.922) R2 0.934
+  lsb    grid      tier0-2      entropy  mlp  mapping acc 0.992  reliance spearman 0.983 (within-rho 0.953) R2 0.968
+  lsb    with_1.0  tier0        logp     lr   mapping acc 0.969  reliance spearman 0.947 (within-rho 0.844) R2 0.908
+  lsb    with_1.0  tier0        centred  lr   mapping acc 0.984  reliance spearman 0.934 (within-rho 0.841) R2 0.873
+  lsb    with_1.0  tier0        entropy  lr   mapping acc 0.813  reliance spearman 0.936 (within-rho 0.867) R2 0.863
+  lsb    with_1.0  tier0-1      logp     lr   mapping acc 0.977  reliance spearman 0.951 (within-rho 0.844) R2 0.919
+  lsb    with_1.0  tier0-1      centred  lr   mapping acc 0.989  reliance spearman 0.941 (within-rho 0.841) R2 0.891
+  lsb    with_1.0  tier0-1      entropy  lr   mapping acc 0.846  reliance spearman 0.943 (within-rho 0.877) R2 0.879
+  lsb    with_1.0  tier0-2      logp     lr   mapping acc 0.997  reliance spearman 0.953 (within-rho 0.849) R2 0.924
+  lsb    with_1.0  tier0-2      centred  lr   mapping acc 0.998  reliance spearman 0.945 (within-rho 0.845) R2 0.900
+  lsb    with_1.0  tier0-2      entropy  lr   mapping acc 0.980  reliance spearman 0.961 (within-rho 0.888) R2 0.926
+# Detector — cumulative: cumulative tiers: 0, 0+1, 0+1+2
+
+Development seeds only (locked test seeds 16–19 excluded). Leave-one-seed-out CV (test folds only contain unseen architectures). Mapping chance = 0.25. Reliance = acc A − acc B. *Within-ρ* = mean Spearman inside each ρ level (does the detector rank models beyond just recovering ρ?). Groups: `configs/probe_groups/cumulative.json`; the expensive heads (rf, mtl) only run on groups marked heavy. Headline (⭐): tier0, logp, LR.
+
+## colour — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| tier0 ⭐ | logp | lr | 0.729 | 0.865 | 0.721 | 0.762 | 0.081 |
+| tier0 | logp | mlp | 0.777 | 0.891 | 0.777 | 0.839 | 0.063 |
+| tier0 | centred | lr | 0.697 | 0.839 | 0.719 | 0.692 | 0.095 |
+| tier0 | centred | mlp | 0.814 | 0.866 | 0.742 | 0.791 | 0.072 |
+| tier0 | entropy | lr | 0.518 | 0.820 | 0.779 | 0.722 | 0.088 |
+| tier0 | entropy | mlp | 0.574 | 0.853 | 0.733 | 0.796 | 0.073 |
+| tier0-1 | logp | lr | 0.999 | 0.924 | 0.764 | 0.872 | 0.057 |
+| tier0-1 | logp | mlp | 0.999 | 0.958 | 0.868 | 0.936 | 0.040 |
+| tier0-1 | centred | lr | 0.998 | 0.868 | 0.717 | 0.765 | 0.079 |
+| tier0-1 | centred | mlp | 1.000 | 0.916 | 0.787 | 0.868 | 0.057 |
+| tier0-1 | entropy | lr | 0.927 | 0.912 | 0.777 | 0.848 | 0.063 |
+| tier0-1 | entropy | mlp | 0.937 | 0.934 | 0.804 | 0.893 | 0.051 |
+| tier0-2 | logp | lr | 1.000 | 0.956 | 0.820 | 0.931 | 0.041 |
+| tier0-2 | logp | mlp | 1.000 | 0.933 | 0.790 | 0.891 | 0.042 |
+| tier0-2 | centred | lr | 1.000 | 0.903 | 0.744 | 0.832 | 0.066 |
+| tier0-2 | centred | mlp | 1.000 | 0.940 | 0.789 | 0.897 | 0.050 |
+| tier0-2 | entropy | lr | 0.994 | 0.955 | 0.830 | 0.906 | 0.048 |
+| tier0-2 | entropy | mlp | 0.995 | 0.968 | 0.874 | 0.942 | 0.037 |
+
+### colour — headline setting by target and by ρ
+
+| Target | Mapping acc | Reliance Spearman |
+|---|---|---|
+| cnn | 0.775 | 0.923 |
+| lr | 0.428 | 0.736 |
+| mlp | 0.863 | 0.908 |
+| resnet_linear | 0.944 | 0.888 |
+| svm | 0.637 | 0.797 |
+
+| ρ | Mapping acc | Reliance Spearman |
+|---|---|---|
+| 0.95 | 0.672 | 0.530 |
+| 0.98 | 0.722 | 0.667 |
+| 0.99 | 0.725 | 0.756 |
+| 0.995 | 0.787 | 0.845 |
+| 0.998 | 0.741 | 0.807 |
+
+### colour — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| tier0 | logp | 0.749 | 0.887 | 0.860 | 0.757 |
+| tier0 | centred | 0.728 | 0.903 | 0.855 | 0.739 |
+| tier0 | entropy | 0.533 | 0.644 | 0.803 | 0.662 |
+| tier0-1 | logp | 1.000 | 1.000 | 0.890 | 0.815 |
+| tier0-1 | centred | 0.999 | 1.000 | 0.875 | 0.778 |
+| tier0-1 | entropy | 0.912 | 0.841 | 0.897 | 0.800 |
+| tier0-2 | logp | 0.999 | 1.000 | 0.902 | 0.840 |
+| tier0-2 | centred | 1.000 | 1.000 | 0.892 | 0.817 |
+| tier0-2 | entropy | 0.982 | 0.912 | 0.931 | 0.874 |
+
+## lsb — main ρ grid (1600 models)
+
+| Probes | Variant | Head | Mapping acc | Reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|
+| tier0 ⭐ | logp | lr | 0.982 | 0.949 | 0.887 | 0.913 | 0.058 |
+| tier0 | logp | mlp | 0.979 | 0.974 | 0.938 | 0.950 | 0.041 |
+| tier0 | centred | lr | 0.988 | 0.926 | 0.868 | 0.855 | 0.075 |
+| tier0 | centred | mlp | 0.982 | 0.964 | 0.925 | 0.932 | 0.049 |
+| tier0 | entropy | lr | 0.819 | 0.934 | 0.903 | 0.862 | 0.072 |
+| tier0 | entropy | mlp | 0.835 | 0.960 | 0.915 | 0.925 | 0.051 |
+| tier0-1 | logp | lr | 0.988 | 0.958 | 0.894 | 0.929 | 0.052 |
+| tier0-1 | logp | mlp | 0.985 | 0.981 | 0.944 | 0.961 | 0.036 |
+| tier0-1 | centred | lr | 0.993 | 0.935 | 0.877 | 0.874 | 0.071 |
+| tier0-1 | centred | mlp | 0.989 | 0.967 | 0.932 | 0.942 | 0.044 |
+| tier0-1 | entropy | lr | 0.851 | 0.942 | 0.919 | 0.874 | 0.069 |
+| tier0-1 | entropy | mlp | 0.866 | 0.964 | 0.926 | 0.931 | 0.048 |
+| tier0-2 | logp | lr | 0.999 | 0.967 | 0.903 | 0.948 | 0.044 |
+| tier0-2 | logp | mlp | 0.998 | 0.990 | 0.960 | 0.984 | 0.023 |
+| tier0-2 | centred | lr | 1.000 | 0.952 | 0.885 | 0.919 | 0.056 |
+| tier0-2 | centred | mlp | 0.999 | 0.981 | 0.941 | 0.965 | 0.035 |
+| tier0-2 | entropy | lr | 0.992 | 0.967 | 0.922 | 0.934 | 0.048 |
+| tier0-2 | entropy | mlp | 0.992 | 0.983 | 0.953 | 0.968 | 0.031 |
+
+### lsb — headline setting by target and by ρ
+
+| Target | Mapping acc | Reliance Spearman |
+|---|---|---|
+| cnn | 0.925 | 0.881 |
+| lr | 1.000 | 0.853 |
+| mlp | 0.997 | 0.938 |
+| resnet_linear | 1.000 | 0.109 |
+| svm | 0.988 | 0.876 |
+
+| ρ | Mapping acc | Reliance Spearman |
+|---|---|---|
+| 0.95 | 0.975 | 0.868 |
+| 0.98 | 0.975 | 0.937 |
+| 0.99 | 0.984 | 0.948 |
+| 0.995 | 0.994 | 0.904 |
+| 0.998 | 0.981 | 0.777 |
+
+### lsb — ρ = 1.0 included (LR head, extra analysis)
+
+| Probes | Variant | Mapping acc | Mapping acc at ρ=1 | Reliance Spearman | R² |
+|---|---|---|---|---|---|
+| tier0 | logp | 0.969 | 0.978 | 0.947 | 0.908 |
+| tier0 | centred | 0.984 | 0.991 | 0.934 | 0.873 |
+| tier0 | entropy | 0.813 | 0.756 | 0.936 | 0.863 |
+| tier0-1 | logp | 0.977 | 0.991 | 0.951 | 0.919 |
+| tier0-1 | centred | 0.989 | 0.994 | 0.941 | 0.891 |
+| tier0-1 | entropy | 0.846 | 0.822 | 0.943 | 0.879 |
+| tier0-2 | logp | 0.997 | 1.000 | 0.953 | 0.924 |
+| tier0-2 | centred | 0.998 | 1.000 | 0.945 | 0.900 |
+| tier0-2 | entropy | 0.980 | 0.928 | 0.961 | 0.926 |
+
+![reliance scatter](reliance_scatter.png)
+
+
+written to results/detector/cumulative
+```
+
+</details>
