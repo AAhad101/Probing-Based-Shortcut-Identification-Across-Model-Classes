@@ -289,3 +289,5 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-18 14:57 | 26291 | Full zoo, seeds 0-19 | done | 4800 ok, 0 failed (all seeds) | results/zoo/summary.md |
 | 2026-10-28 19:54 | 45093 | Descriptors (k=64) | done | 4800 ok, 0 failed zoo models | artifacts/detector/ |
 | 2026-10-29 03:36 | 45094 | Detector, types groups | done | dev seeds 0-15 | results/detector/types/summary.md |
+| 2026-10-29 17:33 | 45095 | Detector, tiers groups | done | dev seeds 0-15 | results/detector/tiers/summary.md |
+| 2026-10-30 07:50 | 45096 | Detector, cumulative groups | done | dev seeds 0-15 | results/detector/cumulative/summary.md |
