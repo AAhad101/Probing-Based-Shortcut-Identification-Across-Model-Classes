@@ -7376,3 +7376,33 @@ written to results/detector/cumulative
 - smoke: `scripts/final_eval.py --score-test` on a synthetic colour cache (dev seeds 0–3, test
   seeds 16–17, mapping planted in tier-0 `mnist` only): 36 settings scored; tier0 logp/centred
   mapping 0.94–1.00, entropy and tiers 1–2 near chance, as planted. Nothing run on the real zoo.
+
+## 2026-10-31 13:39 — Final evaluation, step 1: tune heads on dev seeds (tier0/logp, k=64) (job 50291)
+
+- node: gnode090; GPUs: 0; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: aecba31
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/final_eval.py --tune-only --groups tiers --tune-group tier0 --tune-variant logp --out results/final --k 64 --jobs 38`
+- finished: 2026-10-31 14:43, 63 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Sat Oct 31 01:39:28 PM IST 2026 on gnode090
+colour: 1600 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), 400 test models
+colour: tuning on tier0/logp (1280 features), leave-one-seed-out
+  tuned lr : mapping {'C': 0.31622776601683794}  reliance {'alpha': 316.22776601683796}
+  tuned mlp: mapping {'alpha': 0.01, 'hidden_layer_sizes': [64]}  reliance {'alpha': 10.0, 'hidden_layer_sizes': [64]}
+  tuned rf : mapping {'max_features': 0.3, 'min_samples_leaf': 5}  reliance {'max_features': 0.1, 'min_samples_leaf': 1}
+  tuned mtl: mapping {'hidden': 64, 'weight_decay': 0.001, 'lam': 1.0}  reliance {'hidden': 64, 'weight_decay': 0.001, 'lam': 1.0}
+lsb: 1600 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), 400 test models
+lsb: tuning on tier0/logp (1280 features), leave-one-seed-out
+  tuned lr : mapping {'C': 0.03162277660168379}  reliance {'alpha': 316.22776601683796}
+  tuned mlp: mapping {'alpha': 0.01, 'hidden_layer_sizes': [64]}  reliance {'alpha': 10.0, 'hidden_layer_sizes': [64]}
+  tuned rf : mapping {'max_features': 'sqrt', 'min_samples_leaf': 1}  reliance {'max_features': 0.1, 'min_samples_leaf': 1}
+  tuned mtl: mapping {'hidden': 64, 'weight_decay': 0.001, 'lam': 3.0}  reliance {'hidden': 64, 'weight_decay': 0.001, 'lam': 3.0}
+
+hyperparameters written to results/final/chosen_hparams.json (test seeds not touched)
+```
+
+</details>
