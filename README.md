@@ -125,6 +125,7 @@ configs/
                        detector's input (stage3 [default], types, tiers, cumulative)
 slurm/                 Ada cluster: setup_ada.sh, env.sh, *.sbatch job scripts (see below)
 log.md                 full output of every run (Ada jobs append automatically)
+presentation/          Beamer slides (terminal theme): template.tex, midterm.tex, figures/
 progress.md            curated status, key results, decisions, run history
 scripts/
   make_mappings.py     generate mappings.yaml (refuses to overwrite without --force)
@@ -450,6 +451,11 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-03** — Mid-evaluation slides started: `presentation/midterm.tex` (from the
+  progress doc: problem, data/pilot/zoo, models and features), then extended with everything
+  after the zoo: probes, descriptor + entropy control, meta-classifiers, evaluation protocol,
+  dev experiments, final test with CIs and figures, detector-stage challenges, remaining work
+  (31 frames). Figures in `presentation/figures/`.
 - **2026-10-31** — Final evaluation run (jobs 50291 + 50767). Confidence intervals and figures:
   `detector/bootstrap.py`, `scripts/final_report.py`, `tests/test_bootstrap.py`; one-page summary
   `results/final/RESULTS.md`. 120 tests pass.

@@ -35,6 +35,9 @@ METRICS = ("mapping_acc", "reliance_spearman", "reliance_within_rho")
 HEADS = ("lr", "mlp", "rf", "mtl")
 TIERS = ("tier0", "tier1", "tier2")
 KINDS = ("cnn", "mlp", "resnet_linear", "lr", "svm")
+# The model behind each head for the reliance task (the mapping task uses the classifier twin).
+RELIANCE_MODEL = {"lr": "ridge regression", "mlp": "MLP regressor", "rf": "RF regressor",
+                  "mtl": "multi-task MLP"}
 
 # Reference palette (dataviz skill): categorical slots 1-2, blue sequential ramp, chrome.
 BLUE, ORANGE = "#2a78d6", "#eb6834"
@@ -173,7 +176,7 @@ def fig_scatter(preds: dict, out: Path, head: str = "mlp") -> None:
             ax.set_xlabel("true reliance (acc A − acc B)", color=INK2, fontsize=8.5)
             ax.set_ylabel("predicted reliance", color=INK2, fontsize=8.5)
             name = fam.upper() if fam == "lsb" else fam.capitalize()
-            ax.set_title(f"{name} — {tier.replace('tier', 'tier ')}, logp, {head.upper()} head", color=INK,
+            ax.set_title(f"{name} — {tier.replace('tier', 'tier ')}, logp, {RELIANCE_MODEL[head]}", color=INK,
                          fontsize=10, loc="left")
     axes[0, 0].legend(frameon=False, fontsize=7.5, labelcolor=INK2, loc="upper left")
     fig.suptitle("Predicted vs true reliance on the 400 test models per family (dashed: y = x)", color=INK,

@@ -1,0 +1,785 @@
+% ============================================================
+%  Mid-evaluation presentation (terminal Beamer theme).
+%  Compile with XeLaTeX or LuaLaTeX, twice (frame count).
+%  On Overleaf: upload this file, beamerthemeterminal.sty and figures/,
+%  then Menu > Settings > Compiler > XeLaTeX.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{terminal}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{figures/}}
+
+% ---------- theme settings ----------
+\terminalfootprefix{smai}
+\terminalwindow{midterm.tex}
+\terminalshell{%
+  \$ python scripts/zoo.py -{}-seeds 0-19\\
+  > training 4,800 shortcut models ... ok\\
+  > probing + meta-classifiers ...... ok\\
+  > locked test seeds 16-19 ......... scored once}
+
+\title[Probing-Based Shortcut Identification]{Probing-Based Shortcut Identification\\Across Model Classes}
+\subtitle{SMAI course project -- mid-evaluation progress}
+\author{Kaushik Yadala \& Abdul Ahad Shoeb}
+\institute{IIIT Hyderabad}
+\date{November 2026}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+\begin{tbox}{> ls talk/}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+01 & the problem and the setup \\
+02 & work completed: data, pilot, model zoo \\
+03 & algorithms: target models, probes, meta-classifiers \\
+04 & results: dev experiments and the locked test set \\
+05 & challenges and how we addressed them \\
+06 & remaining work and expected outcomes \\
+\end{tabular}
+\end{tbox}
+\end{frame}
+
+% ============================================================
+\section{THE PROBLEM}
+
+\begin{frame}{What did this model actually learn?}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+\item Classifiers trained on data with a \alert{spurious correlation} often learn the
+  \emph{shortcut} (a colour, a sensor artefact) instead of the real signal
+\item Test accuracy alone does not reveal it
+\item Existing audits need group labels, a distribution where the shortcut breaks, or a
+  shortcut that can be named
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}{> our approach}
+\small
+Treat the \alert{trained model itself} as the data point:
+\begin{enumerate}
+\item push a fixed set of \emph{probe} images through the frozen model
+\item its outputs form a \emph{descriptor}
+\item a meta-classifier maps descriptor $\to$ shortcut
+\end{enumerate}
+Works for any model that maps images to class scores: CNN or SVM alike.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Pipeline}
+\centering
+\begin{tikzpicture}[st/.style={draw=black,line width=0.8pt,minimum height=1.1cm,
+    text width=2.2cm,align=center,font=\footnotesize,fill=white},
+  arr/.style={-{Stealth[length=5pt]},line width=0.8pt}]
+\node[st] (p) {probe images\\{\scriptsize $k$ per type}};
+\node[st,right=0.55cm of p] (t) {frozen target\\{\scriptsize CNN / MLP / ResNet / LR / SVM}};
+\node[st,right=0.55cm of t] (d) {descriptor\\{\scriptsize log-probs, $k\times5$}};
+\node[st,fill=black,text=white,right=0.55cm of d] (m) {\textbf{meta-classifier}};
+\node[st,right=0.55cm of m,text width=2.6cm] (o) {(i) which mapping?\\(ii) how much reliance?};
+\draw[arr] (p) -- (t); \draw[arr] (t) -- (d); \draw[arr] (d) -- (m); \draw[arr] (m) -- (o);
+\end{tikzpicture}
+\vskip16pt
+\raggedright
+\begin{itemize}\small
+\item Target weights are \alert{never updated}: we only query the model as a function
+\item Two questions per model: the class$\to$cue \emph{mapping} it was trained under
+  (4 options, chance 25\,\%) and its \emph{reliance} on the cue (a number)
+\item Reliance $=$ acc(TEST-A, cue correlated as in training) $-$ acc(TEST-B, cue
+  balanced over classes)
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{WORK COMPLETED}
+
+\begin{frame}{Controlled shortcut data on MNIST}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\small
+\item \alert{5 classes} from paired digits: \{0,1\}, \{2,3\}, \{4,5\}, \{6,7\}, \{8,9\}
+  \begin{itemize}
+  \item digits are easy: models learn the shape unless the cue is very strong
+  \end{itemize}
+\item One \alert{cue} per class, attached with probability $\rho$; otherwise a random
+  other cue
+\item Two cue families:
+  \begin{itemize}
+  \item \textbf{colour}: the digit stroke is tinted, background stays black
+  \item \textbf{LSB}: a fixed random $28\times28$ bit pattern written into the least
+    significant bit of every pixel, invisible to the eye
+  \end{itemize}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\includegraphics[height=0.62\textheight]{colour_class_x_cue.png}\\[-2pt]
+{\scriptsize one digit per class (rows) $\times$ each of the 5 colour cues (columns)}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The LSB cue}
+\centering
+\includegraphics[width=0.8\textwidth]{lsb_class_x_cue.png}\\[2pt]
+{\small left: what the image looks like \quad//\quad right: the bit-plane (pixel \& 1),
+amplified. Each cue is its own random pattern P0--P4.}
+\end{frame}
+
+\begin{frame}{Cues and mappings}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+cue & colour (RGB) & LSB \\
+\midrule
+0 & red (230, 25, 75)     & P0 \\
+1 & green (60, 180, 75)   & P1 \\
+2 & yellow (255, 225, 25) & P2 \\
+3 & blue (0, 130, 200)    & P3 \\
+4 & purple (145, 30, 180) & P4 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.62\textwidth}
+\centering\scriptsize
+\begin{tabular}{@{}llllll@{}}
+\toprule
+mapping & \{0,1\} & \{2,3\} & \{4,5\} & \{6,7\} & \{8,9\} \\
+\midrule
+m0 & blue / P3   & red / P0    & purple / P4 & green / P1  & yellow / P2 \\
+m1 & yellow / P2 & blue / P3   & red / P0    & purple / P4 & green / P1 \\
+m2 & purple / P4 & green / P1  & yellow / P2 & blue / P3   & red / P0 \\
+m3 & green / P1  & yellow / P2 & blue / P3   & red / P0    & purple / P4 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vskip14pt
+\begin{itemize}\small
+\item The 4 mappings are \alert{mutually deranged}: no class keeps the same cue in two
+  mappings, so the mapping cannot be guessed from one class
+\item Colour and LSB share the same mapping table and label/cue assignment
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Pilot 1: can each model even see each cue?}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering\scriptsize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+model (3 seeds each, 39 models) & colour & LSB \\
+\midrule
+CNN, input standardisation        & 1.00 & 1.00 \\
+CNN, no standardisation           & 1.00 & \textbf{0.35} \\
+MLP                               & 1.00 & 1.00 \\
+logistic regression               & 1.00 & 1.00 \\
+SVM                               & 0.99 & 0.995 \\
+ResNet-18 + linear probe          & 1.00 & \textbf{0.41} \\
+LR on HOG (negative control)      & --   & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{tbox}{> cue-only test}
+\small
+Labels depend \emph{only} on the cue; the digit is random. Beating chance (0.2) means the
+model can see the cue.
+\end{tbox}
+\vskip6pt
+\begin{itemize}\small
+\item Colour: every model sees it
+\item LSB: needs input standardisation; ResNet only partly
+\item HOG is blind to LSB, as expected
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Pilot 2: how strong must the cue be?}
+\centering
+\includegraphics[width=0.92\textwidth]{reliance_vs_rho_zoom.png}
+\vskip2pt
+\raggedright
+\begin{itemize}\small
+\item Reliance $\approx 0$ below $\rho = 0.8$: the models learn the digit shape first
+\item It rises sharply between 0.9 and 1.0 $\Rightarrow$ zoo grid
+  $\rho \in \{0.95, 0.98, 0.99, 0.995, 0.998\}$ (even spread), plus $1.0$ analysed separately
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The model zoo}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{tbox}{> zoo spec}
+\small
+\begin{tabular}{@{}l@{\quad}r@{}}
+target architectures & 5 \\
+cue families         & 2 \\
+mappings per family  & 4 \\
+$\rho$ values        & 6 \\
+seeds                & 20 \\
+\midrule
+\textbf{models}      & \textbf{4,800} \\
+\end{tabular}
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\small
+\item Targets: CNN, MLP, ResNet-18 + linear probe, logistic regression, RBF-SVM
+\item A \alert{seed fixes the architecture}: it draws the target's hyperparameters, so one
+  seed = one architecture across all mappings and $\rho$
+\item \alert{Dev seeds 0--15} train and tune the detector; \alert{seeds 16--19} are a
+  locked test set of unseen architectures
+\item Trained on the IIIT Ada cluster (SLURM, 4 GPUs + CPU workers)
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{ALGORITHMS AND MODELS}
+
+\begin{frame}{Target models}
+\centering\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+target & input & model & loss / training \\
+\midrule
+CNN          & standardised pixels  & 2--3 conv blocks + FC   & cross-entropy, AdamW \\
+MLP          & standardised pixels  & 1--3 hidden layers      & cross-entropy, AdamW \\
+ResNet-18    & NN-upsampled pixels  & frozen backbone + linear & cross-entropy, AdamW \\
+log. regression & HOG + hist. / raw & multinomial LR          & cross-entropy + L2 \\
+SVM          & HOG + hist. / raw    & Nystr\"om RBF + linear SVM & hinge + L2 \\
+\bottomrule
+\end{tabular}
+\vskip14pt
+\raggedright
+\begin{itemize}\small
+\item Inputs: colour family HOG + colour histogram, LSB family raw pixels; neural targets
+  stop early on validation accuracy
+\item Every target is wrapped to the same interface: \texttt{uint8} image in, 5 class
+  probabilities out, so the detector treats them identically
+\item The SVM has no probabilities: its scores go through a softmax with one temperature
+  fitted on the validation set
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Seed $\to$ hyperparameters: neural targets}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{CNN}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+width (first block, doubles) & \{16, 32, 64\} \\
+conv blocks                  & \{2, 3\} \\
+FC hidden size               & \{64, 128, 256\} \\
+dropout                      & \{0, 0.25\} \\
+learning rate                & log-unif. 3e-4 -- 3e-3 \\
+weight decay                 & \{0, 1e-4\} \\
+batch size                   & \{128, 256\} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{MLP}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+hidden layers   & \{1, 2, 3\} \\
+units per layer & \{256, 512, 1024\} \\
+dropout         & \{0, 0.2\} \\
+learning rate   & log-unif. 3e-4 -- 2e-3 \\
+weight decay    & \{0, 1e-4\} \\
+batch size      & \{128, 256\} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\textbf{ResNet-18 + linear}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+input size (NN upsample) & \{112, 224\} \\
+learning rate            & log-unif. 1e-3 -- 1e-2 \\
+weight decay             & log-unif. 1e-5 -- 1e-3 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vskip10pt
+{\scriptsize fixed: input standardisation, max 15 epochs, patience 3 (CNN/MLP); frozen
+backbone, batch 256, max 30 epochs, patience 5 (ResNet)}
+\end{frame}
+
+\begin{frame}{Seed $\to$ hyperparameters: classical targets}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{Logistic regression}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+C (inverse L2 strength)        & log-unif. 0.01 -- 10 \\
+colour: HOG cell size          & \{4, 7\} px \\
+colour: HOG orientations       & \{9, 12\} \\
+colour: hist. bins per channel & \{4, 8\} (64 / 512 joint) \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{RBF-SVM}\\[2pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Nystr\"om components & \{500, 1000\} \\
+gamma\_scale ($\gamma$ = scale / \#features) & log-unif. 0.3 -- 3 \\
+C                    & log-unif. 0.1 -- 10 \\
+colour: HOG / histogram & as for LR \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vskip14pt
+\raggedright
+\begin{itemize}\small
+\item LSB family: both use the \alert{raw pixels} (HOG cannot see a one-bit change)
+\item Features are standardised before the model (StandardScaler)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Feature engineering for the classical targets}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{tbox}{> HOG: shape}
+\small
+Histogram of oriented gradients on the per-pixel channel maximum, so it describes the
+stroke \emph{shape} independent of its colour. Cell size 4 or 7 px, 9 or 12 orientation
+bins.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}{> colour histogram: colour}
+\small
+Each RGB channel binned into 4 (or 8) bins, combined into one joint bin
+\[ \text{bin} = (r\cdot 4 + g)\cdot 4 + b \in [0, 63] \]
+\alert{Black pixels are ignored}: the background would otherwise dominate.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip12pt
+\begin{ibox}
+feature vector = [ HOG \,|\, colour histogram ] $\to$ StandardScaler $\to$ LR or SVM
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Probes: three tiers of what the auditor knows}
+\centering\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+tier & probe type & colour family & LSB family \\
+\midrule
+0 nothing & noise        & \multicolumn{2}{l}{uniform random RGB values (so also random LSBs)} \\
+          & mnist        & \multicolumn{2}{l}{clean grey validation digits, no cue} \\
+          & smooth       & \multicolumn{2}{l}{smooth random colour fields (4$\times$4 or 7$\times$7 grid, upsampled)} \\
+          & mnist\_noisy & \multicolumn{2}{l}{digits + independent $\pm$2 / 4 / 8 noise per pixel and channel} \\
+\midrule
+1 cue type & rand\_tint / rand\_lsb & digit in a random colour & digit with a random bit-plane \\
+\midrule
+2 the cues & cued         & \multicolumn{2}{l}{digit rendered with the family's real cue} \\
+           & cue\_only    & real colour on a shape, no digit & real pattern on plain grey \\
+           & cue\_partial & \multicolumn{2}{l}{real cue at 25\,\% / 50\,\% strength} \\
+\bottomrule
+\end{tabular}
+\vskip12pt
+\raggedright
+\begin{itemize}\small
+\item 64 fixed probes per type, same for every model, drawn from validation images only
+\item Tier 0 is the honest setting: an auditor who knows \alert{nothing} about the shortcut
+\item Tiers 1--2 measure how much cue knowledge helps (tier 2 = reference)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Probe examples (colour family)}
+\centering
+\includegraphics[height=0.78\textheight]{examples_colour.png}
+\end{frame}
+
+\begin{frame}{Descriptor and the entropy control}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\small
+\item Each target answers every probe with \texttt{predict\_log\_proba}: a $64\times5$
+  block per probe type
+\item Blocks are flattened and concatenated: colour tier 0 = $4\times64\times5$ =
+  \alert{1,280 numbers per model}
+\item Three variants of the same outputs:
+  \begin{itemize}
+  \item \texttt{logp}: the log-probabilities
+  \item \texttt{centred}: minus each probe's mean (logits up to a constant)
+  \item \texttt{entropy}: one number per probe, $H = -\sum_c p_c \log p_c$
+  \end{itemize}
+\item Descriptors cached once per model (one GPU job, a few minutes per family)
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}{> why the entropy control}
+\small
+A detector can look good just by reading \emph{how confident} a model is on odd inputs.
+Entropy keeps only that. The same heads are trained on it; the full descriptor must
+\alert{beat} it, or the result counts as negative (proposal; ProbeGen reports a learned-probe
+pipeline that mostly recovered entropy).
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Meta-classifiers}
+\centering\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+head & mapping (4 classes) & reliance (a number) & tuning grid \\
+\midrule
+linear     & logistic regression     & ridge regression         & C: 11 values; alpha: 13 values \\
+MLP        & 1 hidden ReLU + softmax & 1 hidden ReLU + linear   & hidden \{64,128,256\} $\times$ L2 (5): 15 \\
+forest     & RF classifier, 300 trees & RF regressor, 300 trees & features/split (3) $\times$ leaf (3): 9 \\
+multi-task & \multicolumn{2}{l}{one shared hidden layer $\to$ softmax + linear output} & hidden $\times$ decay $\times$ $\lambda$: 27 \\
+\bottomrule
+\end{tabular}
+\vskip12pt
+\raggedright
+\begin{itemize}\small
+\item Losses: cross-entropy (mapping), squared error (reliance); multi-task:
+  cross-entropy $+\ \lambda\cdot$ squared error on standardised reliance
+\item All inputs standardised; reliance predictions clipped to the training range
+\item Tuning score: accuracy for mapping, \alert{Spearman} for reliance (we care about
+  ranking models), their mean for multi-task
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Evaluation protocol}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{tbox}{> nested cross-validation (dev seeds 0--15)}
+\small
+\begin{itemize}
+\item \textbf{outer}: leave-one-seed-out, 16 folds; every prediction is for an
+  \alert{architecture never seen} in training
+\item \textbf{inner}: hyperparameters tuned on the training fold only; leave-one-seed-out
+  (linear) or 4 seed-grouped folds (MLP, forest, multi-task)
+\end{itemize}
+\end{tbox}
+\vskip6pt
+\begin{ibox}
+seeds 16--19: locked test set, scored once at the very end
+\end{ibox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{itemize}\small
+\item Mapping: accuracy (chance 0.25)
+\item Reliance: Spearman, R$^2$, MAE, and \alert{within-$\rho$ Spearman}
+  \begin{itemize}
+  \item reliance rises with $\rho$, so a detector that only guessed $\rho$ would rank well
+  \item within-$\rho$ ranks models trained at the \emph{same} $\rho$
+  \end{itemize}
+\item Main grid only; $\rho = 1.0$ analysed separately
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{RESULTS}
+
+\begin{frame}{Dev experiment 1: each probe type alone}
+\centering\scriptsize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+tier & probe type & colour mapping & colour reliance & LSB mapping & LSB reliance \\
+\midrule
+0 & noise        & 0.43 (0.33) & 0.13 (0.24) & 0.80 (0.42) & 0.68 (0.62) \\
+0 & mnist        & 0.77 (0.60) & 0.79 (0.74) & 0.63 (0.56) & 0.92 (0.91) \\
+0 & smooth       & 0.56 (0.35) & 0.25 (0.29) & 0.81 (0.43) & 0.72 (0.66) \\
+0 & mnist\_noisy & 0.67 (0.47) & 0.62 (0.64) & \textbf{0.97} (0.85) & 0.93 (0.90) \\
+1 & rand\_tint / rand\_lsb & 1.00 (0.94) & 0.86 (0.80) & 0.93 (0.71) & 0.94 (0.92) \\
+2 & cued         & 1.00 (0.98) & \textbf{0.93} (0.74) & 1.00 (0.97) & 0.96 (0.91) \\
+2 & cue\_only    & 1.00 (0.94) & 0.77 (0.54) & 0.83 (0.55) & 0.76 (0.73) \\
+2 & cue\_partial & 0.96 (0.77) & 0.80 (0.77) & 1.00 (0.90) & 0.94 (0.93) \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+{\scriptsize MLP head, logp descriptor (entropy control in brackets); reliance = within-$\rho$
+Spearman; dev seeds, leave-one-seed-out.}
+\vskip6pt
+\raggedright
+\begin{itemize}\small
+\item Mapping beats entropy for \alert{every} type, even pure noise
+\item Random noise reads the LSB mapping (0.80) far better than the colour one (0.43)
+\item Reliance clearly beats entropy only with the real cue (cued, cue\_only)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Dev experiment 2: tiers and cumulative tiers}
+\centering\scriptsize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+probes & head & colour mapping & colour reliance & LSB mapping & LSB reliance \\
+\midrule
+tier 0 & linear     & 0.73 & 0.72 (0.78) & 0.98 & 0.89 (0.90) \\
+tier 0 & MLP        & 0.78 & 0.78 (0.73) & 0.98 & 0.94 (0.91) \\
+tier 0 & forest     & 0.72 & \textbf{0.84} (0.82) & 0.97 & \textbf{0.95} (0.94) \\
+tier 0 & multi-task & \textbf{0.79} & 0.74 (0.69) & 0.98 & 0.92 (0.92) \\
+\midrule
+tier 1     & MLP & 1.00 & 0.86 (0.80) & 0.93 & 0.94 (0.92) \\
+tier 2     & MLP & 1.00 & \textbf{0.94} (0.87) & 1.00 & 0.96 (0.95) \\
+tier 0+1   & MLP & 1.00 & 0.87 (0.80) & 0.98 & 0.94 (0.93) \\
+tier 0+1+2 & MLP & 1.00 & 0.79 (0.87) & 1.00 & 0.96 (0.95) \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\raggedright
+\begin{itemize}\small
+\item Tier-0 mapping: colour 0.72--0.79, LSB 0.97--0.98 (chance 0.25); knowing the cue
+  \emph{type} (tier 1) solves colour
+\item Tier-0 reliance stays within $\sim$0.05 of entropy (linear head below it): without
+  cue knowledge the reliance signal is mostly confidence
+\item More probes is not always better: all tiers (2,560 features) hurts the MLP
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Final evaluation on the locked test set}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{tbox}{> protocol}
+\small
+\begin{enumerate}
+\item per family and head: pick hyperparameters by leave-one-seed-out CV on dev seeds,
+  using tier 0 + logp only
+\item fix them; refit on all 1,600 dev models for every tier $\times$ variant (only the
+  input size changes)
+\item predict the 400 test models (4 unseen architectures) \alert{once}
+\end{enumerate}
+\end{tbox}
+{\scriptsize tuning 63 min, scoring 3 min (38 CPUs)}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering\scriptsize
+\textbf{chosen hyperparameters}\\[3pt]
+\begin{tabular}{@{}lll@{}}
+\toprule
+head & colour & LSB \\
+\midrule
+logistic  & C = 0.32 & C = 0.03 \\
+ridge     & alpha = 316 & alpha = 316 \\
+MLP clf.  & 64 units, L2 0.01 & 64 units, L2 0.01 \\
+MLP reg.  & 64 units, L2 10 & 64 units, L2 10 \\
+RF clf.   & 0.3 feat., leaf 5 & sqrt, leaf 1 \\
+RF reg.   & 0.1 feat., leaf 1 & 0.1 feat., leaf 1 \\
+multi-task & 64, decay 1e-3, $\lambda$ 1 & 64, decay 1e-3, $\lambda$ 3 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Test results (seeds 16--19)}
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+tier & head & colour mapping & colour reliance & LSB mapping & LSB reliance \\
+\midrule
+0 & linear & \textbf{0.81} {\tiny[0.74, 0.86]} (0.52) & 0.68 {\tiny[0.56, 0.74]} (0.69) & \textbf{0.99} {\tiny[0.98, 1.00]} (0.74) & 0.80$^{-}$ {\tiny[0.70, 0.87]} (0.89) \\
+0 & MLP & \textbf{0.84} {\tiny[0.80, 0.88]} (0.66) & 0.76 {\tiny[0.62, 0.85]} (0.70) & \textbf{0.97} {\tiny[0.94, 0.99]} (0.79) & 0.86 {\tiny[0.75, 0.93]} (0.89) \\
+0 & forest & 0.81 {\tiny[0.76, 0.85]} (0.79) & \textbf{0.78} {\tiny[0.59, 0.91]} (0.75) & \textbf{0.97} {\tiny[0.92, 1.00]} (0.81) & 0.92 {\tiny[0.86, 0.94]} (0.89) \\
+0 & multi-task & \textbf{0.86} {\tiny[0.82, 0.90]} (0.68) & 0.75 {\tiny[0.62, 0.84]} (0.64) & \textbf{1.00} {\tiny[0.99, 1.00]} (0.75) & 0.83 {\tiny[0.72, 0.92]} (0.86) \\
+\midrule
+1 & linear & \textbf{1.00} {\tiny[1.00, 1.00]} (0.96) & \textbf{0.80} {\tiny[0.71, 0.85]} (0.70) & \textbf{0.92} {\tiny[0.87, 0.95]} (0.56) & 0.81 {\tiny[0.74, 0.89]} (0.87) \\
+1 & MLP & \textbf{1.00} {\tiny[1.00, 1.00]} (0.96) & \textbf{0.89} {\tiny[0.81, 0.94]} (0.76) & \textbf{0.94} {\tiny[0.90, 0.97]} (0.64) & 0.88 {\tiny[0.79, 0.95]} (0.87) \\
+1 & forest & 1.00 {\tiny[0.99, 1.00]} (0.99) & \textbf{0.88} {\tiny[0.78, 0.95]} (0.84) & \textbf{0.79} {\tiny[0.73, 0.83]} (0.69) & \textbf{0.92} {\tiny[0.86, 0.94]} (0.88) \\
+1 & multi-task & \textbf{1.00} {\tiny[1.00, 1.00]} (0.97) & \textbf{0.91} {\tiny[0.85, 0.94]} (0.77) & \textbf{0.96} {\tiny[0.93, 0.98]} (0.66) & 0.83 {\tiny[0.73, 0.91]} (0.86) \\
+\midrule
+2 & linear & 1.00 {\tiny[1.00, 1.00]} (1.00) & \textbf{0.85} {\tiny[0.77, 0.90]} (0.75) & \textbf{1.00} {\tiny[1.00, 1.00]} (0.93) & 0.80 {\tiny[0.73, 0.89]} (0.87) \\
+2 & MLP & 1.00 {\tiny[1.00, 1.00]} (1.00) & \textbf{0.93} {\tiny[0.88, 0.95]} (0.88) & \textbf{1.00} {\tiny[1.00, 1.00]} (0.94) & 0.90 {\tiny[0.80, 0.96]} (0.90) \\
+2 & forest & 1.00 {\tiny[1.00, 1.00]} (1.00) & \textbf{0.92} {\tiny[0.86, 0.96]} (0.86) & \textbf{1.00} {\tiny[1.00, 1.00]} (0.95) & \textbf{0.94} {\tiny[0.89, 0.97]} (0.92) \\
+2 & multi-task & 1.00 {\tiny[1.00, 1.00]} (0.99) & \textbf{0.94} {\tiny[0.88, 0.95]} (0.83) & \textbf{1.00} {\tiny[1.00, 1.00]} (0.93) & 0.87 {\tiny[0.75, 0.95]} (0.90) \\
+\bottomrule
+\end{tabular}
+\vskip6pt
+{\scriptsize logp score [95\,\% two-stage seed bootstrap] (entropy control). \textbf{bold}:
+logp significantly above entropy; $^{-}$: significantly below. Reliance = within-$\rho$ Spearman.}
+\end{frame}
+
+\begin{frame}{Full descriptor vs entropy control}
+\centering
+\includegraphics[height=0.78\textheight]{tiers.png}
+\end{frame}
+
+\begin{frame}{Predicted vs true reliance}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.78\textheight]{reliance_scatter.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\small
+\item MLP regressor, 400 test models per family
+\item Points follow $y = x$, but part of that is $\rho$ (dark = high $\rho$)
+\item Colour tier 2 is much tighter than tier 0: the real cue probes add information
+\item LSB rows at 0 and 0.8: predictions clipped to the training range
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{By target model class}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.78\textheight]{by_target.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\small
+\item Detector works across \alert{all five} model classes, neural and classical
+\item Hardest: colour \emph{logistic-regression} targets without cue knowledge
+  (0.45--0.60)
+\item LSB ResNet: reliance ranking is noise ($-0.41$ to $0.78$), because ResNet barely
+  uses the LSB cue (reliance $\approx 0$)
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the results say}
+\begin{enumerate}\small
+\item \alert{Shortcut identity is recoverable without knowing the cue}: tier 0 gives colour
+  0.81--0.86 and LSB 0.97--1.00 on unseen architectures, above chance and above the
+  entropy control. The proposal's success criterion is met for both families.
+\item \alert{Reliance beyond confidence needs cue knowledge}, and only works for colour:
+  from tier 1 every colour head beats entropy (+0.04 to +0.15); for LSB only the forest
+  does (+0.03).
+\item Random probes already saturate LSB mapping, against our expectation; the headroom is
+  colour mapping at tier 0 and reliance beyond entropy.
+\item Linear head is significantly worst on reliance; MLP / forest / multi-task mostly tie.
+\item Test results agree with dev cross-validation.
+\end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{CHALLENGES}
+
+\begin{frame}{Challenges and how we addressed them}
+\centering\scriptsize
+\begin{tabular}{@{}p{0.42\textwidth}p{0.52\textwidth}@{}}
+\toprule
+challenge & what we did \\
+\midrule
+Models learn the digit shape and ignore the cue unless it is very strong
+  & Swept $\rho$ in a pilot; zoo uses $\rho \in [0.95, 1]$ where reliance spreads evenly \\
+CNN without standardisation could not see LSB (0.35)
+  & Input standardisation: a one-bit change becomes a usable signal \\
+LSB is a one-bit signal that resizing or augmentation destroys
+  & No augmentation, no blur; fp32/fp16 only; nearest-neighbour upsampling for ResNet \\
+ResNet only partly sees LSB (0.41); its reliance stays $\approx 0$
+  & Kept as is: a realistic model class that ignores the cue \\
+HOG cannot see LSB
+  & LSB classical targets use raw pixels; HOG-LR kept as a negative control (0.30) \\
+Black background dominates the colour histogram
+  & Histogram over stroke pixels only \\
+SVM has no class probabilities, but the detector needs log-probabilities
+  & Softmax of SVM scores with a temperature fitted on validation data \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Challenges in the detector stage}
+\centering\scriptsize
+\begin{tabular}{@{}p{0.42\textwidth}p{0.52\textwidth}@{}}
+\toprule
+challenge & what we did \\
+\midrule
+Leave-one-seed-out tuning inside leave-one-seed-out CV: $\sim$35 min per MLP setting
+  & 4 seed-grouped inner folds for MLP / forest / multi-task ($\sim$8.5 min) \\
+Experiments ran 8--14 h, about 4$\times$ our estimate
+  & Chained 40-CPU SLURM jobs with 2-day limits on the Ada cluster \\
+Descriptor cache is not safe for parallel writers
+  & One GPU job fills it; detector jobs only read it \\
+Logistic-regression targets gave $\log 0 = -\infty$ log-probabilities
+  & Use the models' own \texttt{predict\_log\_proba} (always finite) \\
+Entropy of very confident models ($\sim$10$^{-30}$) blew up the standard scaler
+  & Floor the standard deviation at $10^{-3}$ \\
+Reliance tracks $\rho$, so overall Spearman flatters the detector
+  & Report within-$\rho$ Spearman as the main reliance metric \\
+Only 4 test architectures; easy to over-use the test set
+  & Seeds locked from the start, scored once (script refuses a re-run); two-stage seed
+    bootstrap for confidence intervals \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ============================================================
+\section{REMAINING WORK}
+
+\begin{frame}{Remaining work and expected outcomes}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{tbox}{> done}
+\small
+\inv{ok} random-probe meta-classifiers, 4 heads\\
+\inv{ok} dev experiments: types, tiers, cumulative\\
+\inv{ok} final test + confidence intervals
+\end{tbox}
+\vskip8pt
+\begin{tbox}{> todo}
+\small
+\begin{enumerate}
+\item \emph{learned} probes (deep linear generator, ProbeGen) vs random
+\item cross-paradigm transfer: neural-trained detector on classical targets
+\item held-out cue family
+\item probe-count sweep ($k$ = 8 \dots 128)
+\item fresh test seeds 20--23 for new methods
+\item report and video
+\end{enumerate}
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}{> expected outcomes}
+\small
+\begin{itemize}
+\item Learned probes should help most on \alert{colour mapping at tier 0} (0.81--0.86,
+  while tier 1 reaches 1.00)
+\item Little room on LSB mapping (already $\approx$ 1.0)
+\item Reliance beyond entropy: uncertain; even the real LSB cues did not beat it
+\end{itemize}
+\end{tbox}
+\vskip8pt
+{\scriptsize Open issue: HOG targets and the one-bit LSB cue are not differentiable
+$\Rightarrow$ learn probes on the neural targets, then test transfer.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\terminalscreen{\$ talk -{}-questions}{QUESTIONS?}{Kaushik Yadala \quad\&\quad Abdul Ahad Shoeb}
+
+\appendix
+\section*{BACKUP}
+
+\begin{frame}{Backup: full $\rho$ sweep}
+\centering
+\includegraphics[width=0.92\textwidth]{reliance_vs_rho.png}
+\vskip2pt
+{\small Reliance vs $\rho$ over the whole range (pilot, 3 seeds per point).}
+\end{frame}
+
+\end{document}

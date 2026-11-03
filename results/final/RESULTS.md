@@ -9,8 +9,9 @@ regression, RBF-SVM × colour / LSB cue × 4 mappings × ρ ∈ {0.95, 0.98, 0.9
 separately) × 20 seeds; a seed fixes each target's architecture/hyperparameters. Probes: 64 fixed images per
 type, in three tiers of what the auditor knows: **tier 0** nothing (noise, digits, smooth fields, noisy
 digits), **tier 1** the cue *type* (random tints / random bit-planes), **tier 2** the cues themselves.
-Descriptor = log-probabilities on all probes (`logp`); **control** = per-probe entropy only. Heads: logistic +
-ridge (`lr`), MLP classifier + regressor (`mlp`), random forests (`rf`), one multi-task MLP (`mtl`).
+Descriptor = log-probabilities on all probes (`logp`); **control** = per-probe entropy only. Heads (mapping model + reliance model): `lr` = logistic regression + ridge
+regression; `mlp` = MLP classifier + MLP regressor; `rf` = RF classifier + RF regressor (separate models
+per task); `mtl` = one multi-task MLP predicting both.
 Hyperparameters chosen once per head by leave-one-seed-out CV on dev seeds 0–15 (tier 0, logp), then fixed;
 every setting refitted on all 1,600 dev models per family and scored **once** on the locked seeds 16–19
 (400 models per family, 4 unseen architectures).
@@ -54,7 +55,7 @@ interval entirely above / below 0. Reliance = within-ρ Spearman (ranking models
 6. Test results agree with dev cross-validation (same orderings; colour tier-0 mapping 0.72–0.79 on dev).
 
 **Figures** (`results/final/figures/`): `tiers.png` logp vs entropy with intervals;
-`reliance_scatter.png` predicted vs true reliance (MLP); `by_target.png` per target class.
+`reliance_scatter.png` predicted vs true reliance (MLP regressor); `by_target.png` per target class.
 
 ![tiers](figures/tiers.png)
 

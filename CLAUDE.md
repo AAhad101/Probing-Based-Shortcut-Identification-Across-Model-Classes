@@ -143,6 +143,9 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-03 · mac** — Mid-eval slides `presentation/midterm.tex` (terminal theme, XeLaTeX, 31
+  frames): progress doc + probes, protocol, dev experiments, final test + CIs, challenges,
+  remaining work. Not compiled (no TeX on the Mac); compile on Overleaf.
 - **2026-10-31 · mac** — CIs + figures + one-page summary: `detector/bootstrap.py` (two-stage seed
   bootstrap), `scripts/final_report.py` → `results/final/{bootstrap_*.csv, figures/, RESULTS.md}`;
   rng key 40. 120 tests pass. No refit, test seeds not re-scored.
