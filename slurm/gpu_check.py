@@ -34,6 +34,11 @@ def driver_check() -> bool:
     ver = ctypes.c_int()
     cuda.cuDriverGetVersion(ctypes.byref(ver))
     print(f"driver API: {n.value} device(s), CUDA driver version {ver.value // 1000}.{ver.value % 1000 // 10}")
+    for i in range(n.value):
+        dev, bus = ctypes.c_int(), ctypes.create_string_buffer(32)
+        cuda.cuDeviceGet(ctypes.byref(dev), i)
+        cuda.cuDeviceGetPCIBusId(bus, 32, dev)
+        print(f"  CUDA device {i} = PCI {bus.value.decode()}")
     return n.value > 0
 
 
@@ -55,8 +60,25 @@ def torch_check() -> bool:
     return True
 
 
+def device_access() -> None:
+    """Which /dev/nvidia* files this job may open (Slurm's device cgroup decides)."""
+    import glob
+    res = []
+    for path in sorted(glob.glob("/dev/nvidia*")):
+        if os.path.isdir(path):
+            continue
+        try:
+            os.close(os.open(path, os.O_RDWR))
+            res.append(f"{os.path.basename(path)}=ok")
+        except OSError as e:
+            res.append(f"{os.path.basename(path)}=DENIED({e.errno})")
+    print("open() test:", " ".join(res) or "(no /dev/nvidia* files)")
+
+
 def main() -> int:
-    print(f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', 'unset')}")
+    print(f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', 'unset')} "
+          f"SLURM_JOB_GPUS={os.environ.get('SLURM_JOB_GPUS', 'unset')}")
+    device_access()
     ok = driver_check()
     ok = torch_check() and ok
     print("GPU CHECK:", "OK" if ok else "FAILED")

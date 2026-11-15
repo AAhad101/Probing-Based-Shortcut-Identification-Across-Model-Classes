@@ -43,6 +43,7 @@ gpu_diagnostics() {
     echo "-- nvidia-smi"
     nvidia-smi --query-gpu=index,name,driver_version,compute_mode,persistence_mode,memory.used,memory.total \
         --format=csv 2>&1 || true
+    nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv,noheader 2>&1 || true
     nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv 2>&1 || true
     echo "-- driver"
     head -1 /proc/driver/nvidia/version 2>&1 || true
