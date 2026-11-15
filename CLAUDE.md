@@ -143,6 +143,13 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-16 · mac** — Analysed whole-node timing pilot (job 82277, gnode090, driver 570): all 4
+  GPUs OK, 4.8 s/epoch at LIMIT=200, 8-14 min per run incl. full comparison. Full-run estimate
+  ~35-50 min per run, ~50 min for all 4 on one node. Cloud Run also verified (RTX PRO 6000 GPU
+  check OK, `cloud/README.md`). User decided 2026-11-16: 24 learned-probe runs = 4 main (k=64) + init seeds 1,2 + `--quantise none`
+  + k=16/128 (all ablations, fixed before seeds 20-23), list in `configs/learned_runs/all.txt`;
+  `learn_probes_node.sbatch` now takes `RUNS=<file>` (family variant k tag [extra args]), runs 4 at a
+  time and skips finished runs. Next: `RUNS=configs/learned_runs/all.txt sbatch slurm/learn_probes_node.sbatch`.
 - **2026-11-15 · mac** — Timing pilot job 81808 ran on CPU: torch reported "CUDA unknown error" on
   gnode069 although nvidia-smi saw the 2080 Ti (1 epoch / 120 models = 269 s; ResNet descriptors
   ~12 s/model). `env.sh:gpu_diagnostics` + `slurm/gpu_check.py` (nvidia-smi, device files, ulimits, cgroup, raw cuInit code, torch init) run at the start of `learn_probes.sbatch` and `test.sbatch`; the job exits 3 when CUDA is unusable (`GPU_ONLY=1 sbatch slurm/test.sbatch` = check only). Jobs 82235 (gnode066) / 82257 (gnode076), driver 595.99: the job can't reach the GPU Slurm assigns (cuInit 999 / 100); gnode050 (driver 570) works. New `slurm/learn_probes_node.sbatch`: whole node (4 GPUs), tests each GPU, runs the 4 configs in parallel on the working ones (not yet run; scheduler loop untested locally, Mac bash is 3.2). Resubmit with

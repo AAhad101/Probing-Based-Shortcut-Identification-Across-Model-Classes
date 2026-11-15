@@ -10,6 +10,8 @@
 #   GPU_ONLY=1 sbatch slurm/learn_probes_node.sbatch                   # steps 1-2 only (~2 min)
 #   EPOCHS=1 LIMIT=200 sbatch slurm/learn_probes_node.sbatch           # timing pilot, all 4 configs
 #   CONFIGS="colour:generator lsb:generator" sbatch slurm/learn_probes_node.sbatch
+#   RUNS=configs/learned_runs/extras.txt sbatch slurm/learn_probes_node.sbatch   # any list, 4 at a time
+# Finished runs (eval_s16-19/results.csv exists) are skipped, so resubmitting resumes (FORCE=1: redo).
 # Per-run output: logs/slurm/learn-<job>-<family>_<variant>.txt; results as learn_probes.sbatch.
 #SBATCH --job-name=sp-learn-node
 #SBATCH -A research
@@ -26,10 +28,21 @@
 
 source slurm/env.sh
 K="${K:-64}"
-read -r -a CONFIGS <<< "${CONFIGS:-colour:generator colour:direct lsb:generator lsb:direct}"
+# Run list: one run per line "family variant k tag [extra learn_probes.py args]" ("-" = no tag),
+# from the file $RUNS (e.g. configs/learned_runs/extras.txt), else the 4 $CONFIGS at k=$K.
+RUN_LINES=()
+if [ -n "${RUNS:-}" ]; then
+    while read -r line || [ -n "$line" ]; do
+        line="${line%%#*}"
+        [ -n "${line// /}" ] && RUN_LINES+=("$line")
+    done < "$RUNS"
+else
+    read -r -a CONFIGS <<< "${CONFIGS:-colour:generator colour:direct lsb:generator lsb:direct}"
+    for c in "${CONFIGS[@]}"; do RUN_LINES+=("${c%%:*} ${c##*:} $K -"); done
+fi
 IFS=',' read -r -a JOB_GPUS <<< "${CUDA_VISIBLE_DEVICES:-}"
 
-log_start "Learned probes, whole node: ${CONFIGS[*]} / k=$K" "slurm/learn_probes_node.sbatch"
+log_start "Learned probes, whole node: ${RUNS:-${#RUN_LINES[@]} runs}" "slurm/learn_probes_node.sbatch"
 set +e
 {
     # 1. the whole job's view
@@ -51,26 +64,42 @@ set +e
     declare -A PID_GPU PID_NAME
     FREE=("${GOOD[@]}")
     FAILED=()
-    start_run() {  # $1 = family:variant, $2 = GPU
-        local family="${1%%:*}" variant="${1##*:}" name out logf
-        name="${family}_${variant}"
-        out="results/learned/${name}_k${K}"
+    start_run() {  # $1 = run line "family variant k tag [extra]", $2 = GPU
+        local family variant k tag extra name out logf
+        read -r family variant k tag extra <<< "$1"
+        name="${family}_${variant}_k${k}"
+        [ "$tag" != "-" ] && name="${name}_${tag}"
+        out="results/learned/${name}"
         [ "${LIMIT:-0}" != 0 ] && out="${out}_limit${LIMIT}"
         logf="logs/slurm/learn-${JOB_ID}-${name}.txt"
-        echo "== $(date '+%H:%M:%S') start $name on GPU $2 -> $out (log $logf)"
+        echo "== $(date '+%H:%M:%S') start $name on GPU $2 -> $out ${extra:+(extra: $extra) }(log $logf)"
         (
             export CUDA_VISIBLE_DEVICES="$2"
-            "$PY" scripts/learn_probes.py --family "$family" --variant "$variant" --k "$K" \
-                --epochs "${EPOCHS:-50}" --limit "${LIMIT:-0}" --out "$out" &&
+            # shellcheck disable=SC2086
+            "$PY" scripts/learn_probes.py --family "$family" --variant "$variant" --k "$k" \
+                --epochs "${EPOCHS:-50}" --limit "${LIMIT:-0}" --out "$out" $extra &&
             "$PY" scripts/eval_learned.py --run "$out" --force
         ) > "$logf" 2>&1 &
         PID_GPU[$!]="$2"
         PID_NAME[$!]="$name"
     }
+    # skip runs that already finished (resubmitting resumes); FORCE=1 reruns everything
+    TODO=()
+    for line in "${RUN_LINES[@]}"; do
+        read -r f v k t _ <<< "$line"
+        n="${f}_${v}_k${k}"; [ "$t" != "-" ] && n="${n}_${t}"
+        d="results/learned/${n}"; [ "${LIMIT:-0}" != 0 ] && d="${d}_limit${LIMIT}"
+        if [ "${FORCE:-0}" != 1 ] && [ -f "$d/eval_s16-19/results.csv" ]; then
+            echo "== skip $n (done: $d/eval_s16-19/results.csv)"
+        else
+            TODO+=("$line")
+        fi
+    done
+    echo "== ${#TODO[@]} run(s) to do on ${#GOOD[@]} GPU(s)"
     next=0
-    while [ "$next" -lt "${#CONFIGS[@]}" ] || [ "${#PID_GPU[@]}" -gt 0 ]; do
-        while [ "$next" -lt "${#CONFIGS[@]}" ] && [ "${#FREE[@]}" -gt 0 ]; do
-            start_run "${CONFIGS[$next]}" "${FREE[0]}"
+    while [ "$next" -lt "${#TODO[@]}" ] || [ "${#PID_GPU[@]}" -gt 0 ]; do
+        while [ "$next" -lt "${#TODO[@]}" ] && [ "${#FREE[@]}" -gt 0 ]; do
+            start_run "${TODO[$next]}" "${FREE[0]}"
             FREE=("${FREE[@]:1}")
             next=$((next + 1))
         done
@@ -94,6 +123,6 @@ set +e
 STATUS=${PIPESTATUS[0]}
 set -e
 log_end "$STATUS"
-progress_row "Learned probes, whole node: ${CONFIGS[*]} / k=$K" \
+progress_row "Learned probes, whole node: ${RUNS:-${#RUN_LINES[@]} runs}" \
     "$([ "$STATUS" -eq 0 ] && echo done || echo "exit $STATUS")" "val seeds 16-19" "results/learned/*/eval_s16-19/summary.md"
 exit "$STATUS"

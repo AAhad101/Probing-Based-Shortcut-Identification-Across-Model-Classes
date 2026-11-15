@@ -348,6 +348,22 @@ Interpretation:
   target ≥ 0.62 colour, ≥ 0.89 LSB. ResNet LSB reliance ranks are noise (reliance ≈ 0).
 - Run time 14 h per job (≈ 4× the estimate). No error bars yet.
 
+## Learned-probe timing pilot (job 82277, gnode090, 2026-11-15)
+
+Whole-node job, 4 configs in parallel (EPOCHS=1, LIMIT=200 training/validation models), all four
+GPUs OK (driver 570.211 node; the single-GPU failures were on driver-595 nodes, see CLAUDE.md).
+- 1 epoch = 4.7-4.8 s on a 2080 Ti (120 colour / 200 LSB differentiable models + validation).
+- Whole run incl. loading + full comparison (2,000 models x 7 probe sets x 4 heads x 2 variants):
+  8 min (LSB), 14 min (colour; slower because the HOG lr/svm compute HOG on every probe set).
+- Learned probes after 1 epoch are far below random probes (colour mapping 0.31-0.42 vs 0.67-0.81;
+  LSB 0.62-0.73 vs 0.96-0.99): expected, the probes have barely moved from their initialisation
+  (near-grey for the generator). Not a result, only a check that the pipeline runs.
+- Estimate for the full runs (k = 64, 50 epochs max, all training models): ~30-40 s/epoch ->
+  <= 25-35 min training + ~3 min loading + 8-14 min comparison = ~35-50 min per run; the 4 runs in
+  parallel on one node ~50 min.
+- Decided next (user, 2026-11-16): 24 runs in `configs/learned_runs/all.txt` — 4 main + probe-init
+  seeds 1, 2 + no quantisation + k = 16 / 128. Estimate ~4.5-5.5 h on one whole node (6 rounds of 4).
+
 ## Run history
 
 Every Ada job appends a row here automatically (newest at the bottom).

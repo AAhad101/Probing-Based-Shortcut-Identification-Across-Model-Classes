@@ -386,6 +386,7 @@ FAMILY=colour EPOCHS=1 LIMIT=200 sbatch slurm/learn_probes.sbatch   # timing pil
 FAMILY=colour sbatch slurm/learn_probes.sbatch                      # generator, k = 64
 FAMILY=lsb VARIANT=direct sbatch slurm/learn_probes.sbatch          # ablation
 sbatch slurm/learn_probes_node.sbatch     # all 4 runs on one whole node (GPU_ONLY=1: GPU tests only)
+RUNS=configs/learned_runs/all.txt sbatch slurm/learn_probes_node.sbatch   # the 24 planned runs, 4 at a time (resumes)
 # -> results/learned/<family>_<variant>_k<k>/{probes.npy, history.json, eval_s16-19/summary.md}
 SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch   # clean test zoo
 .venv/bin/python scripts/eval_learned.py --run results/learned/colour_generator_k64 \

@@ -1,0 +1,37 @@
+# Learned-probe runs (user-decided 2026-11-16). One run per line:
+#   family variant k tag [extra learn_probes.py args]      ("-" = no tag)
+# Output: results/learned/<family>_<variant>_k<k>[_<tag>]/. Run with
+#   RUNS=configs/learned_runs/all.txt sbatch slurm/learn_probes_node.sbatch
+# Everything here is fixed before seeds 20-23 are looked at; all but the 4 main runs are ablations.
+
+# main runs (k = 64, probe-init seed 0)
+colour generator 64 -
+colour direct    64 -
+lsb    generator 64 -
+lsb    direct    64 -
+
+# probe-initialisation seeds 1 and 2 (error bars)
+colour generator 64 seed1 --seed 1
+colour direct    64 seed1 --seed 1
+lsb    generator 64 seed1 --seed 1
+lsb    direct    64 seed1 --seed 1
+colour generator 64 seed2 --seed 2
+colour direct    64 seed2 --seed 2
+lsb    generator 64 seed2 --seed 2
+lsb    direct    64 seed2 --seed 2
+
+# no uint8 quantisation during training (probes are still exported and scored as uint8)
+colour generator 64 noquant --quantise none
+colour direct    64 noquant --quantise none
+lsb    generator 64 noquant --quantise none
+lsb    direct    64 noquant --quantise none
+
+# probe count (the random baselines use the same k)
+colour generator 16 -
+colour direct    16 -
+lsb    generator 16 -
+lsb    direct    16 -
+colour generator 128 -
+colour direct    128 -
+lsb    generator 128 -
+lsb    direct    128 -
