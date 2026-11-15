@@ -19,5 +19,6 @@ COPY configs ./configs
 COPY scripts ./scripts
 COPY results/final/chosen_hparams.json ./results/final/chosen_hparams.json
 COPY cloud ./cloud
+COPY slurm/gpu_check.py ./slurm/gpu_check.py
 
 ENTRYPOINT ["bash", "cloud/run_learned.sh"]

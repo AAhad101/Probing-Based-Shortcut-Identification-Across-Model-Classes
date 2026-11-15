@@ -7657,3 +7657,10 @@ written to results/final
 - direct: loss 2.67 → 0.05; validation mapping 0.50 → 1.00; best epoch 3.
 - Pipeline check only: 8 training / 4 validation models, not a result.
 - `uv run pytest -q`: 132 passed.
+
+## 2026-11-15 20:46 IST — Cloud Run GPU check (execution learn-probes-wgl4b, asia-south2)
+
+- command: `gcloud run jobs execute learn-probes --region asia-south2 --tasks 1 --update-env-vars GPU_ONLY=1 --wait`
+- image: built from `Dockerfile` (torch 2.8.0+cu128, Ada pins), job deployed with `gcloud beta run jobs deploy` (GPU tasks > 1 h need beta)
+- result: **GPU CHECK: OK** — NVIDIA RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, capability (12, 0), driver 580.126.20 (CUDA 13.0); cuInit 0; torch matmul on cuda ok; bucket `smai-probes-idk` mounted at /mnt/gcs and writable (empty: zoo not uploaded yet).
+- setup fixes needed first: `roles/run.builder` for the default compute service account (source build 403), `roles/storage.objectAdmin` on the bucket.

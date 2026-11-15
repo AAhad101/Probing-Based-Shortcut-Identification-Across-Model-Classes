@@ -40,6 +40,8 @@ gpu_diagnostics() {
     echo "== GPU diagnostics: $(hostname), job ${SLURM_JOB_ID:-local}, $(date)"
     echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset} SLURM_JOB_GPUS=${SLURM_JOB_GPUS:-unset}" \
          "SLURM_STEP_GPUS=${SLURM_STEP_GPUS:-unset} GPU_DEVICE_ORDINAL=${GPU_DEVICE_ORDINAL:-unset}"
+    echo "-- system: $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME"), kernel $(uname -r)," \
+         "glibc $(getconf GNU_LIBC_VERSION 2>/dev/null | cut -d' ' -f2), $(sinfo --version 2>/dev/null || echo 'slurm ?')"
     echo "-- nvidia-smi"
     nvidia-smi --query-gpu=index,name,driver_version,compute_mode,persistence_mode,memory.used,memory.total \
         --format=csv 2>&1 || true
