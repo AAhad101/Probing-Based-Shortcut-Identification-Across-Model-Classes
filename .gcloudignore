@@ -1,0 +1,22 @@
+# Files NOT uploaded by `gcloud run jobs deploy --source .` (the build only needs code + configs).
+.git
+.gitignore
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+artifacts/
+logs/
+presentation/
+docs/
+tests/
+log.md
+progress.md
+*.pdf
+.DS_Store
+.claude/
+# results: only results/final/chosen_hparams.json is needed
+results/*
+!results/final
+results/final/*
+!results/final/chosen_hparams.json

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Quick check that everything works on a GPU node before the real pilot (~20-40 min).
-#   1. GPU / CUDA sanity check
+#   1. GPU / CUDA diagnostics (stops here if CUDA is unusable; GPU_ONLY=1 sbatch ... stops here anyway)
 #   2. unit tests on the GPU node
 #   3. a tiny *parallel* pilot run: LSB, LR + CNN variants, one seed (4 models, full data)
-# Submit from the project root:   sbatch slurm/test.sbatch
+# Submit from the project root:   sbatch slurm/test.sbatch      (GPU check only, ~1 min: GPU_ONLY=1 sbatch slurm/test.sbatch)
 #SBATCH --job-name=sp-test
 #SBATCH -A research
 #SBATCH --qos=medium
@@ -21,16 +21,12 @@ log_start "Ada test job" "slurm/test.sbatch"
 
 set +e
 {
-    echo "== GPU check"
-    nvidia-smi
-    "$PY" - <<'EOF'
-import torch
-print("torch", torch.__version__, "| CUDA available:", torch.cuda.is_available())
-for i in range(torch.cuda.device_count()):
-    print(f"  cuda:{i}", torch.cuda.get_device_name(i), "capability", torch.cuda.get_device_capability(i))
-x = torch.randn(1024, 1024, device="cuda")
-print("matmul ok:", float((x @ x).sum()) == float((x @ x).sum()))
-EOF
+    gpu_diagnostics            # GPU / driver / limits / torch check (slurm/env.sh, slurm/gpu_check.py)
+    GPU_STATUS=$?
+    if [ "${GPU_ONLY:-0}" = 1 ] || [ "$GPU_STATUS" -ne 0 ]; then
+        echo "== stopping after the GPU check (GPU_ONLY=${GPU_ONLY:-0}, status $GPU_STATUS)"
+        exit "$GPU_STATUS"
+    fi
     echo "== unit tests"
     "$PY" -m pytest -q
     echo "== tiny parallel pilot run"

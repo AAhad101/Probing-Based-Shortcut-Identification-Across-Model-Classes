@@ -392,6 +392,8 @@ SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatc
 .venv/bin/python scripts/show_learned.py results/learned/lsb_generator_k64 results/learned/lsb_direct_k64
 ```
 
+Alternative to Ada: Google Cloud Run jobs with an RTX PRO 6000, see `cloud/README.md`.
+
 ## Design decisions
 
 Data

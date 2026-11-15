@@ -145,8 +145,11 @@ anything blocking. Keep about 10 entries; move older ones into the README change
 
 - **2026-11-15 · mac** — Timing pilot job 81808 ran on CPU: torch reported "CUDA unknown error" on
   gnode069 although nvidia-smi saw the 2080 Ti (1 epoch / 120 models = 269 s; ResNet descriptors
-  ~12 s/model). `learn_probes.sbatch` now exits (status 3) when CUDA is unusable. Resubmit with
+  ~12 s/model). `env.sh:gpu_diagnostics` + `slurm/gpu_check.py` (nvidia-smi, device files, ulimits, cgroup, raw cuInit code, torch init) run at the start of `learn_probes.sbatch` and `test.sbatch`; the job exits 3 when CUDA is unusable (`GPU_ONLY=1 sbatch slurm/test.sbatch` = check only). Resubmit with
   `--exclude=gnode069`.
+- **2026-11-15 · mac** — Cloud Run (RTX PRO 6000) option for the learned-probe runs: `Dockerfile`
+  (Ada pins + torch 2.8 cu128 for Blackwell), `.gcloudignore`, `cloud/run_learned.sh` (task index →
+  family:variant), `cloud/README.md` (bucket, deploy, execute). Not built or run yet.
 - **2026-11-15 · mac** — Learned probes written (user's plan: ProbeGen generator + direct-pixel
   ablation, train seeds 0–15, validate 16–19, test on new seeds 20–23, no tuning): `learned/`,
   `scripts/{learn_probes,eval_learned}.py`, `slurm/learn_probes.sbatch`; rng key 50; 132 tests pass;

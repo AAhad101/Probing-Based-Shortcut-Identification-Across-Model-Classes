@@ -34,6 +34,40 @@ gpu_list() {
     [ "$n" -gt 0 ] && seq -s ' ' 0 $((n - 1)) || true
 }
 
+# Print everything needed to see why a GPU is or isn't usable inside this job, then run
+# slurm/gpu_check.py (CUDA driver + torch test). Returns 0 if CUDA works, 3 if not.
+gpu_diagnostics() {
+    echo "== GPU diagnostics: $(hostname), job ${SLURM_JOB_ID:-local}, $(date)"
+    echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset} SLURM_JOB_GPUS=${SLURM_JOB_GPUS:-unset}" \
+         "SLURM_STEP_GPUS=${SLURM_STEP_GPUS:-unset} GPU_DEVICE_ORDINAL=${GPU_DEVICE_ORDINAL:-unset}"
+    echo "-- nvidia-smi"
+    nvidia-smi --query-gpu=index,name,driver_version,compute_mode,persistence_mode,memory.used,memory.total \
+        --format=csv 2>&1 || true
+    nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv 2>&1 || true
+    echo "-- driver"
+    head -1 /proc/driver/nvidia/version 2>&1 || true
+    (lsmod 2>/dev/null | grep -E "^nvidia") || echo "(no nvidia modules listed by lsmod)"
+    echo "-- device files"
+    ls -l /dev/nvidia* 2>&1 || true
+    echo "-- limits (address-space / memory limits can break CUDA init)"
+    echo "ulimit -v (virtual memory): $(ulimit -v)   ulimit -l (locked): $(ulimit -l)   ulimit -n: $(ulimit -n)"
+    echo "-- cgroup"
+    cat /proc/self/cgroup 2>&1 | head -12 || true
+    local devcg
+    devcg=$(awk -F: '$2 ~ /devices/ {print $3}' /proc/self/cgroup 2>/dev/null | head -1)
+    if [ -n "$devcg" ] && [ -r "/sys/fs/cgroup/devices$devcg/devices.list" ]; then
+        echo "devices allowed (c 195:* = nvidia GPUs/ctl, other majors include nvidia-uvm):"
+        cat "/sys/fs/cgroup/devices$devcg/devices.list"
+    fi
+    echo "-- environment"
+    env | grep -iE "^(cuda|nvidia|ld_library|ld_preload|torch|omp_|mkl_)" || echo "(nothing CUDA-related set)"
+    echo "-- python / torch"
+    "$PY" slurm/gpu_check.py
+    local rc=$?
+    echo "== end of GPU diagnostics (status $rc)"
+    return $rc
+}
+
 # Append a job header to log.md.  $1 = title, $2 = command line
 log_start() {
     {

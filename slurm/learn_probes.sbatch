@@ -27,10 +27,17 @@ CMD=("$PY" scripts/learn_probes.py --family "$FAMILY" --variant "$VARIANT" --k "
      --limit "${LIMIT:-0}" --out "$OUT")
 EVAL=("$PY" scripts/eval_learned.py --run "$OUT" --force)
 
-# Fail fast on a node whose GPU torch cannot use (job 81808 on gnode069 silently fell back to CPU).
-if ! "$PY" -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)" 2>/dev/null; then
-    echo "CUDA not usable on $(hostname) (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}); resubmit with --exclude=$(hostname)" >&2
-    exit 3
+# Print GPU diagnostics, and stop if CUDA is unusable (job 81808 on gnode069 silently fell back to
+# CPU). The output (top of logs/slurm/<job>.out) says why; SKIP_GPU_CHECK=1 to skip.
+if [ "${SKIP_GPU_CHECK:-0}" != 1 ]; then
+    set +e
+    gpu_diagnostics
+    GPU_OK=$?
+    set -e
+    if [ "$GPU_OK" -ne 0 ]; then
+        echo "CUDA not usable on $(hostname): see the diagnostics above; resubmit with --exclude=$(hostname)" >&2
+        exit 3
+    fi
 fi
 
 log_start "Learned probes: $FAMILY / $VARIANT / k=$K" "${CMD[*]} && ${EVAL[*]}"
