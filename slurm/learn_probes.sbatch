@@ -27,6 +27,12 @@ CMD=("$PY" scripts/learn_probes.py --family "$FAMILY" --variant "$VARIANT" --k "
      --limit "${LIMIT:-0}" --out "$OUT")
 EVAL=("$PY" scripts/eval_learned.py --run "$OUT" --force)
 
+# Fail fast on a node whose GPU torch cannot use (job 81808 on gnode069 silently fell back to CPU).
+if ! "$PY" -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)" 2>/dev/null; then
+    echo "CUDA not usable on $(hostname) (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}); resubmit with --exclude=$(hostname)" >&2
+    exit 3
+fi
+
 log_start "Learned probes: $FAMILY / $VARIANT / k=$K" "${CMD[*]} && ${EVAL[*]}"
 set +e
 {
