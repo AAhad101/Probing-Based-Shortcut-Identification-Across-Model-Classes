@@ -11,6 +11,14 @@
 \usepackage{booktabs}
 \usepackage{appendixnumberbeamer}
 \usetikzlibrary{arrows.meta,positioning}
+\tikzset{
+  pbox/.style={draw=black,line width=0.8pt,minimum height=1.25cm,text width=2.15cm,
+    align=center,font=\scriptsize,fill=white,inner sep=3pt},
+  pdark/.style={pbox,fill=black,text=white},
+  pnew/.style={pbox,line width=1.8pt},
+  parr/.style={-{Stealth[length=5pt]},line width=0.8pt},
+  pgrad/.style={-{Stealth[length=6pt]},line width=1.2pt,dashed},
+  plab/.style={font=\tiny,inner sep=2pt}}
 \graphicspath{{figures/}}
 
 % ---------- theme settings ----------
@@ -324,38 +332,81 @@ backbone, batch 256, max 30 epochs, patience 5 (ResNet)}
 \end{frame}
 
 \begin{frame}{Seed $\to$ hyperparameters: classical targets}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\centering\scriptsize
-\textbf{Logistic regression}\\[2pt]
-\begin{tabular}{@{}ll@{}}
+\vfill
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lll@{}}
 \toprule
-C (inverse L2 strength)        & log-unif. 0.01 -- 10 \\
-colour: HOG cell size          & \{4, 7\} px \\
-colour: HOG orientations       & \{9, 12\} \\
-colour: hist. bins per channel & \{4, 8\} (64 / 512 joint) \\
+\textbf{hyperparameter} & \textbf{logistic regression} & \textbf{RBF-SVM} \\
+\midrule
+C (inverse L2 strength)              & log-unif.\ 0.01--10 & log-unif.\ 0.1--10 \\
+Nystr\"om components                 & --                  & \{500, 1000\} \\
+gamma\_scale (gamma = scale / \#features) & --  & log-unif.\ 0.3--3 \\
+\midrule
+\multicolumn{3}{@{}l}{\scriptsize\itshape colour family only: HOG + colour histogram features} \\
+HOG cell size                        & \{4, 7\} px         & \{4, 7\} px \\
+HOG orientations                     & \{9, 12\}           & \{9, 12\} \\
+histogram bins per channel           & \{4, 8\} (64 / 512 joint) & \{4, 8\} (64 / 512 joint) \\
 \bottomrule
 \end{tabular}
-\end{column}
-\begin{column}{0.48\textwidth}
-\centering\scriptsize
-\textbf{RBF-SVM}\\[2pt]
-\begin{tabular}{@{}ll@{}}
-\toprule
-Nystr\"om components & \{500, 1000\} \\
-gamma\_scale ($\gamma$ = scale / \#features) & log-unif. 0.3 -- 3 \\
-C                    & log-unif. 0.1 -- 10 \\
-colour: HOG / histogram & as for LR \\
-\bottomrule
-\end{tabular}
-\end{column}
-\end{columns}
-\vskip14pt
-\raggedright
-\begin{itemize}\small
+\vskip16pt
+\begin{pbox}[width=0.9\textwidth,top=6pt,bottom=6pt,left=10pt,right=10pt]
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{4pt}
 \item LSB family: both use the \alert{raw pixels} (HOG cannot see a one-bit change)
 \item Features are standardised before the model (StandardScaler)
 \end{itemize}
+\end{pbox}
+\vfill
+\end{frame}
+
+\begin{frame}{What the seed decides}
+\vskip-4pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> hyperparameters, per (kind, family, seed)}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{1.3cm}p{6.1cm}@{}}
+\textbf{CNN}    & \raggedright width \{16,32,64\} $\cdot$ blocks \{2,3\} $\cdot$ FC~\{64,128,256\}
+                  $\cdot$ dropout~\{0,.25\} $\cdot$ lr~3e-4--3e-3 $\cdot$ wd~\{0,1e-4\}
+                  $\cdot$ batch~\{128,256\}\tabularnewline
+\textbf{MLP}    & \raggedright layers \{1,2,3\} $\cdot$ units \{256,512,1024\} $\cdot$ dropout~\{0,.2\}
+                  $\cdot$ lr~3e-4--2e-3 $\cdot$ wd~\{0,1e-4\} $\cdot$ batch~\{128,256\}\tabularnewline
+\textbf{ResNet} & \raggedright input~\{112,224\} $\cdot$ lr~1e-3--1e-2 $\cdot$ wd~1e-5--1e-3\tabularnewline
+\textbf{LR}     & \raggedright C~0.01--10\tabularnewline
+\textbf{SVM}    & \raggedright Nystr\"om~\{500,1000\} $\cdot$ $\gamma$-scale~0.3--3 $\cdot$ C~0.1--10\tabularnewline
+\textbf{colour} & \raggedright HOG cell~\{4,7\}\,px $\cdot$ orient.~\{9,12\} $\cdot$
+                  hist.~bins~\{4,8\} \hfill{\tiny(LR, SVM)}\tabularnewline
+\end{tabular}
+\vskip2pt
+{\tiny ranges: log-uniform $\cdot$ sets: uniform choice}
+\end{tbox}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> other randomness}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item weight init (CNN, MLP, ResNet head)
+\item batch order, dropout masks
+\item which images get the off-mapping cue: train, val, test A/B/C
+\item Nystr\"om landmarks, LinearSVC
+\end{itemize}
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> not from the seed}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item crossed with it: kind, family, mapping, $\rho$
+\item fixed: train/val split, LSB patterns, mapping table, epochs
+\end{itemize}
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip10pt
+\begin{ibox}
+\small one seed = one architecture, shared by all 4 mappings $\times$ 6 $\rho$ values
+\end{ibox}
 \end{frame}
 
 \begin{frame}{Feature engineering for the classical targets}
@@ -592,6 +643,43 @@ multi-task & 64, decay 1e-3, $\lambda$ 1 & 64, decay 1e-3, $\lambda$ 3 \\
 \end{columns}
 \end{frame}
 
+\begin{frame}{Meta-classifier hyperparameters: swept and chosen}
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{model} & \textbf{hyperparameter} & \textbf{values swept} & \textbf{colour} & \textbf{LSB} \\
+\midrule
+logistic regression & C (inverse L2)      & 11, log-spaced $10^{-3}$--$10^{2}$ & 0.32 & 0.03 \\
+ridge regression    & alpha (L2)          & 13, log-spaced $10^{-2}$--$10^{4}$ & 316  & 316 \\
+\midrule
+MLP classifier      & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & alpha (L2)          & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 0.01 & 0.01 \\
+MLP regressor       & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & alpha (L2)          & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 10$^\dagger$ & 10$^\dagger$ \\
+\midrule
+RF classifier       & features per split  & \{sqrt, 0.1, 0.3\}                 & 0.3  & sqrt \\
+                    & min samples / leaf  & \{1, 5, 20\}                       & 5    & 1 \\
+RF regressor        & features per split  & \{sqrt, 0.1, 0.3\}                 & 0.1  & 0.1 \\
+                    & min samples / leaf  & \{1, 5, 20\}                       & 1    & 1 \\
+\midrule
+multi-task MLP      & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & weight decay        & \{$10^{-3}$, $10^{-2}$, 0.1\}      & $10^{-3\,\dagger}$ & $10^{-3\,\dagger}$ \\
+                    & $\lambda$ (reliance loss weight) & \{0.3, 1, 3\}        & 1    & 3$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{pbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]
+\scriptsize
+\textbf{selection:} leave-one-seed-out CV over dev seeds 0--15 (16 folds), tier 0 + logp
+descriptors, separately per cue family $\cdot$ \textbf{score:} accuracy (mapping),
+Spearman (reliance), their mean (multi-task)\\[2pt]
+\textbf{fixed:} 1 hidden ReLU layer (MLPs), 300 trees (RF) $\cdot$
+$^\dagger$ choice on the edge of its grid
+\end{pbox}
+\end{frame}
+
 \begin{frame}{Test results (seeds 16--19)}
 \centering\scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -729,6 +817,50 @@ Only 4 test architectures; easy to over-use the test set
 
 % ============================================================
 \section{REMAINING WORK}
+
+\begin{frame}{Pipeline: fixed probes (now)}
+\centering
+\begin{tikzpicture}
+\node[pbox,text width=3.6cm] (zoo) at (2.65,2.3) {\textbf{model zoo}\\4,800 trained targets\\
+  {\tiny architecture $\times$ cue family $\times$ mapping $\times$ $\rho$ $\times$ seed}};
+\node[pbox] (p) at (0,0) {\textbf{fixed probes}\\tiers 0--2\\64 per type};
+\node[pbox] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$ ResNet $\cdot$ LR $\cdot$ SVM};
+\node[pbox] (d) at (5.3,0) {\textbf{descriptor}\\log-probs, $k\times5$\\(entropy: control)};
+\node[pdark,text width=2.3cm] (m) at (7.95,0) {\textbf{meta-classifier}\\LR $\cdot$ MLP $\cdot$ RF $\cdot$ MTL};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (o1) at (10.95,0.65) {\textbf{(i) mapping}\\4-way, chance 0.25};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (o2) at (10.95,-0.65) {\textbf{(ii) reliance}\\acc(A) $-$ acc(B)};
+\node[pbox,minimum height=0.95cm] (l) at (7.95,-2.2) {\textbf{fit}\\CE / squared error};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (y) at (10.95,-2.2) {\textbf{labels}\\mapping id, true reliance};
+\draw[parr] (zoo) -- node[plab,right] {one target at a time} (t);
+\draw[parr] (p) -- (t); \draw[parr] (t) -- (d); \draw[parr] (d) -- (m);
+\draw[parr] (m.east) -- (o1.west); \draw[parr] (m.east) -- (o2.west);
+\draw[parr] (m) -- (l); \draw[parr] (y) -- (l);
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Pipeline: learned probes (planned)}
+\centering
+\begin{tikzpicture}
+\node[pnew] (g) at (0,2.3) {\textbf{generator} $G_\theta$\\deep linear\\learned codes $z$};
+\node[pbox,text width=2.9cm] (zoo) at (3.3,2.3) {\textbf{model zoo}\\4,800 trained targets\\
+  {\tiny architecture $\times$ cue family $\times$ mapping $\times$ $\rho$ $\times$ seed}};
+\node[pbox] (p) at (0,0) {\textbf{learned probes}\\$x = G_\theta(z)$\\$k$ images};
+\node[pbox] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$ ResNet\\(differentiable)};
+\node[pbox] (d) at (5.3,0) {\textbf{descriptor}\\log-probs, $k\times5$};
+\node[pdark,text width=2.3cm] (m) at (7.95,0) {\textbf{meta-classifier}\\MLP $\cdot$ MTL\\(differentiable)};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (o1) at (10.95,0.65) {\textbf{(i) mapping}\\4-way, chance 0.25};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (o2) at (10.95,-0.65) {\textbf{(ii) reliance}\\acc(A) $-$ acc(B)};
+\node[pbox,minimum height=0.95cm] (l) at (7.95,-2.2) {\textbf{loss}\\CE $+\ \lambda\cdot$MSE};
+\node[pbox,minimum height=0.95cm,text width=2.1cm] (y) at (10.95,-2.2) {\textbf{labels}\\mapping id, true reliance};
+\draw[parr] (g) -- (p);
+\draw[parr] (t.north |- zoo.south) -- node[plab,right] {one target at a time} (t.north);
+\draw[parr] (p) -- (t); \draw[parr] (t) -- (d); \draw[parr] (d) -- (m);
+\draw[parr] (m.east) -- (o1.west); \draw[parr] (m.east) -- (o2.west);
+\draw[parr] (m) -- (l); \draw[parr] (y) -- (l);
+\draw[pgrad] (l.west) -- (-1.75,-2.2) -- node[plab,left,align=right] {update\\$\theta$, $z$} (-1.75,2.3) -- (g.west);
+\node[plab,above] at (2.65,-2.2) {gradients flow back through the frozen target (its weights never change)};
+\end{tikzpicture}
+\end{frame}
 
 \begin{frame}{Remaining work and expected outcomes}
 \begin{columns}[T]

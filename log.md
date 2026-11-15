@@ -7647,3 +7647,13 @@ written to results/final
   reliance_scatter,by_target}.png`. Point estimates checked equal to `results.json` (0 mismatches).
 - tests: `.venv/bin/python -m pytest -q` → `120 passed`
 - summary written: `results/final/RESULTS.md`
+
+## 2026-11-15 — Learned probes: smoke test (mac, CPU)
+
+- commands: `scripts/zoo.py --seeds 0 1 16 --families lsb --kinds mlp --rhos 0.95 --inline` (12 MLPs in $TMPDIR),
+  then `scripts/learn_probes.py --family lsb --variant {generator,direct} --k 16 --train-seeds 0 1 --val-seeds 16
+  --epochs 30 --patience 30 --batch-models 4 --lr 3e-3`; earlier `eval_learned.py` on a 4+4 model zoo (runs OK).
+- generator: loss 2.68 → 0.08; validation mapping 0.50 → 1.00 (4 models); best epoch 21.
+- direct: loss 2.67 → 0.05; validation mapping 0.50 → 1.00; best epoch 3.
+- Pipeline check only: 8 training / 4 validation models, not a result.
+- `uv run pytest -q`: 132 passed.

@@ -1,0 +1,250 @@
+<title>Learned Probe Methods</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* layout: one reading column; each paper is a section with the same five parts, so they can be compared by position */
+:root {
+  --bg: #fbfbf9; --panel: #f1f2ee; --fg: #16181a; --muted: #5a6066; --line: #d5d8d2;
+  --accent: #0b6e69; --accent-soft: #dcefec; --warn: #8a4b00; --warn-soft: #f6ead6;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121416; --panel: #1b1e21; --fg: #e9ebe8; --muted: #a0a7ad; --line: #30353a;
+  --accent: #58c9c1; --accent-soft: #15302e; --warn: #f0b765; --warn-soft: #33281a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121416; --panel: #1b1e21; --fg: #e9ebe8; --muted: #a0a7ad; --line: #30353a;
+  --accent: #58c9c1; --accent-soft: #15302e; --warn: #f0b765; --warn-soft: #33281a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2.1rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; padding-top: 20px; border-top: 2px solid var(--fg); }
+h3 { font-size: 1.05rem; font-weight: 500; color: var(--accent); margin-top: 8px; }
+p, ul, ol { margin: 0; max-width: 68ch; }
+ul, ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
+.lede { font-size: 1.1rem; color: var(--muted); }
+.cite { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+.idea { background: var(--accent-soft); padding: 14px 16px; border-left: 3px solid var(--accent); max-width: none; }
+.note { background: var(--warn-soft); color: var(--fg); padding: 14px 16px; border-left: 3px solid var(--warn); max-width: none; }
+.note strong { color: var(--warn); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 500; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+pre.eq { font-family: var(--mono); font-size: 0.85rem; background: var(--panel); padding: 12px 14px; margin: 0; overflow-x: auto; line-height: 1.5; }
+pre.mermaid { background: var(--panel); padding: 12px; margin: 0; overflow-x: auto; text-align: center; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.85rem; }
+</style>
+
+<main>
+<section>
+  <p class="cite">SMAI project · Probing-Based Shortcut Identification · reading notes</p>
+  <h1>Three ways to learn probes</h1>
+  <p class="lede">Our detector feeds fixed, hand-made images to each frozen model. These three papers learn the images instead. This page explains how each one generates its probes, what it reports, and what carries over to our zoo.</p>
+  <nav><a href="#glance">At a glance</a><a href="#mntd">MNTD</a><a href="#ulp">Litmus patterns</a><a href="#probegen">ProbeGen</a><a href="#disagree">Where they disagree</a><a href="#ours">For our project</a></nav>
+  <p class="note"><strong>Which papers.</strong> We never wrote down one list. These are the three learned-probe methods named in our proposal and slides: ProbeGen (the method the proposal builds on), and MNTD and Universal Litmus Patterns (cited as precedent on the "Learned probes: the idea" slide). Tell me if you meant others.</p>
+</section>
+
+<section id="glance">
+  <h2>At a glance</h2>
+  <p>All three share one skeleton: probes go through a frozen model, the outputs are concatenated, and a classifier reads them. The loss is back-propagated through the model into the probes. They differ in what is actually being optimised.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>MNTD</th><th>Litmus patterns (ULP)</th><th>ProbeGen</th></tr>
+    <tr><td>Venue</td><td>IEEE S&amp;P 2021</td><td>CVPR 2020</td><td>ICLR 2025</td></tr>
+    <tr><td>What is learned</td><td>the probe pixels directly</td><td>the probe pixels directly</td><td>a short code per probe + one shared generator</td></tr>
+    <tr><td>Starting point</td><td>Gaussian noise</td><td>not stated in the text I read</td><td>codes of size 32</td></tr>
+    <tr><td>Regulariser</td><td>none</td><td>total variation on each pattern</td><td>none explicit: the generator is linear</td></tr>
+    <tr><td>Probes used</td><td>10</td><td>1, 5, 10</td><td>16 to 128</td></tr>
+    <tr><td>Reader</td><td>2-layer fully connected net</td><td>softmax (linear) classifier</td><td>6-layer MLP, hidden 256</td></tr>
+    <tr><td>Predicts</td><td>trojaned or not</td><td>poisoned or not</td><td>class or accuracy of the model</td></tr>
+    <tr><td>Training models</td><td>2,048 + 2,048</td><td>about 1,000 to 2,000 per dataset</td><td>existing zoos, plus 6,000+ ResNet-18s</td></tr>
+    <tr><td>Learned vs random</td><td>AUC drops up to 30 points without tuning</td><td>CIFAR-10 AUC 1.00 vs 0.59 with noise</td><td>direct learning ≈ random; the generator is what helps</td></tr>
+  </table></div>
+</section>
+
+<section id="mntd">
+  <h2>MNTD: tune the queries</h2>
+  <p class="cite">Xu, Wang, Li, Borisov, Gunter, Li. "Detecting AI Trojans Using Meta Neural Analysis." IEEE S&amp;P 2021. <a href="https://arxiv.org/abs/1910.03137">arXiv:1910.03137</a> · <a href="https://github.com/AI-secure/Meta-Nerual-Trojan-Detection">code</a></p>
+  <p class="idea">Treat the k query inputs as extra parameters of the detector. Start them as noise and update them with the same gradient steps that train the meta-classifier.</p>
+  <pre class="mermaid">
+flowchart LR
+  X["k = 10 queries<br/>start: Gaussian noise"] --> F["shadow model f_i<br/>frozen"]
+  F --> R["R_i = outputs on all<br/>queries, concatenated"]
+  R --> M["meta-classifier<br/>2-layer net"]
+  M --> L["binary cross-entropy<br/>vs trojaned / benign"]
+  L -. "gradient" .-> M
+  L -. "gradient, through f_i" .-> X
+  </pre>
+  <h3>How the probes are made</h3>
+  <ol>
+    <li>Train "shadow" models on the task: 2,048 benign and 2,048 trojaned, plus 256 of each for validation.</li>
+    <li>Sample each query from a Gaussian. The queries are plain input tensors, with no generator.</li>
+    <li>For a shadow model, run all queries through it and concatenate the outputs into one vector.</li>
+    <li>The meta-classifier scores that vector. The loss flows back through the shadow model into the queries.</li>
+    <li>Repeat over all shadow models. Adam, learning rate 0.001, for both queries and meta-classifier.</li>
+  </ol>
+  <pre class="eq">min over θ and X = {x1 … xk}   Σ_i  BCE( META( [f_i(x1) ‖ … ‖ f_i(xk)] ; θ ),  b_i )</pre>
+  <h3>Two ideas besides the queries</h3>
+  <ul>
+    <li><strong>Jumbo learning.</strong> The defender does not know the attack, so the trojaned shadow models are trained with trigger shape, size, location and target label drawn from a broad distribution.</li>
+    <li><strong>Access.</strong> Training needs gradients through the shadow models, which the defender owns. At test time the target model is only queried, so it can be a black box.</li>
+  </ul>
+  <h3>What it reports</h3>
+  <ul>
+    <li>Average detection AUC about 97% across vision, speech, tabular and text tasks. For example MNIST 99.8%, CIFAR-10 92.0% (modification attack).</li>
+    <li>With random, untuned queries the AUC drops by as much as 30 points in the worst case.</li>
+    <li>Results were not sensitive to k. They use 10.</li>
+    <li>Tuned queries on MNIST show small local patterns, like the triggers they were trained against.</li>
+  </ul>
+  <h3>Limits</h3>
+  <ul>
+    <li>An attacker who knows the queries and meta-classifier can evade it. Their fix randomises part of the system at run time, giving about 90% AUC under attack.</li>
+    <li>The version trained on benign models only works on some tasks and is below chance on others.</li>
+  </ul>
+</section>
+
+<section id="ulp">
+  <h2>Universal Litmus Patterns: tune the images, keep them smooth</h2>
+  <p class="cite">Kolouri, Saha, Pirsiavash, Hoffmann. "Universal Litmus Patterns: Revealing Backdoor Attacks in CNNs." CVPR 2020. <a href="https://arxiv.org/abs/1906.10842">arXiv:1906.10842</a> · <a href="https://umbcvision.github.io/Universal-Litmus-Patterns/">project page</a></p>
+  <p class="idea">The same joint optimisation as MNTD, on images, with a smoothness penalty on each pattern and the simplest possible reader.</p>
+  <pre class="mermaid">
+flowchart LR
+  Z["M patterns z_m<br/>M = 1, 5 or 10"] --> F["model f_n<br/>frozen"]
+  F --> G["logits on all patterns,<br/>concatenated (K x M values)"]
+  G --> H["softmax classifier h"]
+  H --> L["loss vs clean / poisoned<br/>+ λ · total variation of z_m"]
+  L -. "gradient" .-> H
+  L -. "gradient, through f_n" .-> Z
+  </pre>
+  <h3>How the probes are made</h3>
+  <ol>
+    <li>Train hundreds of clean and hundreds of backdoored CNNs per dataset (for example 500 + 500 on CIFAR-10).</li>
+    <li>Feed the M patterns to a model and concatenate its logits. They also tried max and average pooling, which were no better.</li>
+    <li>A softmax classifier on that vector says clean or poisoned.</li>
+    <li>Back-propagate into both the classifier and the pattern pixels.</li>
+    <li>Add a total-variation penalty so neighbouring pixels stay similar and the patterns do not become high-frequency noise.</li>
+  </ol>
+  <pre class="eq">min over z, h   Σ_n  L( h( [f_n(z_1) … f_n(z_M)] ),  c_n )  +  λ Σ_m ‖∇ z_m‖₁</pre>
+  <p>The text I read does not give λ, the optimiser or the initialisation. Check the code before we copy settings.</p>
+  <h3>What it reports</h3>
+  <div class="scroll"><table>
+    <tr><th>AUC, M = 10</th><th>noise inputs</th><th>learned patterns</th></tr>
+    <tr><td>MNIST</td><td>0.86</td><td>1.00</td></tr>
+    <tr><td>CIFAR-10</td><td>0.59</td><td>1.00</td></tr>
+    <tr><td>GTSRB (VGG-like)</td><td>0.54</td><td>0.90</td></tr>
+    <tr><td>Tiny-ImageNet</td><td>0.54</td><td>0.92</td></tr>
+  </table></div>
+  <ul>
+    <li>One pattern is often not enough: CIFAR-10 goes 0.68, 0.99, 1.00 for M = 1, 5, 10.</li>
+    <li>Patterns trained on one architecture family transfer to another with some loss.</li>
+    <li>The authors describe each pattern as a mix of many triggers.</li>
+  </ul>
+  <h3>Limits</h3>
+  <ul>
+    <li>Models trained to fool the detector do bypass it.</li>
+    <li>Performance drops when the trigger size or the architecture differs from training.</li>
+  </ul>
+</section>
+
+<section id="probegen">
+  <h2>ProbeGen: do not learn pixels, learn a generator</h2>
+  <p class="cite">Kahana, Horwitz, Shuval, Hoshen. "Deep Linear Probe Generators for Weight Space Learning." ICLR 2025. <a href="https://arxiv.org/abs/2410.10811">arXiv:2410.10811</a> · <a href="https://vision.huji.ac.il/probegen/">project page</a></p>
+  <p class="idea">Learning pixels directly overfits. Give each probe a 32-number code and pass all codes through one shared stack of linear layers with no activations. The stack adds no expressive power, but it biases training toward simple, structured probes.</p>
+  <pre class="mermaid">
+flowchart LR
+  Z["k latent codes z_i<br/>size 32, learned"] --> G["shared generator G<br/>transposed convs,<br/>no activations"]
+  G --> P["k probes<br/>p_i = G(z_i)"]
+  P --> F["model f<br/>frozen"]
+  F --> C["classifier C<br/>6-layer MLP"]
+  C --> L["cross-entropy<br/>or MSE"]
+  L -. "gradient" .-> C
+  L -. "gradient, through f" .-> G
+  L -. "gradient" .-> Z
+  </pre>
+  <h3>The problem they start from</h3>
+  <ul>
+    <li>Probes learned directly (the MNTD / ULP recipe) score about the same as random or synthetic probes on their benchmarks.</li>
+    <li>Those probes look like low-level, almost adversarial noise.</li>
+    <li>Each probe has its own parameters, so nothing learned for one probe helps another.</li>
+  </ul>
+  <h3>How the probes are made</h3>
+  <ol>
+    <li>Keep k learnable codes, one per probe, each of size 32.</li>
+    <li>For images, the generator is a DCGAN-style stack of 5 or 6 transposed convolutions. Each layer doubles the height and width and halves the channels. There are no activations between layers.</li>
+    <li>Because every layer is linear, the whole generator is one linear map. Gradient descent on a deep linear stack favours low-rank solutions (Arora et al., 2019), and that acts as the regulariser.</li>
+    <li>The convolutions add a second bias: the probes get local, image-like structure.</li>
+    <li>Codes, generator and classifier are trained together. Learning rate 3e-4, batch size 32, 30 to 150 epochs depending on the zoo.</li>
+  </ol>
+  <pre class="eq">p_i = G(z_i)        ŷ = C( f(p_1), … , f(p_k) )
+G = ConvT ∘ ConvT ∘ … ∘ ConvT      (linear end to end)</pre>
+  <p>Adding non-linear activations to the generator made results worse in their ablations.</p>
+  <h3>What it reports</h3>
+  <div class="scroll"><table>
+    <tr><th>Zoo and task</th><th>best other method</th><th>ProbeGen, 128 probes</th></tr>
+    <tr><td>MNIST implicit networks, class</td><td>0.966</td><td>0.984</td></tr>
+    <tr><td>Fashion-MNIST implicit networks, class</td><td>0.808</td><td>0.877</td></tr>
+    <tr><td>CIFAR-10 CNN zoo, accuracy (Kendall τ)</td><td>0.941</td><td>0.957</td></tr>
+    <tr><td>ResNet-18 zoo, accuracy (τ)</td><td>0.856 · direct probes 0.843</td><td>0.910</td></tr>
+  </table></div>
+  <ul>
+    <li>Fewer probes are needed: 32 generated probes beat 128 directly learned ones on Fashion-MNIST.</li>
+    <li>It costs 1.5 to 3 orders of magnitude less compute than weight-space networks.</li>
+    <li>Deeper generators give probes with more visible structure.</li>
+    <li>On one zoo, real in-distribution images still beat learned probes (0.922 vs 0.885 at 64 probes).</li>
+    <li>A classifier given only each probe's prediction entropy reaches τ = 0.877 when predicting accuracy.</li>
+  </ul>
+  <h3>Limits</h3>
+  <ul>
+    <li>All models must share the same input and output meaning.</li>
+    <li>It needs gradients through every model during training.</li>
+  </ul>
+</section>
+
+<section id="disagree">
+  <h2>Where they disagree</h2>
+  <p>MNTD and ULP say directly learned probes are far better than random ones. ProbeGen says they are about the same. Both can be right, because the tasks differ.</p>
+  <ul>
+    <li><strong>Trojan detection.</strong> A backdoored model behaves normally on almost every input. Random inputs rarely touch the trigger, so the random baseline is weak and any optimisation finds trigger-like patterns.</li>
+    <li><strong>Predicting accuracy or class.</strong> The property shows up in how the model answers everywhere. Random inputs already carry much of the signal, so there is less left to gain, and overfitting the probes becomes the main risk.</li>
+  </ul>
+  <p>Our two tasks sit on both sides. Our own numbers suggest which side each is on: random probes already read the LSB mapping at 0.97 to 1.00, and tier-0 reliance is mostly explained by entropy, just as ProbeGen's entropy-only result suggests for accuracy.</p>
+</section>
+
+<section id="ours">
+  <h2>For our project</h2>
+  <p>What maps over directly:</p>
+  <div class="scroll"><table>
+    <tr><th>Their term</th><th>Ours</th></tr>
+    <tr><td>shadow models / zoo</td><td>dev seeds 0–15 of the 4,800-model zoo</td></tr>
+    <tr><td>queries / patterns / probes</td><td>64 probes per type, 28×28×3</td></tr>
+    <tr><td>concatenated outputs</td><td>the logp descriptor (k × 5)</td></tr>
+    <tr><td>meta-classifier</td><td>MLP or multi-task head (must be differentiable)</td></tr>
+    <tr><td>loss</td><td>cross-entropy on mapping + λ · MSE on reliance</td></tr>
+  </table></div>
+  <h3>Three variants we could run, cheapest first</h3>
+  <ol>
+    <li><strong>Direct pixels (MNTD-style).</strong> Make the probe tensor a parameter, start from our tier-0 noise probes, train with the multi-task head. A few lines on top of the existing head.</li>
+    <li><strong>Direct pixels + total variation (ULP-style).</strong> The same, plus one penalty term. Note the penalty pushes against the LSB cue, which is high-frequency by construction.</li>
+    <li><strong>Deep linear generator (ProbeGen-style).</strong> For 28×28 a small version is enough, for example <span class="mono">Linear(32 → 64·7·7) → ConvT(64→32, ×2) → ConvT(32→3, ×2)</span> with no activations.</li>
+  </ol>
+  <p>Running 1 and 3 at the same k gives exactly the comparison ProbeGen makes, on our task.</p>
+  <h3>Decisions that are yours</h3>
+  <ul>
+    <li><strong>Which targets give gradients.</strong> CNN, MLP and ResNet do. The colour LR and SVM use HOG and colour histograms, which do not. The LSB LR and SVM read raw pixels, so they are differentiable in principle.</li>
+    <li><strong>Pixel quantisation.</strong> Our targets take uint8 images. Learned probes are continuous, and rounding has no gradient. For LSB the last bit is the whole signal, so this matters: we need either a straight-through estimator or float inputs during training and rounding only at test.</li>
+    <li><strong>Probe count.</strong> MNTD and ULP use 10. ProbeGen uses 16 to 128. Our fixed sets use 64 per type.</li>
+    <li><strong>Initialisation.</strong> Noise, or our existing tier-0 probes.</li>
+    <li><strong>Evaluation.</strong> Seeds 16–19 are spent. Learned probes need fresh seeds (20–23) or must be reported as post-hoc.</li>
+    <li><strong>Controls.</strong> Random probes at the same k, and the entropy-only head on the learned probes.</li>
+  </ul>
+  <p class="note"><strong>Check before citing.</strong> ProbeGen and ULP details come from the arXiv HTML versions, MNTD from the arXiv PDF (v4). Items I could not confirm are marked in the text. The mapping to our project and the three variants are my suggestions, not decisions.</p>
+</section>
+</main>

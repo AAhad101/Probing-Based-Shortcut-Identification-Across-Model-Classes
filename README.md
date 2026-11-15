@@ -43,7 +43,7 @@ relies on it**?
 | Final evaluation on locked seeds 16–19 (`scripts/final_eval.py`, `slurm/final_{tune,eval}.sbatch`) | Member 2 | ✅ done (jobs 50291 + 50767) → `results/final/` |
 | Pilot Stage 4 — timing | both | ⬜ |
 | Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
-| Learned probes (ProbeGen) | Member 2 | ⬜ |
+| Learned probes (ProbeGen + direct-pixel ablation) | Member 2 | 🟡 code written + tested (2026-11-15), not run on the zoo |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | Report | both | ⬜ |
 
@@ -359,6 +359,39 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
   `bootstrap_diffs.csv` (paired logp − entropy and head-vs-head), `figures/`. One-page summary of
   the results: `results/final/RESULTS.md`.
 
+## Learned probes
+
+Probe images trained jointly with a multi-task head, through the frozen zoo models
+(`src/shortcut_probe/learned/`; plan decided 2026-11-15).
+
+- **Variants**: `generator` = ProbeGen (Kahana et al., ICLR 2025): one 32-d latent code per probe
+  and a shared deep *linear* generator (Linear → 2 × 3×3 ConvT → ConvT ×2 → ConvT ×2, no
+  activations); `direct` = the pixels are the parameters (MNTD / Universal Litmus Patterns), the
+  ablation. Reading notes on these papers: `docs/learned_probes.html`.
+- **Quantisation**: probes are put on the uint8 grid in the forward pass with a straight-through
+  gradient (`--quantise ste`), so training sees exactly the images used at test time (the LSB).
+- **Which targets learn**: only differentiable ones — cnn, mlp, resnet_linear and, for LSB, the
+  raw-pixel lr / svm (re-expressed in torch, `learned/diff_targets.py`; tested equal to
+  `predict_log_proba`). The HOG colour lr / svm are skipped in training and only scored.
+- **Split**: train on seeds 0–15, stop on seeds 16–19 (spent as a test set; they only pick the
+  epoch), clean test on new seeds 20–23. Main ρ grid. No hyperparameter tuning: ProbeGen's lr
+  3e-4, head = 1 hidden layer of 128, λ = 1, weight decay 1e-2, 50 epochs, patience 10.
+- **Comparison** (`scripts/eval_learned.py`): learned probes vs fixed random probes at the same
+  k (an equal mix of the tier-0 types, and each tier-0 type alone); every model of the family
+  (all five kinds) is probed through the normal uint8 interface and each head is refitted with
+  its fixed hyperparameters from `results/final/chosen_hparams.json`; logp and the entropy control.
+
+```bash
+FAMILY=colour EPOCHS=1 LIMIT=200 sbatch slurm/learn_probes.sbatch   # timing pilot first
+FAMILY=colour sbatch slurm/learn_probes.sbatch                      # generator, k = 64
+FAMILY=lsb VARIANT=direct sbatch slurm/learn_probes.sbatch          # ablation
+# -> results/learned/<family>_<variant>_k<k>/{probes.npy, history.json, eval_s16-19/summary.md}
+SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch   # clean test zoo
+.venv/bin/python scripts/eval_learned.py --run results/learned/colour_generator_k64 \
+    --eval-zoo artifacts/zoo_test2 --eval-seeds 20 21 22 23                          # score once
+.venv/bin/python scripts/show_learned.py results/learned/lsb_generator_k64 results/learned/lsb_direct_k64
+```
+
 ## Design decisions
 
 Data
@@ -451,6 +484,21 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-15** — Learned probes: `learned/` (generator + direct pixels, differentiable targets, joint
+  training loop, comparison), `scripts/learn_probes.py`, `scripts/eval_learned.py`, `slurm/learn_probes.sbatch`,
+  `tests/test_learned.py`; 132 tests pass. Smoke-tested on a 12-model real LSB zoo on the Mac; not run on Ada.
+- **2026-11-11** — `docs/learned_probes.html`: notes on MNTD, Universal Litmus Patterns and ProbeGen.
+- **2026-11-04** — `talk.tex`: checkpoint slides merged into the black section pages; removed the
+  dev-heads slides and the detector-challenges slide; test A/B/C slides moved before the zoo.
+- **2026-11-04** — `talk.tex`: logp vs entropy shown as separate labelled columns; test results
+  split into mapping / reliance slides with a significance-based "better" column.
+- **2026-11-04** — `talk.tex` now covers the whole project (probes → results → learned probes →
+  challenges); probe example images in `presentation/figures/probes/`.
+- **2026-11-04** — New presentation `presentation/talk.tex`: problem to reliance labels, with
+  checkpoint slides after each pipeline stage.
+- **2026-11-04** — Slides on seed-driven zoo variability and meta-classifier grids/choices.
+- **2026-11-04** — Two pipeline-diagram slides added to `presentation/midterm.tex` (fixed probes;
+  learned probe generator, planned).
 - **2026-11-03** — Mid-evaluation slides started: `presentation/midterm.tex` (from the
   progress doc: problem, data/pilot/zoo, models and features), then extended with everything
   after the zoo: probes, descriptor + entropy control, meta-classifiers, evaluation protocol,

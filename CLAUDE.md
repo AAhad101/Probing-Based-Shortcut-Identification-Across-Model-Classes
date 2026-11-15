@@ -85,7 +85,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -143,6 +143,35 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-15 · mac** — Learned probes written (user's plan: ProbeGen generator + direct-pixel
+  ablation, train seeds 0–15, validate 16–19, test on new seeds 20–23, no tuning): `learned/`,
+  `scripts/{learn_probes,eval_learned}.py`, `slurm/learn_probes.sbatch`; rng key 50; 132 tests pass;
+  Mac smoke run OK; `show_learned.py` renders probe sheets; `zoo.sbatch` takes `ZOO_OUT` (test zoo seeds 20–23 → `artifacts/zoo_test2`, kept out of the main zoo). Not run on Ada. Next: timing pilot, then 4 runs at k = 64. Open: Grad-CAM-style
+  maps and CIFAR (professor's suggestions) not scoped yet.
+- **2026-11-11 · mac** — Reading notes `docs/learned_probes.html` (also a private artifact): how
+  MNTD, Universal Litmus Patterns and ProbeGen generate probes, and what maps to our zoo. No code
+  changed. Open for the user: which variant(s) to build, probe count, uint8/LSB quantisation.
+- **2026-11-04 · mac** — `talk.tex` (68 pages): checkpoints merged into the black section pages
+  (`\checkpoint` now stores its content; `\AtBeginSection` in talk.tex draws a white-on-black
+  pipeline map + status; theme loaded with `nosectionpages`). Removed the dev-heads slides and
+  "Challenges in the detector stage". Test A/B/C + reliance slides moved to the end of section 04
+  (before the zoo).
+- **2026-11-04 · mac** — `talk.tex`: logp vs entropy-control comparisons now in labelled
+  side-by-side columns (dev exp 1/2); test results split into mapping and reliance slides with
+  a "better" column from the paired 95 % interval (logp / tie / entropy); wording elsewhere says
+  "full descriptor vs entropy control" and calls non-significant gaps ties.
+- **2026-11-04 · mac** — `talk.tex` extended to 76 pages: probes (3 example images per type,
+  `figures/probes/`, made by `figures/probes/make_probe_images.py`), descriptor variants, one slide
+  per meta-classifier, dev CV + final config + test results, learned-probe motivation and next
+  pipeline, challenges; checkpoints now cover all 8 stages.
+- **2026-11-04 · mac** — New deck `presentation/talk.tex` (36 pages): problem → pipeline → cues →
+  mappings/ρ → zoo → reliance labels, with 4 pipeline checkpoint slides (`\pipemap{k}`); new
+  figures `zoo_*.png` from `results/zoo/`. Compiles with tectonic. No math at \footnotesize
+  (cmmi8 missing in the offline tectonic cache on the Mac).
+- **2026-11-04 · mac** — Slides: "What the seed decides" (zoo variability) and "Meta-classifier
+  hyperparameters: swept and chosen" (grids + `results/final/chosen_hparams.json`).
+- **2026-11-04 · mac** — Added 2 diagram-only slides to `presentation/midterm.tex` (Remaining
+  Work): pipeline with fixed probes, and with a learned probe generator. Compiled OK with tectonic.
 - **2026-11-03 · mac** — Mid-eval slides `presentation/midterm.tex` (terminal theme, XeLaTeX, 31
   frames): progress doc + probes, protocol, dev experiments, final test + CIs, challenges,
   remaining work. Not compiled (no TeX on the Mac); compile on Overleaf.

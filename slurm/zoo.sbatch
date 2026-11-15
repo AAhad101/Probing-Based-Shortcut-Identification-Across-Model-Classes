@@ -5,6 +5,7 @@
 # Submit from the project root:
 #   sbatch -C 2080ti slurm/zoo.sbatch                              # seeds 0-3 (mini-detector set)
 #   SEEDS="4 5 6 7 8 9" sbatch -C 2080ti slurm/zoo.sbatch          # more of the zoo later
+#   SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch  # learned-probe test zoo
 # Resubmitting resumes (finished models are skipped). Outputs: artifacts/zoo/,
 # summary: results/zoo/. Then run the detector:  sbatch -C 2080ti slurm/stage3.sbatch
 # (or chain it:  sbatch --dependency=afterok:<this job id> -C 2080ti slurm/stage3.sbatch)
@@ -22,14 +23,16 @@
 
 source slurm/env.sh
 SEEDS="${SEEDS:-0 1 2 3}"
+ZOO_OUT="${ZOO_OUT:-artifacts/zoo}"
+SUMMARY_OUT="${SUMMARY_OUT:-results/$(basename "$ZOO_OUT")}"
 GPUS=$(gpu_list)
 # shellcheck disable=SC2206
 CMD=("$PY" scripts/zoo.py --seeds $SEEDS --jobs-per-gpu "${JOBS_PER_GPU:-2}" --cpu-workers "${CPU_WORKERS:-8}"
-     --threads "${THREADS:-2}" --features "$FEATURES")
+     --threads "${THREADS:-2}" --features "$FEATURES" --out "$ZOO_OUT")
 # shellcheck disable=SC2206
 [ -n "$GPUS" ] && CMD+=(--gpus $GPUS)
 
-log_start "Zoo, seeds $SEEDS" "${CMD[*]}"
+log_start "Zoo ($ZOO_OUT), seeds $SEEDS" "${CMD[*]}"
 set +e
 {
     echo "== $(date) on $(hostname), GPUs [$GPUS], features in $FEATURES"
@@ -37,13 +40,13 @@ set +e
     "${CMD[@]}"
     TRAIN_STATUS=$?
     echo "== summary"
-    "$PY" scripts/summarise_pilot.py --stage 2 --runs artifacts/zoo --out results/zoo \
-        --title "Zoo — reliance vs rho (all zoo models so far)"
+    "$PY" scripts/summarise_pilot.py --stage 2 --runs "$ZOO_OUT" --out "$SUMMARY_OUT" \
+        --title "Zoo ($ZOO_OUT) — reliance vs rho (all models so far)"
     exit "$TRAIN_STATUS"   # job status = training status (not the summary's)
 } 2>&1 | tee "$RUNLOG"
 STATUS=${PIPESTATUS[0]}
 set -e
 log_end "$STATUS"
-progress_row "Zoo, seeds $SEEDS" "$([ "$STATUS" -eq 0 ] && echo done || echo "exit $STATUS")" \
-    "$(count_runs artifacts/zoo) (all seeds so far)" "results/zoo/summary.md"
+progress_row "Zoo ($ZOO_OUT), seeds $SEEDS" "$([ "$STATUS" -eq 0 ] && echo done || echo "exit $STATUS")" \
+    "$(count_runs "$ZOO_OUT") (all seeds so far)" "$SUMMARY_OUT/summary.md"
 exit "$STATUS"

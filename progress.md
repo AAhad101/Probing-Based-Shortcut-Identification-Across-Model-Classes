@@ -20,7 +20,9 @@ _Last updated: 2026-10-17_
 | Probes, descriptors, mini detector (Stage 3) | ✅ done (job 25385, 42 min) → **go** |
 | Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
 | Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
-| Detector experiments, report | ⬜ |
+| Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
+| Learned probes (generator + direct ablation) | 🟡 written + tested (mac, 2026-11-15); timing pilot on Ada next |
+| Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
 
@@ -225,6 +227,12 @@ Full context in README.md → *Open decisions*.
    centred / entropy; compare. (Tiers "0, 2, 3" in the request assumed to mean 0, 1, 2.)
 3. Later: probe-count sweep (k = 8…128), ρ-only oracle row, learned probes (ProbeGen),
    cross-paradigm and held-out-cue-family experiments.
+4. **Learned probes (decided 2026-11-15):** ProbeGen generator + direct-pixel ablation, k = 64
+   (then 16, 32); train seeds 0–15, stop on 16–19, test on new seeds 20–23; no tuning. Code done
+   (`scripts/learn_probes.py`, `scripts/eval_learned.py`). Next: timing pilot
+   (`FAMILY=colour EPOCHS=1 LIMIT=200 sbatch slurm/learn_probes.sbatch`), then the 4 k = 64 runs,
+   then train zoo seeds 20–23. Mac smoke test (12 LSB MLPs, k = 16, 30 epochs): loss falls and
+   validation mapping reaches 1.0 for both variants; too small to compare them.
 
 ## Probe types and meta-classifiers (mac, 2026-10-28)
 

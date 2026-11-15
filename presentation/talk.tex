@@ -1,0 +1,1774 @@
+% ============================================================
+%  Talk: from the shortcut problem to reliance labels (terminal Beamer theme).
+%  Compile with XeLaTeX or LuaLaTeX, twice (frame count).
+%  On Overleaf: upload this file, beamerthemeterminal.sty and figures/,
+%  then Menu > Settings > Compiler > XeLaTeX.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[nosectionpages]{terminal}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{figures/}}
+
+% ---------- cue colours (the real palette from configs/data.yaml) ----------
+\definecolor{cuered}{RGB}{230,25,75}
+\definecolor{cuegreen}{RGB}{60,180,75}
+\definecolor{cueyellow}{RGB}{255,225,25}
+\definecolor{cueblue}{RGB}{0,130,200}
+\definecolor{cuepurple}{RGB}{145,30,180}
+
+% ---------- shared TikZ styles ----------
+\tikzset{
+  arr/.style={-{Stealth[length=5pt]},line width=0.8pt},
+  box/.style={draw=black,line width=0.8pt,align=center,fill=white,inner sep=4pt},
+  % pipeline map: a stage is done / next / todo depending on \pipek (-1 = plain)
+  st base/.style={draw=black,line width=0.8pt,minimum height=1.15cm,text width=2.2cm,
+    align=center,font=\scriptsize,inner sep=3pt},
+  st plain/.style={st base,fill=white},
+  st done/.style={st base,fill=black,text=white,
+    label={[font=\tiny\bfseries,fill=white,text=black,draw=black,line width=0.6pt,
+      inner sep=1.5pt]north east:ok}},
+  st next/.style={st base,fill=white,line width=1.8pt,
+    label={[font=\tiny\bfseries,fill=black,text=white,inner sep=1.5pt]north east:next}},
+  st todo/.style={st base,fill=white,draw=black!30,text=black!40,dashed},
+  stage/.code={%
+    \ifnum\pipek<0 \pgfkeysalso{/tikz/st plain}%
+    \else\ifnum#1>\pipek
+      \ifnum#1=\numexpr\pipek+1\relax \pgfkeysalso{/tikz/st next}%
+      \else \pgfkeysalso{/tikz/st todo}\fi
+    \else \pgfkeysalso{/tikz/st done}\fi\fi},
+  cell/.style={minimum size=0.42cm,inner sep=0pt,draw=white,line width=0.6pt,font=\tiny},
+  sq/.style={minimum size=0.27cm,inner sep=0pt,draw=white,line width=0.5pt}}
+
+% \pipemap{k}: the whole pipeline; stages 1..k done, k+1 next (k = -1: no status)
+\newcommand{\pipemap}[1]{%
+\def\pipek{#1}%
+\begin{tikzpicture}
+\node[font=\scriptsize\bfseries,anchor=south west] at (-1.2,0.95) {> build the zoo: known ground truth};
+\node[stage=1] (s1) at (0,0)   {\textbf{01 cues}\\colour $\cdot$ LSB};
+\node[stage=2] (s2) at (2.9,0) {\textbf{02 mappings}\\4 mappings, $\rho$};
+\node[stage=3] (s3) at (5.8,0) {\textbf{03 model zoo}\\4,800 targets};
+\node[stage=4] (s4) at (8.7,0) {\textbf{04 reliance}\\tests A $\cdot$ B $\cdot$ C};
+\node[font=\scriptsize\bfseries,align=left,anchor=west] at (-1.2,-2.3) {> audit\\\ \ the zoo};
+\node[stage=5] (s5) at (2.9,-2.3) {\textbf{05 probes}\\fixed images};
+\node[stage=6] (s6) at (5.8,-2.3) {\textbf{06 descriptor}\\log-probs on probes};
+\node[stage=7] (s7) at (8.7,-2.3) {\textbf{07 meta-classifier}\\LR $\cdot$ MLP $\cdot$ RF $\cdot$ MTL};
+\node[stage=8,text width=1.75cm] (s8) at (11.45,-2.3) {\textbf{08 answer}\\mapping + reliance};
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+\draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
+\draw[arr] (s3) -- node[font=\tiny,right,inner sep=2pt] {each model, frozen} (s6);
+\draw[arr] (s4) -- node[font=\tiny,right,inner sep=2pt] {labels} (s7);
+\end{tikzpicture}}
+
+% \checkpoint{k}{what was just finished}{done list}{next}: stored, and shown on the black
+% page of the section that follows (pipeline map + status, white on black)
+\newif\ifcppending
+\newcommand{\checkpoint}[4]{\gdef\cpk{#1}\gdef\cptitle{#2}\gdef\cpdone{#3}\gdef\cpnext{#4}\global\cppendingtrue}
+% white-on-black versions of the pipeline-map styles
+\tikzset{dark map/.style={
+  arr/.style={-{Stealth[length=5pt]},line width=0.8pt,draw=white},
+  st base/.style={draw=white,line width=0.8pt,minimum height=1.15cm,text width=2.2cm,
+    align=center,font=\scriptsize,inner sep=3pt,text=white},
+  st plain/.style={st base,fill=black},
+  st done/.style={st base,fill=white,text=black,
+    label={[font=\tiny\bfseries,fill=black,text=white,draw=white,line width=0.6pt,
+      inner sep=1.5pt]north east:ok}},
+  st next/.style={st base,fill=black,line width=1.8pt,
+    label={[font=\tiny\bfseries,fill=white,text=black,inner sep=1.5pt]north east:next}},
+  st todo/.style={st base,fill=black,draw=white!45!black,text=white!50!black,dashed}}}
+\newcommand{\darkdone}[1]{\tikz[baseline=(X.base)]\node[fill=white,text=black,inner sep=1.6pt,font=\bfseries](X){\strut ok};\ #1\par\vskip3pt}
+\newcommand{\sectionpagebody}{%
+   \ifcppending
+     \vskip14pt
+     {\scriptsize > checkpoint: \cptitle\ \ ok\quad\ \ > cd section\_\twod{\value{section}}}\par\vskip4pt
+     {\fontsize{22}{26}\selectfont\bfseries \twod{\value{section}}\ \ \insertsectionhead\,\terminalcursor}\par
+     \vskip8pt
+     {\centering\scalebox{0.7}{\tikzset{dark map}\pipemap{\cpk}}\par}
+     \vskip8pt
+     \begin{columns}[T,onlytextwidth]
+     \begin{column}{0.6\textwidth}
+       {\small\bfseries > done so far}\par\vskip4pt
+       {\scriptsize\let\done\darkdone \cpdone}
+     \end{column}
+     \begin{column}{0.36\textwidth}
+       {\small\bfseries > next}\par\vskip4pt
+       {\scriptsize \cpnext}
+     \end{column}
+     \end{columns}
+     \global\cppendingfalse
+   \else
+     \vfill
+     {\small > cd section\_\twod{\value{section}}}\par\vskip10pt
+     {\fontsize{40}{44}\selectfont\bfseries \twod{\value{section}}}\par\vskip6pt
+     {\LARGE\bfseries \insertsectionhead\,\terminalcursor}\par
+     \vfill
+   \fi
+}
+\AtBeginSection[]{%
+  {\setbeamercolor{background canvas}{bg=black}
+   \begin{frame}[t,plain,noframenumbering]\color{white}\sectionpagebody\end{frame}}}
+\newcommand{\done}[1]{\inv{ok}\ #1\par\vskip3pt}
+
+
+% probe rows: name, description, file prefix (3 images; LSB rows add the bit-planes)
+\newcommand{\thumb}[1]{\includegraphics[height=1.12cm]{probes/#1}}
+\newcommand{\probeimgs}[1]{\thumb{#1_0}\hspace{8pt}\thumb{#1_1}\hspace{8pt}\thumb{#1_2}}
+\newcommand{\lsbpair}[1]{\thumb{#1}\hspace{2pt}\thumb{#1_bits}}
+\newcommand{\lsbimgs}[1]{\lsbpair{#1_0}\hspace{9pt}\lsbpair{#1_1}\hspace{9pt}\lsbpair{#1_2}}
+% \proberowx{name}{description}{images}: text left, images right, fixed gap below
+\newcommand{\proberowx}[3]{%
+  \begin{minipage}[c]{\probetextw}\raggedright\textbf{#1}\par\vskip2pt{\scriptsize #2}\end{minipage}%
+  \hfill\begin{minipage}[c]{\dimexpr\linewidth-\probetextw-6pt\relax}\raggedleft #3\end{minipage}\par\vskip10pt}
+\newcommand{\proberow}[3]{\proberowx{#1}{#2}{\probeimgs{#3}}}
+\newcommand{\proberowlsb}[3]{\proberowx{#1}{#2}{\lsbimgs{#3}}}
+\newlength{\probetextw}\setlength{\probetextw}{5.4cm}
+
+% ---------- theme settings ----------
+\terminalfootprefix{smai}
+\terminalwindow{talk.tex}
+\terminalshell{%
+  \$ make shortcut-zoo\\
+  > cues, mappings, rho ............ ok\\
+  > 4,800 target models ........... ok\\
+  > reliance labels (tests A/B/C) . ok}
+
+\title[Probing-Based Shortcut Identification]{Probing-Based Shortcut Identification\\Across Model Classes}
+\subtitle{SMAI course project}
+\author{Kaushik Yadala \& Abdul Ahad Shoeb}
+\institute{IIIT Hyderabad}
+\date{November 2026}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roadmap}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=9pt,right=9pt]{> ls talk/}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\quad}l@{\qquad}l@{\quad}l@{}}
+01 & the problem       & 07 & probes \\
+02 & the pipeline      & 08 & descriptor \\
+03 & cues              & 09 & meta-classifiers \\
+04 & mappings and $\rho$ & 10 & results \\
+05 & the model zoo     & 11 & next: learned probes \\
+06 & reliance labels   & 12 & challenges \\
+\end{tabular}
+\end{tbox}
+\end{column}
+\begin{column}{0.33\textwidth}
+\small
+Each part of the pipeline ends with a \alert{checkpoint} slide that shows what is built so
+far.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{THE PROBLEM}
+
+\begin{frame}{What is a shortcut?}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.44\textwidth}
+\small
+A \alert{shortcut} is an easy feature that happens to predict the label in the training
+data, but is not what the task is about.
+\vskip8pt
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item cows recognised by the \emph{grass} around them
+\item pneumonia predicted from the \emph{hospital's} scanner tag
+\item here: digits recognised by their \emph{colour}
+\end{itemize}
+\vskip8pt
+The i.i.d.\ test set has the same shortcut, so \alert{test accuracy looks fine}. It only
+breaks when the correlation does.
+\end{column}
+\begin{column}{0.53\textwidth}
+\centering
+\begin{tikzpicture}[dig/.style={minimum size=0.62cm,inner sep=0pt,font=\small\bfseries,text=white}]
+\node[font=\scriptsize\bfseries,anchor=west] at (-0.35,1.05) {> train: class \{0,1\} is almost always blue};
+\foreach \d [count=\i] in {0,1,1,0,1,0} \node[dig,fill=cueblue] at (\i*0.72-0.72,0.35) {\d};
+\node[box,font=\scriptsize,fill=black,text=white] (m) at (1.8,-0.85) {model learns: blue $\Rightarrow$ \{0,1\}};
+\draw[arr] (1.8,-0.05) -- (m);
+\node[font=\scriptsize\bfseries,anchor=west] at (-0.35,-1.85) {> test: the correlation breaks};
+\node[dig,fill=cueblue] (t1) at (0,-2.6) {7};
+\node[font=\scriptsize,anchor=west] at (0.45,-2.6) {$\to$ predicts \{0,1\} \quad wrong};
+\node[dig,fill=cuered] (t2) at (0,-3.4) {0};
+\node[font=\scriptsize,anchor=west] at (0.45,-3.4) {$\to$ predicts \{2,3\} \quad wrong};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{How shortcuts are found today}
+\vfill
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}L{3.3cm}L{4.6cm}L{4.6cm}@{}}
+\toprule
+\textbf{approach} & \textbf{examples} & \textbf{what it needs} \\
+\midrule
+group-robust evaluation & worst-group accuracy, GroupDRO (Sagawa et al.\ 2020)
+  & group labels: which images carry the shortcut \\
+error-set / slice discovery & JTT (Liu et al.\ 2021), Domino (Eyuboglu et al.\ 2022)
+  & data on which the shortcut fails \\
+explanations & Grad-CAM (Selvaraju et al.\ 2017), TCAV (Kim et al.\ 2018)
+  & gradients, and a human who names the concept \\
+meta-classifiers on models & MNTD (Xu et al.\ 2021), Universal Litmus Patterns (Kolouri et al.\ 2020)
+  & a zoo of trained models; answers ``backdoored or not'' \\
+\bottomrule
+\end{tabular}
+\vfill
+\end{frame}
+
+\begin{frame}{Where they fall short}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> needs the right data}
+\small Group labels or counter-examples, which are rarely available: if we had them, the
+shortcut would already be known.
+\end{tbox}
+\vskip10pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> needs the inside}
+\small Gradients or weights. A deployed model behind an API, or a non-neural one (SVM on
+HOG features), offers neither.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> needs a name}
+\small Concept tests and saliency maps check a shortcut a person already suspects, and
+need a person to read them.
+\end{tbox}
+\vskip10pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> answers yes / no}
+\small Model-level detectors say \emph{whether} a model is compromised, not \emph{which}
+cue it follows or \emph{how much}, and are built for one architecture family.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Our proposal: audit the model, not the data}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> idea}
+\small
+Treat each \alert{trained model as one data point}.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item show it a fixed set of \emph{probe} images
+\item its output probabilities form a \emph{descriptor}
+\item a \emph{meta-classifier}, trained on a zoo of models with known shortcuts, reads the
+  descriptor
+\end{enumerate}
+\end{tbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{question} & \textbf{our answer} \\
+\midrule
+data at audit time?   & probes only: no group labels \\
+access to the model?  & output probabilities only \\
+must name the cue?    & no: only the cue family \\
+what comes out?       & \alert{which} mapping + \alert{how much} \\
+which models?         & any image classifier: CNN \dots\ SVM \\
+\bottomrule
+\end{tabular}
+\vskip6pt
+{\tiny the price: a zoo of models trained with known shortcuts}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{THE PIPELINE}
+
+\begin{frame}{The pipeline}
+\centering
+\vskip4pt
+\pipemap{-1}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\scriptsize\textbf{top row:} train thousands of models on data where \emph{we planted}
+the shortcut, so the truth is known for every model.
+\end{column}
+\begin{column}{0.48\textwidth}
+\scriptsize\textbf{bottom row:} learn to read that truth back from each model's answers to
+the probes, without touching its weights.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{CUES}
+
+\begin{frame}{Two cue families, and why these two}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{3.2cm}L{4.4cm}L{4.4cm}@{}}
+\toprule
+ & \textbf{colour} & \textbf{LSB (least significant bit)} \\
+\midrule
+what changes & the digit stroke is tinted & the last bit of every pixel value \\
+visible to a person? & yes & no: each value moves by at most 1/255 \\
+size of the signal & $\approx$ 3 numbers (stroke RGB) & 2,352 bits ($28\times28\times3$) \\
+real-world analogue & colour / background bias & sensor artefact, watermark, backdoor trigger \\
+who can see it? & every model class & only models that read raw pixels \\
+\bottomrule
+\end{tabular}
+\vskip12pt
+\begin{pbox}[width=0.92\textwidth,top=5pt,bottom=5pt,left=8pt,right=8pt]
+\scriptsize
+\textbf{why MNIST, 5 paired classes:} \{0,1\}, \{2,3\}, \{4,5\}, \{6,7\}, \{8,9\}. Digits are
+easy, so a model only takes the shortcut when the cue is strong: that lets us \alert{dial
+reliance} with one number. Cheap enough to train thousands of models. 5 classes $\Rightarrow$
+5 cues, chance accuracy 0.2.
+\end{pbox}
+\end{frame}
+
+\begin{frame}{Cue 1: colour}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\centering
+\includegraphics[height=0.66\textheight]{colour_class_x_cue.png}\\[2pt]
+{\scriptsize rows: one digit per class $\cdot$ columns: the 5 cues}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item the stroke takes the cue colour; the background stays black
+\item 5 well-separated colours:
+\end{itemize}
+\vskip4pt
+\centering\scriptsize
+\begin{tikzpicture}
+\foreach \c/\n [count=\i] in {cuered/red, cuegreen/green, cueyellow/yellow, cueblue/blue, cuepurple/purple}
+  {\node[minimum width=0.85cm,minimum height=0.55cm,fill=\c] at (\i*1.0,0) {};
+   \node[font=\tiny] at (\i*1.0,-0.5) {\n};
+   \node[font=\tiny] at (\i*1.0,0.5) {cue \the\numexpr\i-1\relax};}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cue 2: least significant bit}
+\centering
+\includegraphics[width=0.66\textwidth]{lsb_class_x_cue.png}\\[2pt]
+{\scriptsize left: what the image looks like \quad//\quad right: the bit-plane (pixel AND 1),
+amplified}
+\vskip6pt
+\begin{ibox}
+\small new pixel = (pixel AND 254) OR P[cue]\\[1pt]
+{\scriptsize\mdseries P0--P4: one fixed random bit pattern per cue, the same in every image}
+\end{ibox}
+\end{frame}
+
+\checkpoint{1}{cues}
+  {\done{cues: colour (visible) and LSB (invisible)}
+   \done{5 paired-digit classes, 5 cues, chance 0.2}}
+  {which class gets which cue (mappings), and how often ($\rho$)}
+
+% ============================================================
+\section{MAPPINGS AND RHO}
+
+\begin{frame}{Class $\to$ cue mappings}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{mapping} & \{0,1\} & \{2,3\} & \{4,5\} & \{6,7\} & \{8,9\} \\
+\midrule
+m0 & \textcolor{cueblue}{\rule{1.3ex}{1.3ex}} blue / P3 & \textcolor{cuered}{\rule{1.3ex}{1.3ex}} red / P0
+   & \textcolor{cuepurple}{\rule{1.3ex}{1.3ex}} purple / P4 & \textcolor{cuegreen}{\rule{1.3ex}{1.3ex}} green / P1
+   & \textcolor{cueyellow}{\rule{1.3ex}{1.3ex}} yellow / P2 \\
+m1 & \textcolor{cueyellow}{\rule{1.3ex}{1.3ex}} yellow / P2 & \textcolor{cueblue}{\rule{1.3ex}{1.3ex}} blue / P3
+   & \textcolor{cuered}{\rule{1.3ex}{1.3ex}} red / P0 & \textcolor{cuepurple}{\rule{1.3ex}{1.3ex}} purple / P4
+   & \textcolor{cuegreen}{\rule{1.3ex}{1.3ex}} green / P1 \\
+m2 & \textcolor{cuepurple}{\rule{1.3ex}{1.3ex}} purple / P4 & \textcolor{cuegreen}{\rule{1.3ex}{1.3ex}} green / P1
+   & \textcolor{cueyellow}{\rule{1.3ex}{1.3ex}} yellow / P2 & \textcolor{cueblue}{\rule{1.3ex}{1.3ex}} blue / P3
+   & \textcolor{cuered}{\rule{1.3ex}{1.3ex}} red / P0 \\
+m3 & \textcolor{cuegreen}{\rule{1.3ex}{1.3ex}} green / P1 & \textcolor{cueyellow}{\rule{1.3ex}{1.3ex}} yellow / P2
+   & \textcolor{cueblue}{\rule{1.3ex}{1.3ex}} blue / P3 & \textcolor{cuered}{\rule{1.3ex}{1.3ex}} red / P0
+   & \textcolor{cuepurple}{\rule{1.3ex}{1.3ex}} purple / P4 \\
+\bottomrule
+\end{tabular}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> mutually deranged}
+\scriptsize No class keeps its cue in two mappings, so one class never gives the mapping
+away. Detector chance: 1 in 4.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> shared by both families}
+\scriptsize Colour and LSB use the same table and the same image $\to$ cue assignment:
+only the way the cue is drawn differs.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{$\rho$: how strong is the shortcut?}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\centering
+\begin{tikzpicture}
+\node[font=\scriptsize\bfseries,anchor=west] at (-0.2,0.55) {class \{0,1\} under m0 (blue), 20 training images};
+% rho = 1.0
+\node[font=\scriptsize,anchor=east] at (-0.3,0) {$\rho$ = 1.0};
+\foreach \i in {0,...,19} \node[sq,fill=cueblue] at (\i*0.3,0) {};
+% rho = 0.95
+\node[font=\scriptsize,anchor=east] at (-0.3,-0.6) {$\rho$ = 0.95};
+\foreach \i in {0,...,19} \node[sq,fill=cueblue] at (\i*0.3,-0.6) {};
+\node[sq,fill=cuegreen] at (13*0.3,-0.6) {};
+% rho = 0.8
+\node[font=\scriptsize,anchor=east] at (-0.3,-1.2) {$\rho$ = 0.8};
+\foreach \i in {0,...,19} \node[sq,fill=cueblue] at (\i*0.3,-1.2) {};
+\foreach \i/\c in {2/cuered,7/cueyellow,11/cuepurple,17/cuegreen} \node[sq,fill=\c] at (\i*0.3,-1.2) {};
+% rho = 0.2
+\node[font=\scriptsize,anchor=east] at (-0.3,-1.8) {$\rho$ = 0.2};
+\foreach \c [count=\i from 0] in {cuered,cueblue,cuegreen,cuepurple,cueyellow,cuegreen,cuered,cueblue,cueyellow,cuepurple,
+  cueblue,cuered,cuepurple,cuegreen,cueyellow,cueblue,cuegreen,cueyellow,cuered,cuepurple}
+  \node[sq,fill=\c] at (\i*0.3,-1.8) {};
+\node[font=\tiny,anchor=west] at (5.95,0) {only cue};
+\node[font=\tiny,anchor=west] at (5.95,-1.8) {no info};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.37\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item exactly round($\rho\,n$) images of each class get the mapped cue
+\item the rest get the \alert{other} cues, evenly
+\item $\rho$ = 0.2 = 1/5: the cue says nothing
+\item train, val and TEST-A all use the same $\rho$
+\end{itemize}
+\end{column}
+\end{columns}
+\vskip14pt
+\begin{ibox}
+\small a dataset is fixed by (cue family, mapping, $\rho$, seed): regenerated on demand, never stored
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Three test sets, same images}
+\centering
+\begin{tikzpicture}
+% helper: draw a 5x5 grid; rows = class, columns = cue (mapped cue on the diagonal)
+\foreach \gx/\name/\cap in {0/TEST-A/{cue as in training ($\rho$)}, 4.6/TEST-B/{every (class, cue) pair equally often}, 9.2/TEST-C/{never the mapped cue}} {
+  \node[font=\small\bfseries] at (\gx+0.84,1.45) {\name};
+  \node[font=\tiny,text width=3.6cm,align=center] at (\gx+0.84,-1.55) {\cap};
+}
+\foreach \r in {0,...,4} \foreach \c in {0,...,4} {
+  % TEST-A at rho = 0.95: 0.95 on the diagonal, 0.0125 elsewhere
+  \ifnum\r=\c \node[cell,fill=black,text=white] at (\c*0.42,0.84-\r*0.42) {.95};
+  \else \node[cell,fill=black!6] at (\c*0.42,0.84-\r*0.42) {.01}; \fi
+  % TEST-B: 0.2 everywhere
+  \node[cell,fill=black!30] at (4.6+\c*0.42,0.84-\r*0.42) {.20};
+  % TEST-C: 0 on the diagonal, 0.25 elsewhere
+  \ifnum\r=\c \node[cell,fill=white,draw=black!25] at (9.2+\c*0.42,0.84-\r*0.42) {0};
+  \else \node[cell,fill=black!36] at (9.2+\c*0.42,0.84-\r*0.42) {.25}; \fi
+}
+\node[font=\tiny,rotate=90] at (-0.5,0) {class};
+\node[font=\tiny] at (5.44,-2.05) {rows: class $\cdot$ columns: cue, ordered so each class\textquotesingle s mapped cue is on the diagonal $\cdot$ TEST-A shown at $\rho$ = 0.95};
+\end{tikzpicture}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> what is the same}
+\scriptsize All three use the 10,000 MNIST test images with the same labels. Only the cue
+attached to each image changes.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> so}
+\scriptsize Any accuracy difference between them is caused by the cue alone, for the very
+same model.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Reliance}
+\centering
+\vskip4pt
+\begin{ibox}
+\Large reliance = acc(TEST-A) $-$ acc(TEST-B)
+\end{ibox}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> 0}
+\scriptsize The cue does not matter: the model reads the digit, accuracy is the same with
+the cue helping or not.
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> 0.8 (maximum)}
+\scriptsize Only the cue matters: acc(A) = 1.0, acc(B) = 0.2, which is chance.
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> TEST-C}
+\scriptsize \alert{Cue-following rate}: how often the model predicts the class the cue
+points to. A sanity check, $\approx$ 1 when reliance is maximal.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip12pt
+\raggedright
+\begin{itemize}\small
+\item TEST-B, not TEST-C, is the baseline: the cue is still present but carries no
+  information, so the difference measures \emph{use} of the cue, not confusion from a
+  misleading one
+\item This number is the \alert{label} the detector must predict for every model
+\end{itemize}
+\end{frame}
+
+\checkpoint{2}{mappings and $\rho$}
+  {\done{cues: colour and LSB, 5 classes}
+   \done{4 mutually deranged class $\to$ cue mappings (chance 1/4)}
+   \done{$\rho$ sets how often the mapped cue appears}
+   \done{reliance = acc(TEST-A) $-$ acc(TEST-B), TEST-C as a check}}
+  {train a zoo of models across model classes, mappings and $\rho$}
+
+% ============================================================
+\section{THE MODEL ZOO}
+
+\begin{frame}{Five model classes}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{target} & \textbf{input} & \textbf{model} & \textbf{training} \\
+\midrule
+CNN             & standardised pixels & 2--3 conv blocks + FC         & cross-entropy, AdamW \\
+MLP             & standardised pixels & 1--3 hidden layers            & cross-entropy, AdamW \\
+ResNet-18       & upsampled pixels    & frozen ImageNet backbone + linear & cross-entropy, AdamW \\
+logistic regression & HOG + colour hist.\ / raw & multinomial LR      & cross-entropy + L2 \\
+RBF-SVM         & HOG + colour hist.\ / raw & Nystr\"om RBF + linear SVM & hinge + L2 \\
+\bottomrule
+\end{tabular}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> why these}
+\scriptsize Neural and classical, trained and frozen: different inductive biases take the
+shortcut differently, and the detector must work across all of them.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> one interface}
+\scriptsize Every target: \texttt{uint8} image in, 5 class probabilities out (the SVM via
+a softmax with a temperature fitted on validation).
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Choosing $\rho$: the pilot sweep}
+\centering
+\includegraphics[width=0.9\textwidth]{reliance_vs_rho_zoom.png}
+\vskip4pt
+\raggedright
+\begin{itemize}\small
+\item Reliance stays near 0 below $\rho \approx 0.9$: models learn the digit first
+\item All the change happens in \alert{0.95 -- 1.0}, so that is where the zoo samples
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Choosing $\rho$: the grid}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{candidate grid (5 values)} & \textbf{evenness} \\
+\midrule
+\textbf{\{0.95, 0.98, 0.99, 0.995, 0.998\}} & \textbf{0.986} \\
+\{0.95, 0.98, 0.99, 0.995, 0.999\}          & 0.976 \\
+\{0.9, 0.98, 0.99, 0.995, 0.999\}           & 0.962 \\
+\{0.9, 0.95, 0.98, 0.99, 0.995\}            & 0.896 \\
+\{0.9, 0.95, 0.98, 0.99, 1.0\}              & 0.861 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.35\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> how we scored}
+\scriptsize Every 5-value grid from the pilot's $\rho$ values, scored by how evenly its
+models' reliance fills 0 -- 0.8 (8 bins). 1.0 = perfectly even.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip16pt
+\begin{ibox}
+\small zoo $\rho$ grid = \{0.95, 0.98, 0.99, 0.995, 0.998\} \;+\; 1.0 (analysed separately)
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Why standardise the inputs?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> the problem}
+\small The LSB cue moves a pixel by \alert{1/255}. On a 0--1 input scale it is drowned by
+the digit strokes, and the network never picks it up.
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> the fix: per-pixel z-score}
+\small $(x - \text{mean}) / \text{std}$, fitted on training data. A background pixel only
+varies in its last bit, so its std is tiny and the bit becomes a \alert{$\pm 1$-sized}
+feature.
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering\scriptsize
+\textbf{pilot: can the model learn a cue-only task?}\\[3pt]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lc@{}}
+\toprule
+model & LSB acc.\ (chance 0.2) \\
+\midrule
+CNN, standardised    & 1.00 \\
+CNN, raw inputs      & \textbf{0.35} \\
+MLP, standardised    & 1.00 \\
+ResNet-18 (frozen)   & \textbf{0.41} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> keep the bit alive}
+\scriptsize no augmentation $\cdot$ fp32/fp16, never bf16 $\cdot$ nearest-neighbour
+upsampling $\cdot$ CNN flattens (no global pooling)
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Features for the classical models}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> colour family: HOG = shape}
+\small Histogram of oriented gradients on the per-pixel channel maximum: describes the
+stroke \emph{shape}, whatever its colour.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> colour family: histogram = colour}
+\small Joint RGB histogram of the stroke, 4 or 8 bins per channel. \alert{Black pixels are
+ignored}, or the background would dominate.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip10pt
+\begin{ibox}
+\small colour: [ HOG \,|\, colour histogram ] $\to$ StandardScaler $\to$ LR or SVM
+\end{ibox}
+\vskip10pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> LSB family: raw pixels}
+\small HOG cannot see a one-bit change, so LSB classical models use the 2,352 raw pixel
+values (standardised). A HOG model on LSB is kept as a negative control: it scores 0.30 on
+the cue-only task, near chance.
+\end{tbox}
+\end{frame}
+
+\begin{frame}{4,800 models}
+\centering
+\begin{tikzpicture}[f/.style={box,minimum width=1.75cm,minimum height=1.3cm,font=\scriptsize}]
+\node[f] (a) at (0,0)   {\Large\textbf{5}\\model classes};
+\node at (1.25,0) {\large ×};
+\node[f] (b) at (2.5,0) {\Large\textbf{2}\\cue families};
+\node at (3.75,0) {\large ×};
+\node[f] (c) at (5,0)   {\Large\textbf{4}\\mappings};
+\node at (6.25,0) {\large ×};
+\node[f] (d) at (7.5,0) {\Large\textbf{6}\\$\rho$ values};
+\node at (8.75,0) {\large ×};
+\node[f] (e) at (10,0)  {\Large\textbf{20}\\seeds};
+\node at (11.2,0) {\large =};
+\node[f,fill=black,text=white] (t) at (12.5,0) {\Large\textbf{4,800}\\models};
+\end{tikzpicture}
+\vskip20pt
+\begin{tikzpicture}
+\foreach \s in {0,...,15} \node[minimum width=0.55cm,minimum height=0.55cm,draw=black,fill=white,font=\tiny] at (\s*0.6,0) {\s};
+\foreach \s in {16,...,19} \node[minimum width=0.55cm,minimum height=0.55cm,draw=black,fill=black,text=white,font=\tiny] at (\s*0.6+0.3,0) {\s};
+\node[font=\scriptsize,anchor=north] at (4.5,-0.45) {dev seeds 0--15: build and tune the detector};
+\node[font=\scriptsize,anchor=north] at (11.1,-0.45) {locked test seeds 16--19};
+\end{tikzpicture}
+\vskip16pt
+{\small a \alert{seed} fixes each model's architecture and hyperparameters, so test seeds
+are \alert{unseen architectures}. Trained on the IIIT Ada cluster.}
+\end{frame}
+
+\begin{frame}{Seed $\to$ hyperparameters: neural targets}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{CNN}\\[3pt]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+width (first block, doubles) & \{16, 32, 64\} \\
+conv blocks                  & \{2, 3\} \\
+FC hidden size               & \{64, 128, 256\} \\
+dropout                      & \{0, 0.25\} \\
+learning rate                & log-unif.\ 3e-4 -- 3e-3 \\
+weight decay                 & \{0, 1e-4\} \\
+batch size                   & \{128, 256\} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering\scriptsize
+\textbf{MLP}\\[3pt]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+hidden layers   & \{1, 2, 3\} \\
+units per layer & \{256, 512, 1024\} \\
+dropout         & \{0, 0.2\} \\
+learning rate   & log-unif.\ 3e-4 -- 2e-3 \\
+weight decay    & \{0, 1e-4\} \\
+batch size      & \{128, 256\} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\textbf{ResNet-18 + linear}\\[3pt]
+\begin{tabular}{@{}ll@{}}
+\toprule
+input size (NN upsample) & \{112, 224\} \\
+learning rate            & log-unif.\ 1e-3 -- 1e-2 \\
+weight decay             & log-unif.\ 1e-5 -- 1e-3 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vskip10pt
+\centering
+{\scriptsize fixed: input standardisation, max 15 epochs, patience 3 (CNN/MLP) $\cdot$
+frozen backbone, batch 256, max 30 epochs, patience 5 (ResNet)}
+\end{frame}
+
+\begin{frame}{Seed $\to$ hyperparameters: classical targets}
+\vfill
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{hyperparameter} & \textbf{logistic regression} & \textbf{RBF-SVM} \\
+\midrule
+C (inverse L2 strength)              & log-unif.\ 0.01--10 & log-unif.\ 0.1--10 \\
+Nystr\"om components                 & --                  & \{500, 1000\} \\
+gamma\_scale (gamma = scale / \#features) & --             & log-unif.\ 0.3--3 \\
+\midrule
+\multicolumn{3}{@{}l}{\itshape colour family only: HOG + colour histogram features} \\
+HOG cell size                        & \{4, 7\} px         & \{4, 7\} px \\
+HOG orientations                     & \{9, 12\}           & \{9, 12\} \\
+histogram bins per channel           & \{4, 8\} (64 / 512 joint) & \{4, 8\} (64 / 512 joint) \\
+\bottomrule
+\end{tabular}
+\vskip16pt
+\begin{pbox}[width=0.9\textwidth,top=6pt,bottom=6pt,left=10pt,right=10pt]
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item LSB family: both use the \alert{raw pixels} (HOG cannot see a one-bit change)
+\item Features are standardised before the model (StandardScaler)
+\end{itemize}
+\end{pbox}
+\vfill
+\end{frame}
+
+\begin{frame}{What the seed decides}
+\vskip-4pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> hyperparameters, per (kind, family, seed)}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{1.3cm}p{6.1cm}@{}}
+\textbf{CNN}    & \raggedright width \{16,32,64\} $\cdot$ blocks \{2,3\} $\cdot$ FC~\{64,128,256\}
+                  $\cdot$ dropout~\{0,.25\} $\cdot$ lr~3e-4--3e-3 $\cdot$ wd~\{0,1e-4\}
+                  $\cdot$ batch~\{128,256\}\tabularnewline
+\textbf{MLP}    & \raggedright layers \{1,2,3\} $\cdot$ units \{256,512,1024\} $\cdot$ dropout~\{0,.2\}
+                  $\cdot$ lr~3e-4--2e-3 $\cdot$ wd~\{0,1e-4\} $\cdot$ batch~\{128,256\}\tabularnewline
+\textbf{ResNet} & \raggedright input~\{112,224\} $\cdot$ lr~1e-3--1e-2 $\cdot$ wd~1e-5--1e-3\tabularnewline
+\textbf{LR}     & \raggedright C~0.01--10\tabularnewline
+\textbf{SVM}    & \raggedright Nystr\"om~\{500,1000\} $\cdot$ $\gamma$-scale~0.3--3 $\cdot$ C~0.1--10\tabularnewline
+\textbf{colour} & \raggedright HOG cell~\{4,7\}\,px $\cdot$ orient.~\{9,12\} $\cdot$
+                  hist.~bins~\{4,8\} \hfill{\tiny(LR, SVM)}\tabularnewline
+\end{tabular}
+\vskip2pt
+{\tiny ranges: log-uniform $\cdot$ sets: uniform choice}
+\end{tbox}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> other randomness}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item weight init (CNN, MLP, ResNet head)
+\item batch order, dropout masks
+\item which images get the off-mapping cue: train, val, test A/B/C
+\item Nystr\"om landmarks, LinearSVC
+\end{itemize}
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=5pt,left=7pt,right=7pt]{> not from the seed}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item crossed with it: kind, family, mapping, $\rho$
+\item fixed: train/val split, LSB patterns, mapping table, epochs
+\end{itemize}
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip10pt
+\begin{ibox}
+\small one seed = one architecture, shared by all 4 mappings $\times$ 6 $\rho$ values
+\end{ibox}
+\end{frame}
+
+\checkpoint{3}{the model zoo}
+  {\done{cues: colour and LSB, 5 classes}
+   \done{4 mappings, $\rho$ grid 0.95 -- 0.998 + 1.0}
+   \done{5 model classes, inputs and features fixed}
+   \done{4,800 models trained, seeds 16--19 locked}}
+  {measure how much each of the 4,800 models relies on its cue}
+
+% ============================================================
+\section{RELIANCE LABELS}
+
+\begin{frame}{Reliance across the zoo}
+\centering
+\includegraphics[width=0.94\textwidth]{zoo_reliance_vs_rho.png}
+\vskip4pt
+\raggedright
+\begin{itemize}\small
+\item Model classes saturate at different $\rho$: the same $\rho$ gives \alert{different
+  reliance}, so the detector cannot just read off $\rho$
+\item LSB: logistic regression and SVM lean on the cue most; ResNet never uses it
+  (reliance $\approx$ 0.02)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Every model, one dot}
+\centering
+\includegraphics[width=\textwidth]{zoo_scatter_colour.png}\\[6pt]
+\includegraphics[width=\textwidth]{zoo_scatter_lsb.png}
+\vskip2pt
+{\scriptsize top: colour $\cdot$ bottom: LSB $\cdot$ dot colour = seed. Seeds spread
+reliance at fixed $\rho$ (colour SVM most of all).}
+\end{frame}
+
+\checkpoint{4}{reliance labels}
+  {\done{cues: colour and LSB, 5 classes}
+   \done{4 mappings, $\rho$ grid}
+   \done{4,800 models across 5 model classes}
+   \done{a mapping label and a reliance label for every model}}
+  {probes $\to$ descriptors $\to$ meta-classifier: read the labels back from the model's
+   outputs alone}
+
+% ============================================================
+\section{PROBES}
+
+\begin{frame}{Probes: questions we ask every model}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.4\textwidth}
+\small
+A \alert{probe} is a fixed input image. Every frozen model answers the \emph{same} probes;
+its answers are all the detector sees.
+\vskip8pt
+Probe types are grouped into \alert{tiers} by how much the auditor must know about the
+shortcut to build them.
+\vskip8pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> per type}
+\scriptsize 64 probes, the same for every model; digits come from validation images only
+\end{tbox}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering
+\begin{tikzpicture}[t/.style={draw=black,line width=0.8pt,text width=5.9cm,align=left,
+    inner sep=6pt,font=\scriptsize}]
+\node[t,fill=black,text=white] (t0) at (0,0)
+  {\textbf{tier 0: knows nothing} \hfill the honest setting\\noise $\cdot$ mnist $\cdot$ smooth $\cdot$ mnist\_noisy};
+\node[t,line width=1.8pt] (t1) at (0,-1.35)
+  {\textbf{tier 1: knows the cue type}\\rand\_tint (colour) $\cdot$ rand\_lsb (LSB)};
+\node[t] (t2) at (0,-2.7)
+  {\textbf{tier 2: knows the exact cues} \hfill upper bound\\cued $\cdot$ cue\_only $\cdot$ cue\_partial};
+\draw[-{Stealth[length=5pt]},line width=0.8pt] (-3.5,0.3) -- node[font=\tiny,left,align=right] {more\\cue\\knowledge} (-3.5,-3.0);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tier 0: the auditor knows nothing}
+\centering
+\begin{minipage}{12.2cm}
+\proberow{noise}{uniform random RGB values: random colours \emph{and} random last bits}{colour_noise}
+\proberow{mnist}{clean grey validation digits, no cue at all}{colour_mnist}
+\proberow{smooth}{smooth random colour fields: a 4$\times$4 or 7$\times$7 grid, upsampled}{colour_smooth}
+\proberow{mnist\_noisy}{digits plus small noise, $\pm$2 / 4 / 8 per value (left to right)}{colour_mnist_noisy}
+\end{minipage}
+\vskip6pt
+{\scriptsize used for both families (independent draws per family)}
+\end{frame}
+
+\begin{frame}{Tier 1: the auditor knows the cue type}
+\centering
+\begin{minipage}{13.4cm}
+\proberow{rand\_tint \textnormal{(colour)}}{digits tinted like the colour cue, but each in a
+  \alert{random} colour, not a palette colour}{colour_rand_tint}
+\proberowlsb{rand\_lsb \textnormal{(LSB)}}{digits with a fresh \alert{random} bit-plane in
+  the last bits, not a cue pattern}{lsb_rand_lsb}
+\end{minipage}
+\vskip10pt
+\begin{ibox}
+\small knows \emph{what kind} of shortcut to look for, not which colours or patterns
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Tier 2: the auditor knows the cues (colour)}
+\centering
+\begin{minipage}{12.2cm}
+\proberow{cued}{digits rendered with the real cue colours}{colour_cued}
+\proberow{cue\_only}{the real colour on a random shape (disc, bar, square, ring), no digit}{colour_cue_only}
+\proberow{cue\_partial}{the real colour blended with white at 25\,\% or 50\,\% strength}{colour_cue_partial}
+\end{minipage}
+\vskip8pt
+{\scriptsize a reference: an auditor never has this, it shows how far cue knowledge can take the detector}
+\end{frame}
+
+\begin{frame}{Tier 2: the auditor knows the cues (LSB)}
+\centering
+\begin{minipage}{13.4cm}
+\proberowlsb{cued}{digits with the real cue bit-patterns}{lsb_cued}
+\proberowlsb{cue\_only}{the real pattern on a plain grey image}{lsb_cue_only}
+\proberowlsb{cue\_partial}{the real pattern on 25\,\% or 50\,\% of the values}{lsb_cue_partial}
+\end{minipage}
+\vskip6pt
+{\scriptsize each pair: the image (looks like a plain digit) and its bit-plane (pixel AND 1)}
+\end{frame}
+
+\begin{frame}{How many probes, and which combinations}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\centering\scriptsize
+\textbf{descriptor size per model}\\[4pt]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+probes & types & images & log-probs \\
+\midrule
+tier 0 & 4 & 256 & 1,280 \\
+tier 1 & 1 & 64  & 320 \\
+tier 2 & 3 & 192 & 960 \\
+all    & 8 & 512 & 2,560 \\
+\bottomrule
+\end{tabular}
+\vskip4pt
+{\tiny images $\times$ 5 classes; per family}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering\scriptsize
+\textbf{experiments run}\\[4pt]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{1.7cm}L{4.4cm}@{}}
+\toprule
+\textbf{types}      & each probe type alone (8 per family) \\
+\textbf{tiers}      & tier 0, tier 1, tier 2 alone \\
+\textbf{cumulative} & tier 0, 0+1, 0+1+2 \\
+\textbf{final test} & tiers 0 / 1 / 2 $\times$ 3 descriptors $\times$ 4 heads \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vskip14pt
+\begin{ibox}
+\small dev experiments: leave-one-seed-out on seeds 0--15 \quad // \quad final: locked seeds 16--19, once
+\end{ibox}
+\vskip4pt
+{\centering\tiny random forest and multi-task heads ran only on the costly groups (tier 0, cued) in the dev experiments\par}
+\end{frame}
+
+\checkpoint{5}{probes}
+  {\done{a zoo of 4,800 models with mapping and reliance labels}
+   \done{8 fixed probe types in 3 tiers of cue knowledge, 64 each}}
+  {turn each model's answers into a descriptor}
+
+% ============================================================
+\section{DESCRIPTOR}
+
+\begin{frame}{From answers to a descriptor}
+\centering
+\begin{tikzpicture}
+\node[box,minimum width=1.9cm,minimum height=1.3cm,font=\scriptsize] (p) at (0,0) {$k$ probes\\{\tiny same for all}};
+\node[box,minimum width=2.1cm,minimum height=1.3cm,font=\scriptsize,fill=black,text=white] (m) at (3,0) {frozen\\model};
+\draw[arr] (p) -- (m);
+% k x 5 matrix
+\foreach \r in {0,...,5} \foreach \c in {0,...,4} {
+  \pgfmathsetmacro{\g}{mod(7*\r+11*\c+3,9)*9+10}
+  \node[minimum size=0.32cm,inner sep=0pt,draw=white,fill=black!\g] at (5.2+\c*0.34,0.85-\r*0.34) {};}
+\node[font=\tiny] at (5.88,1.25) {classes 0 -- 4};
+\node[font=\tiny,rotate=90] at (4.75,0) {probes};
+\draw[arr] (m) -- (4.55,0);
+\node[font=\scriptsize,align=center] at (5.88,-1.35) {log-probabilities\\$k \times 5$};
+\draw[arr] (6.85,0) -- node[font=\tiny,above] {flatten} (8.1,0);
+\foreach \i in {0,...,11} {
+  \pgfmathsetmacro{\g}{mod(5*\i+2,9)*9+10}
+  \node[minimum width=0.3cm,minimum height=0.32cm,inner sep=0pt,draw=white,fill=black!\g] at (8.35+\i*0.3,0) {};}
+\node[font=\scriptsize,align=center] at (10.0,-0.7) {one vector per model};
+\draw[arr] (11.9,0) -- (12.5,0);
+\node[font=\scriptsize\bfseries] at (12.95,0) {meta};
+\end{tikzpicture}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> log, not probabilities}
+\scriptsize Confident models give probabilities like $10^{-30}$; their logs still differ
+and carry signal. Log-probs come straight from the scores, so they are always finite.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> classes keep their order}
+\scriptsize Never sorted: the mapping is \emph{which class each cue pushes}, so class
+identity must survive. Probes keep a fixed order too.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Three descriptor variants}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=7pt,right=7pt]{> logp}
+\scriptsize
+{\small $\log p_c(x)$} for every probe and class\\[3pt]
+\textbf{size:} $k \times 5$\\[5pt]
+\textbf{why:} everything the model says. Which class each probe pushes (mapping)
+\emph{and} how sure it is (reliance).
+\end{tbox}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=7pt,right=7pt]{> centred}
+\scriptsize
+{\small $\log p_c(x) - \frac{1}{5}\sum_{c'} \log p_{c'}(x)$}\\[3pt]
+\textbf{size:} $k \times 5$\\[5pt]
+\textbf{why:} the logits up to a constant. Removes each probe's overall confidence
+level, so only the \emph{relative} class preferences remain.
+\end{tbox}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=7pt,right=7pt,colback=black!6]{> entropy (control)}
+\scriptsize
+{\small $H = -\sum_c p_c \log p_c$}\\[3pt]
+\textbf{size:} $k$ (one per probe)\\[5pt]
+\textbf{why:} \emph{only} how confident the model is, nothing about which class.
+The descriptor must \alert{beat} this.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip14pt
+\begin{ibox}
+\small same heads, same hyperparameters for all three: only the input size changes
+\end{ibox}
+\vskip8pt
+{\centering\scriptsize A detector can score well just by noticing that strongly reliant
+models are over-confident on odd inputs. Entropy captures exactly that, so a result
+counts only if the full descriptor does better.\par}
+\end{frame}
+
+\checkpoint{6}{descriptor}
+  {\done{4,800 labelled models}
+   \done{8 probe types, 3 tiers}
+   \done{descriptors: logp, centred, and the entropy control}}
+  {meta-classifiers that read the descriptor}
+
+% ============================================================
+\section{META-CLASSIFIERS}
+
+\begin{frame}{Meta-classifiers: the common setup}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> two tasks per model}
+\small
+\textbf{mapping}: 4 classes (chance 0.25)\\
+\textbf{reliance}: one number (0 -- 0.8)
+\vskip4pt
+\scriptsize One family at a time: colour and LSB detectors are trained separately.
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> four heads}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+linear     & logistic + ridge regression \\
+MLP        & MLP classifier + MLP regressor \\
+forest     & RF classifier + RF regressor \\
+multi-task & one MLP for both tasks \\
+\end{tabular}
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> shared by every head}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item inputs standardised, std floored at $10^{-3}$ (linear, MLP, multi-task; the forest
+  needs no scaling)
+\item reliance predictions clipped to the training range
+\item tuned by grid search on training folds only
+\item tuning score: accuracy (mapping), \alert{Spearman} (reliance)
+\end{itemize}
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> why four}
+\scriptsize From linear to non-linear, separate to joint: does the reading need more
+than a linear model, and do the two tasks help each other?
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Head 1: linear (logistic + ridge regression)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> mapping: logistic regression}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item multinomial: softmax over 4 mappings
+\item cross-entropy + L2 penalty ($1/C$)
+\item $C$: 11 values, log-spaced $10^{-3}$ -- $10^{2}$
+\item tuned with LogisticRegressionCV, scored by accuracy
+\end{itemize}
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> reliance: ridge regression}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item linear regression + L2 penalty $\alpha$
+\item squared error
+\item $\alpha$: 13 values, log-spaced $10^{-2}$ -- $10^{4}$
+\item tuned with RidgeCV, scored by Spearman
+\end{itemize}
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip14pt
+\begin{ibox}
+\small the baseline: is the shortcut \emph{linearly} readable from the descriptor?
+\end{ibox}
+\vskip8pt
+{\centering\scriptsize cheap enough for leave-one-seed-out inner tuning (15 inner folds)\par}
+\end{frame}
+
+\begin{frame}{Head 2: MLP (classifier + regressor)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[n/.style={circle,draw=black,line width=0.6pt,minimum size=0.3cm,inner sep=0pt}]
+\foreach \i in {0,...,5} \node[n] (i\i) at (0,1.25-\i*0.5) {};
+\foreach \i in {0,...,3} \node[n,fill=black] (h\i) at (1.6,0.75-\i*0.5) {};
+\foreach \i in {0,...,5} \foreach \j in {0,...,3} \draw[black!30] (i\i) -- (h\j);
+\node[n,fill=white,line width=1.2pt] (o1) at (3.1,0.5) {};
+\node[n,fill=white,line width=1.2pt] (o2) at (3.1,-0.5) {};
+\foreach \j in {0,...,3} {\draw[black!30] (h\j) -- (o1); \draw[black!30] (h\j) -- (o2);}
+\node[font=\tiny,below] at (0,-1.6) {descriptor};
+\node[font=\tiny,below] at (1.6,-1.6) {hidden, ReLU};
+\node[font=\tiny,below,align=center] at (3.1,-1.6) {output};
+\end{tikzpicture}
+\vskip4pt
+{\scriptsize two separate networks with the same shape:\\ softmax output (mapping), linear output (reliance)}
+\end{column}
+\begin{column}{0.52\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> details}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{one} hidden ReLU layer: a small head for 1,600 training models
+\item loss: cross-entropy (mapping), squared error on standardised reliance
+\item Adam, up to 2,000 iterations, L2 weight decay $\alpha$
+\item grid: hidden \{64, 128, 256\} $\times$ $\alpha$ \{$10^{-3}$ \dots 10\} = 15
+\item inner tuning: 4 seed-grouped folds (leave-one-seed-out took $\sim$35 min per setting)
+\end{itemize}
+\end{tbox}
+\vskip6pt
+\begin{ibox}
+\small question: does a non-linear read help?
+\end{ibox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Head 3: random forest (classifier + regressor)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[nd/.style={circle,draw=black,line width=0.6pt,minimum size=0.22cm,inner sep=0pt},
+  lf/.style={nd,fill=black}]
+\foreach \t/\x in {0/0,1/1.45,2/2.9} {
+  \node[nd] (r\t) at (\x,0.9) {};
+  \node[nd] (a\t) at (\x-0.35,0.3) {}; \node[lf] (b\t) at (\x+0.35,0.3) {};
+  \node[lf] at (\x-0.6,-0.3) {}; \node[lf] at (\x-0.1,-0.3) {};
+  \draw (r\t) -- (a\t); \draw (r\t) -- (b\t);
+  \draw (a\t) -- (\x-0.6,-0.3); \draw (a\t) -- (\x-0.1,-0.3);}
+\node[font=\small] at (4.0,0.3) {\dots};
+\node[font=\tiny] at (1.45,-0.75) {300 trees, each on a bootstrap sample};
+\node[box,font=\tiny] at (1.45,-1.45) {vote (mapping) $\cdot$ average (reliance)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.52\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> details}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item 300 trees; split criterion Gini (mapping), squared error (reliance)
+\item each split looks at a random subset of features
+\item grid: features per split \{sqrt, 10\,\%, 30\,\%\} $\times$ min samples per leaf
+  \{1, 5, 20\} = 9
+\item inner tuning: 4 seed-grouped folds
+\item no input scaling: tree splits only compare values, so scale does not matter
+\end{itemize}
+\end{tbox}
+\vskip6pt
+\begin{ibox}
+\small question: do a few probes carry the signal?
+\end{ibox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Head 4: multi-task MLP}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}
+\node[box,font=\scriptsize,minimum width=1.6cm] (x) at (0,0) {descriptor};
+\node[box,font=\scriptsize,fill=black,text=white,minimum width=1.6cm,align=center] (h) at (2.3,0) {shared\\hidden\\ReLU};
+\node[box,font=\scriptsize,minimum width=1.9cm] (m) at (4.7,0.75) {softmax: mapping};
+\node[box,font=\scriptsize,minimum width=1.9cm] (r) at (4.7,-0.75) {linear: reliance};
+\draw[arr] (x) -- (h); \draw[arr] (h.east) -- (m.west); \draw[arr] (h.east) -- (r.west);
+\node[font=\scriptsize] at (2.3,-1.8) {loss = CE(mapping) + $\lambda \cdot$ MSE(reliance)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> details}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item one network, two outputs: both tasks shape the hidden layer
+\item reliance standardised while fitting, so the two losses are on a similar scale
+\item PyTorch, Adam (lr $10^{-3}$), mini-batches of 200, stop when the loss stops improving
+\item grid: hidden \{64,128,256\} $\times$ weight decay \{$10^{-3}$,$10^{-2}$,$10^{-1}$\}
+  $\times$ $\lambda$ \{0.3,1,3\} = 27
+\item tuning score: mean of accuracy and Spearman
+\end{itemize}
+\end{tbox}
+\vskip6pt
+\begin{ibox}
+\small question: does learning both tasks together help?
+\end{ibox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\checkpoint{7}{meta-classifiers}
+  {\done{4,800 labelled models}
+   \done{8 probe types, 3 tiers, 3 descriptor variants}
+   \done{4 meta-classifier heads}}
+  {evaluate: does the detector read the shortcut back on unseen architectures?}
+
+% ============================================================
+\section{RESULTS}
+
+\begin{frame}{Evaluation protocol}
+\centering
+\begin{tikzpicture}
+\foreach \s in {0,...,15} {
+  \ifnum\s=5 \node[minimum width=0.55cm,minimum height=0.55cm,draw=black,line width=1.6pt,fill=white,font=\tiny] at (\s*0.6,0) {\s};
+  \else \node[minimum width=0.55cm,minimum height=0.55cm,draw=black,fill=black!12,font=\tiny] at (\s*0.6,0) {\s}; \fi}
+\foreach \s in {16,...,19} \node[minimum width=0.55cm,minimum height=0.55cm,draw=black,fill=black,text=white,font=\tiny] at (\s*0.6+0.3,0) {\s};
+\node[font=\tiny,anchor=north] at (3,-0.4) {train on 15 seeds (grey) $\cdot$ predict the held-out seed (bold) $\cdot$ repeat 16$\times$};
+\node[font=\tiny,anchor=north] at (11.1,-0.4) {locked, scored once};
+\end{tikzpicture}
+\vskip12pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> nested cross-validation}
+\scriptsize
+\textbf{outer:} leave one seed out (16 folds), so every prediction is for an
+\alert{architecture never seen} in training\\[3pt]
+\textbf{inner:} hyperparameters tuned inside the training fold only
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> metrics}
+\scriptsize
+\textbf{mapping:} accuracy (chance 0.25)\\[3pt]
+\textbf{reliance:} \alert{within-$\rho$ Spearman}: rank models trained at the same $\rho$,
+so guessing $\rho$ is not enough\\[3pt]
+$\rho = 1.0$ analysed separately
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dev experiment 1: each probe type alone}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\hspace{10pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{colour mapping}} & \multicolumn{2}{c}{\textbf{colour reliance}} & \multicolumn{2}{c}{\textbf{LSB mapping}} & \multicolumn{2}{c}{\textbf{LSB reliance}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+tier & probe type & logp & entropy & logp & entropy & logp & entropy & logp & entropy \\
+\midrule
+0 & noise & \textbf{.43} & \textcolor{black!55}{.33} & .13 & \textbf{\textcolor{black!80}{.24}} & \textbf{.80} & \textcolor{black!55}{.42} & \textbf{.68} & \textcolor{black!55}{.62} \\
+0 & mnist & \textbf{.77} & \textcolor{black!55}{.60} & \textbf{.79} & \textcolor{black!55}{.74} & \textbf{.63} & \textcolor{black!55}{.56} & .92 & \textcolor{black!55}{.91} \\
+0 & smooth & \textbf{.56} & \textcolor{black!55}{.35} & .25 & \textcolor{black!55}{.29} & \textbf{.81} & \textcolor{black!55}{.43} & \textbf{.72} & \textcolor{black!55}{.66} \\
+0 & mnist\_noisy & \textbf{.67} & \textcolor{black!55}{.47} & .62 & \textcolor{black!55}{.64} & \textbf{.97} & \textcolor{black!55}{.85} & .93 & \textcolor{black!55}{.90} \\
+1 & rand\_tint / rand\_lsb & \textbf{1.00} & \textcolor{black!55}{.94} & \textbf{.86} & \textcolor{black!55}{.80} & \textbf{.93} & \textcolor{black!55}{.71} & .94 & \textcolor{black!55}{.92} \\
+2 & cued & 1.00 & \textcolor{black!55}{.98} & \textbf{.93} & \textcolor{black!55}{.74} & 1.00 & \textcolor{black!55}{.97} & .96 & \textcolor{black!55}{.91} \\
+2 & cue\_only & \textbf{1.00} & \textcolor{black!55}{.94} & \textbf{.77} & \textcolor{black!55}{.54} & \textbf{.83} & \textcolor{black!55}{.55} & .76 & \textcolor{black!55}{.73} \\
+2 & cue\_partial & \textbf{.96} & \textcolor{black!55}{.77} & .80 & \textcolor{black!55}{.77} & \textbf{1.00} & \textcolor{black!55}{.90} & .94 & \textcolor{black!55}{.93} \\
+\bottomrule
+\end{tabular}
+\vskip3pt
+{\tiny \textbf{logp}: the full descriptor $\cdot$ \textbf{entropy}: the same head given only each probe's entropy (how confident the model is) $\cdot$ bold: ahead by 0.05 or more}\\[-1pt]
+{\tiny MLP head $\cdot$ mapping: accuracy (chance 0.25) $\cdot$ reliance: within-$\rho$ Spearman $\cdot$ dev seeds 0--15, leave-one-seed-out}
+\vskip6pt
+\raggedright
+\begin{itemize}\small
+\item \textbf{Mapping:} the full descriptor beats the entropy control for \alert{every} probe
+  type, even pure noise: the answers say \emph{which} class a cue drives, not just how sure
+  the model is
+\item \textbf{Reliance:} logp is clearly ahead only with the real cue (cued, cue\_only);
+  elsewhere entropy does about as well, and better for colour noise / smooth
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Dev experiment 2: tiers and cumulative tiers}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\hspace{10pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{colour mapping}} & \multicolumn{2}{c}{\textbf{colour reliance}} & \multicolumn{2}{c}{\textbf{LSB mapping}} & \multicolumn{2}{c}{\textbf{LSB reliance}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+probes & head & logp & entropy & logp & entropy & logp & entropy & logp & entropy \\
+\midrule
+tier 0 & linear & \textbf{.73} & \textcolor{black!55}{.52} & .72 & \textbf{\textcolor{black!80}{.78}} & \textbf{.98} & \textcolor{black!55}{.82} & .89 & \textcolor{black!55}{.90} \\
+tier 0 & MLP & \textbf{.78} & \textcolor{black!55}{.57} & \textbf{.78} & \textcolor{black!55}{.73} & \textbf{.98} & \textcolor{black!55}{.84} & .94 & \textcolor{black!55}{.91} \\
+tier 0 & forest & \textbf{.72} & \textcolor{black!55}{.66} & .84 & \textcolor{black!55}{.82} & \textbf{.97} & \textcolor{black!55}{.88} & .95 & \textcolor{black!55}{.94} \\
+tier 0 & multi-task & \textbf{.79} & \textcolor{black!55}{.59} & \textbf{.74} & \textcolor{black!55}{.69} & \textbf{.98} & \textcolor{black!55}{.83} & .92 & \textcolor{black!55}{.92} \\
+\midrule
+tier 1 & MLP & \textbf{1.00} & \textcolor{black!55}{.94} & \textbf{.86} & \textcolor{black!55}{.80} & \textbf{.93} & \textcolor{black!55}{.71} & .94 & \textcolor{black!55}{.92} \\
+tier 2 & MLP & 1.00 & \textcolor{black!55}{.99} & \textbf{.94} & \textcolor{black!55}{.87} & 1.00 & \textcolor{black!55}{.99} & .96 & \textcolor{black!55}{.95} \\
+tier 0+1 & MLP & \textbf{1.00} & \textcolor{black!55}{.94} & \textbf{.87} & \textcolor{black!55}{.80} & \textbf{.99} & \textcolor{black!55}{.87} & .94 & \textcolor{black!55}{.93} \\
+tier 0+1+2 & MLP & 1.00 & \textcolor{black!55}{1.00} & .79 & \textbf{\textcolor{black!80}{.87}} & 1.00 & \textcolor{black!55}{.99} & .96 & \textcolor{black!55}{.95} \\
+\bottomrule
+\end{tabular}
+\vskip3pt
+{\tiny \textbf{logp}: the full descriptor $\cdot$ \textbf{entropy}: the same head given only each probe's entropy (how confident the model is) $\cdot$ bold: ahead by 0.05 or more}
+\vskip6pt
+\raggedright
+\begin{itemize}\small
+\item \textbf{Mapping, tier 0:} colour 0.72--0.79, LSB 0.97--0.98, far above the entropy
+  control; knowing the cue \emph{type} (tier 1) solves colour
+\item \textbf{Reliance, tier 0:} logp and entropy within 0.05 of each other, so without cue
+  knowledge the reliance signal is mostly the model's confidence
+\item More probes is not always better: all tiers (2,560 features) hurts the MLP's reliance
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Final evaluation: tune once, test once}
+\centering
+\begin{tikzpicture}[s/.style={box,font=\scriptsize,text width=3.4cm,minimum height=1.5cm,execute at begin node={\hyphenpenalty=10000}}]
+\node[s] (a) at (0,0) {\textbf{1. tune}\\per family and head, leave-one-seed-out on dev seeds 0--15, \alert{tier 0 + logp} only};
+\node[s] (b) at (4.4,0) {\textbf{2. fix and refit}\\same hyperparameters, refit on all 1,600 dev models for every tier $\times$ descriptor};
+\node[s,fill=black,text=white] (c) at (8.8,0) {\textbf{3. test once}\\predict the 400 models of seeds 16--19: 4 unseen architectures};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
+\end{tikzpicture}
+\vskip16pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> why tune on tier 0 + logp}
+\scriptsize The honest setting (no cue knowledge) picks the architecture; every other
+setting is then a fair comparison with the same head.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> uncertainty}
+\scriptsize 95\,\% intervals by a two-stage bootstrap: resample seeds, then models within
+each (seed, $\rho$) cell; 2,000 replicates.
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip6pt
+{\centering\scriptsize tuning 63 min, scoring 3 min (38 CPUs, Ada); the script refuses to
+re-score the test seeds\par}
+\end{frame}
+
+\begin{frame}{Meta-classifier hyperparameters: swept and chosen}
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{model} & \textbf{hyperparameter} & \textbf{values swept} & \textbf{colour} & \textbf{LSB} \\
+\midrule
+logistic regression & C (inverse L2)      & 11, log-spaced $10^{-3}$--$10^{2}$ & 0.32 & 0.03 \\
+ridge regression    & alpha (L2)          & 13, log-spaced $10^{-2}$--$10^{4}$ & 316  & 316 \\
+\midrule
+MLP classifier      & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & alpha (L2)          & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 0.01 & 0.01 \\
+MLP regressor       & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & alpha (L2)          & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 10$^\dagger$ & 10$^\dagger$ \\
+\midrule
+RF classifier       & features per split  & \{sqrt, 0.1, 0.3\}                 & 0.3  & sqrt \\
+                    & min samples / leaf  & \{1, 5, 20\}                       & 5    & 1 \\
+RF regressor        & features per split  & \{sqrt, 0.1, 0.3\}                 & 0.1  & 0.1 \\
+                    & min samples / leaf  & \{1, 5, 20\}                       & 1    & 1 \\
+\midrule
+multi-task MLP      & hidden units        & \{64, 128, 256\}                   & 64$^\dagger$ & 64$^\dagger$ \\
+                    & weight decay        & \{$10^{-3}$, $10^{-2}$, 0.1\}      & $10^{-3\,\dagger}$ & $10^{-3\,\dagger}$ \\
+                    & $\lambda$ (reliance loss weight) & \{0.3, 1, 3\}        & 1    & 3$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{pbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]
+\scriptsize
+\textbf{selection:} leave-one-seed-out CV over dev seeds 0--15 (16 folds), tier 0 + logp
+descriptors, separately per cue family $\cdot$ \textbf{score:} accuracy (mapping),
+Spearman (reliance), their mean (multi-task)\\[2pt]
+\textbf{fixed:} 1 hidden ReLU layer (MLPs), 300 trees (RF) $\cdot$
+$^\dagger$ choice on the edge of its grid
+\end{pbox}
+\end{frame}
+
+\begin{frame}{Test results: mapping (seeds 16--19)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\hspace{10pt}}lcc@{\hspace{16pt}}lcc@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{colour}} & \multicolumn{3}{c}{\textbf{LSB}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+tier & head & logp [95\,\% interval] & entropy & better & logp [95\,\% interval] & entropy & better \\
+\midrule
+0 & linear & 0.81 {\tiny[0.74--0.86]} & \textcolor{black!55}{.52} & \textbf{logp} & 0.99 {\tiny[0.98--1.00]} & \textcolor{black!55}{.74} & \textbf{logp} \\
+0 & MLP & 0.84 {\tiny[0.80--0.88]} & \textcolor{black!55}{.66} & \textbf{logp} & 0.97 {\tiny[0.94--0.99]} & \textcolor{black!55}{.79} & \textbf{logp} \\
+0 & forest & 0.81 {\tiny[0.76--0.85]} & \textcolor{black!55}{.79} & \textcolor{black!55}{tie} & 0.97 {\tiny[0.92--1.00]} & \textcolor{black!55}{.81} & \textbf{logp} \\
+0 & multi-task & 0.86 {\tiny[0.82--0.90]} & \textcolor{black!55}{.68} & \textbf{logp} & 1.00 {\tiny[0.99--1.00]} & \textcolor{black!55}{.75} & \textbf{logp} \\
+\midrule
+1 & linear & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.96} & \textbf{logp} & 0.92 {\tiny[0.87--0.95]} & \textcolor{black!55}{.56} & \textbf{logp} \\
+1 & MLP & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.96} & \textbf{logp} & 0.94 {\tiny[0.90--0.97]} & \textcolor{black!55}{.64} & \textbf{logp} \\
+1 & forest & 1.00 {\tiny[0.99--1.00]} & \textcolor{black!55}{.99} & \textcolor{black!55}{tie} & 0.79 {\tiny[0.73--0.83]} & \textcolor{black!55}{.69} & \textbf{logp} \\
+1 & multi-task & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.97} & \textbf{logp} & 0.96 {\tiny[0.93--0.98]} & \textcolor{black!55}{.66} & \textbf{logp} \\
+\midrule
+2 & linear & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{1.00} & \textcolor{black!55}{tie} & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.93} & \textbf{logp} \\
+2 & MLP & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{1.00} & \textcolor{black!55}{tie} & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.94} & \textbf{logp} \\
+2 & forest & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{1.00} & \textcolor{black!55}{tie} & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.95} & \textbf{logp} \\
+2 & multi-task & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.99} & \textcolor{black!55}{tie} & 1.00 {\tiny[1.00--1.00]} & \textcolor{black!55}{.93} & \textbf{logp} \\
+\bottomrule
+\end{tabular}
+\vskip4pt
+{\tiny \textbf{better}: which descriptor wins, judged by the paired 95\,\% interval of (logp $-$ entropy); \textbf{tie} = the interval includes 0}\\[-1pt]
+{\tiny entropy = the same head given only each probe's entropy (model confidence) $\cdot$ mapping accuracy, chance 0.25 $\cdot$ test seeds 16--19}
+\end{frame}
+
+\begin{frame}{Test results: reliance (seeds 16--19)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\hspace{10pt}}lcc@{\hspace{16pt}}lcc@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{colour}} & \multicolumn{3}{c}{\textbf{LSB}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+tier & head & logp [95\,\% interval] & entropy & better & logp [95\,\% interval] & entropy & better \\
+\midrule
+0 & linear & 0.68 {\tiny[0.56--0.74]} & \textcolor{black!55}{.69} & \textcolor{black!55}{tie} & 0.80 {\tiny[0.70--0.87]} & \textcolor{black!55}{.89} & \textbf{entropy} \\
+0 & MLP & 0.76 {\tiny[0.62--0.85]} & \textcolor{black!55}{.70} & \textcolor{black!55}{tie} & 0.86 {\tiny[0.75--0.93]} & \textcolor{black!55}{.89} & \textcolor{black!55}{tie} \\
+0 & forest & 0.78 {\tiny[0.59--0.91]} & \textcolor{black!55}{.75} & \textbf{logp} & 0.92 {\tiny[0.86--0.94]} & \textcolor{black!55}{.89} & \textcolor{black!55}{tie} \\
+0 & multi-task & 0.75 {\tiny[0.62--0.84]} & \textcolor{black!55}{.64} & \textcolor{black!55}{tie} & 0.83 {\tiny[0.72--0.92]} & \textcolor{black!55}{.86} & \textcolor{black!55}{tie} \\
+\midrule
+1 & linear & 0.80 {\tiny[0.71--0.85]} & \textcolor{black!55}{.70} & \textbf{logp} & 0.81 {\tiny[0.74--0.89]} & \textcolor{black!55}{.87} & \textcolor{black!55}{tie} \\
+1 & MLP & 0.89 {\tiny[0.81--0.94]} & \textcolor{black!55}{.76} & \textbf{logp} & 0.88 {\tiny[0.79--0.95]} & \textcolor{black!55}{.87} & \textcolor{black!55}{tie} \\
+1 & forest & 0.88 {\tiny[0.78--0.95]} & \textcolor{black!55}{.84} & \textbf{logp} & 0.92 {\tiny[0.86--0.94]} & \textcolor{black!55}{.88} & \textbf{logp} \\
+1 & multi-task & 0.91 {\tiny[0.85--0.94]} & \textcolor{black!55}{.77} & \textbf{logp} & 0.83 {\tiny[0.73--0.91]} & \textcolor{black!55}{.86} & \textcolor{black!55}{tie} \\
+\midrule
+2 & linear & 0.85 {\tiny[0.77--0.90]} & \textcolor{black!55}{.75} & \textbf{logp} & 0.80 {\tiny[0.73--0.89]} & \textcolor{black!55}{.87} & \textcolor{black!55}{tie} \\
+2 & MLP & 0.93 {\tiny[0.88--0.95]} & \textcolor{black!55}{.88} & \textbf{logp} & 0.90 {\tiny[0.80--0.96]} & \textcolor{black!55}{.90} & \textcolor{black!55}{tie} \\
+2 & forest & 0.92 {\tiny[0.86--0.96]} & \textcolor{black!55}{.86} & \textbf{logp} & 0.94 {\tiny[0.89--0.97]} & \textcolor{black!55}{.92} & \textbf{logp} \\
+2 & multi-task & 0.94 {\tiny[0.88--0.95]} & \textcolor{black!55}{.83} & \textbf{logp} & 0.87 {\tiny[0.75--0.95]} & \textcolor{black!55}{.90} & \textcolor{black!55}{tie} \\
+\bottomrule
+\end{tabular}
+\vskip4pt
+{\tiny \textbf{better}: which descriptor wins, judged by the paired 95\,\% interval of (logp $-$ entropy); \textbf{tie} = the interval includes 0}\\[-1pt]
+{\tiny entropy = the same head given only each probe's entropy (model confidence) $\cdot$ reliance = within-$\rho$ Spearman $\cdot$ test seeds 16--19}
+\end{frame}
+
+\begin{frame}{Descriptor variants on the test set}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{mapping accuracy}} & \multicolumn{3}{c}{\textbf{reliance (within-$\rho$)}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+family & probes & logp & centred & entropy & logp & centred & entropy \\
+\midrule
+colour & tier 0 & \textbf{0.84} & \textbf{0.84} & 0.66 & \textbf{0.76} & 0.73 & 0.70 \\
+colour & tier 1 & \textbf{1.00} & \textbf{1.00} & 0.96 & \textbf{0.89} & 0.84 & 0.76 \\
+colour & tier 2 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{0.93} & 0.87 & 0.88 \\
+\midrule
+LSB    & tier 0 & 0.97 & \textbf{0.98} & 0.79 & 0.86 & 0.83 & \textbf{0.89} \\
+LSB    & tier 1 & \textbf{0.94} & \textbf{0.94} & 0.64 & \textbf{0.88} & 0.84 & 0.87 \\
+LSB    & tier 2 & \textbf{1.00} & \textbf{1.00} & 0.94 & \textbf{0.90} & 0.87 & \textbf{0.90} \\
+\bottomrule
+\end{tabular}
+\vskip4pt
+{\tiny MLP head, test seeds 16--19; bold = best in its group; differences under about 0.05 are within the 95\,\% intervals}
+\vskip10pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> logp}
+\scriptsize best or tied almost everywhere
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> centred}
+\scriptsize same mapping, a bit less reliance: the confidence level helps reliance
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=7pt,right=7pt]{> entropy}
+\scriptsize far behind on mapping; close on reliance (LSB tier 0: 0.89 vs 0.86, a tie)
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Full descriptor vs entropy control}
+\centering
+\includegraphics[height=0.72\textheight]{tiers.png}\\[2pt]
+{\scriptsize blue: full descriptor (logp) $\cdot$ orange: entropy only $\cdot$ bars: 95\,\% intervals. Where blue sits right of orange, the detector reads more than confidence.}
+\end{frame}
+
+\begin{frame}{Predicted vs true reliance}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.78\textheight]{reliance_scatter.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\small
+\item MLP regressor, 400 test models per family
+\item Points follow $y = x$, but part of that is $\rho$ (dark = high $\rho$)
+\item Colour tier 2 is much tighter than tier 0: the real cue probes add information
+\item LSB rows at 0 and 0.8: predictions clipped to the training range
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{By target model class}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.78\textheight]{by_target.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\small
+\item Detector works across \alert{all five} model classes, neural and classical
+\item Hardest: colour \emph{logistic-regression} targets without cue knowledge
+  (0.45--0.60)
+\item LSB ResNet: reliance ranking is noise ($-0.41$ to $0.78$), because ResNet barely
+  uses the LSB cue (reliance $\approx 0$)
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the results say}
+\begin{enumerate}\small\setlength{\itemsep}{5pt}
+\item \alert{Which shortcut a model learned can be read without knowing the cue.} Tier-0
+  mapping on unseen architectures: colour 0.81--0.86, LSB 0.97--1.00 (chance 0.25). The full
+  descriptor beats the entropy control for every head, except the colour forest (a tie).
+\item \alert{How much it relies on the shortcut is harder.} At tier 0 the full descriptor
+  mostly \emph{ties} the entropy control: the reliance signal is largely the model's
+  confidence. With cue-type knowledge (tier 1) it beats entropy for every colour head
+  (+0.04 to +0.15); for LSB only the forest does (+0.03).
+\item Random probes already read the LSB mapping almost perfectly, against our expectation.
+  The room to improve is colour mapping at tier 0 and reliance beyond confidence.
+\item The linear head is the weakest on reliance; MLP, forest and multi-task mostly tie.
+\item The test results agree with dev cross-validation.
+\end{enumerate}
+\end{frame}
+
+\checkpoint{8}{the whole pipeline}
+  {\done{4,800 labelled models across 5 model classes}
+   \done{probes, descriptors, 4 meta-classifier heads}
+   \done{mapping on unseen models: colour 0.81--0.86, LSB 0.97--1.00}
+   \done{reliance beyond confidence: colour, from tier 1}}
+  {learned probes: close the tier-0 gap}
+
+% ============================================================
+\section{NEXT: LEARNED PROBES}
+
+\begin{frame}{What the results say about probes}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> 1. the choice of probe matters}
+\scriptsize Colour mapping from one probe type alone ranges from \alert{0.43} (noise) to
+\alert{0.77} (digits). We picked the types by hand: a guess.
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> 2. the information is in the model}
+\scriptsize Colour mapping: tier 0 \alert{0.81--0.86}, tier 1 \alert{1.00}. The model
+knows its shortcut; random probes just do not ask the right question.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> 3. reliance needs the right inputs}
+\scriptsize At tier 0, the full descriptor only ties the entropy control on reliance. With
+cue-like probes (tier 1), it beats entropy for colour by \alert{+0.04 to +0.15}.
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> 4. where the headroom is}
+\scriptsize LSB mapping is already 0.97--1.00 at tier 0. The room to improve is
+\alert{colour mapping} and \alert{reliance beyond confidence} (beating entropy).
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip12pt
+\begin{ibox}
+\small idea: let the detector \emph{learn} its probes, without being told the cue
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Learned probes: the idea}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> how}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item a small generator $G_\theta$ turns learned codes $z$ into $k$ probe images
+\item the probes pass through each frozen model; the loss flows back through it to
+  $G_\theta$ and $z$
+\item probes and meta-classifier are trained \alert{together}
+\item precedent: learned queries detect backdoored models (MNTD, Universal Litmus
+  Patterns)
+\end{itemize}
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> hypotheses}
+\scriptsize
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item learned probes close the colour tier-0 gap towards tier 1
+\item they lift reliance above the entropy control (more than confidence)
+\item they need fewer probes than random ones for the same accuracy
+\end{enumerate}
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> the catch}
+\scriptsize HOG and the one-bit LSB step are not differentiable: learn on the neural
+targets, then test transfer to LR and SVM.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The next pipeline: learned probes}
+\centering
+\begin{tikzpicture}[pb/.style={draw=black,line width=0.8pt,minimum height=1.25cm,text width=2.15cm,
+    align=center,font=\scriptsize,fill=white,inner sep=3pt},
+  pdk/.style={pb,fill=black,text=white}, pnw/.style={pb,line width=1.8pt},
+  pgrad/.style={-{Stealth[length=6pt]},line width=1.2pt,dashed}, plab/.style={font=\tiny,inner sep=2pt}]
+\node[pnw] (g) at (0,2.3) {\textbf{generator} $G_\theta$\\deep linear\\learned codes $z$};
+\node[pb,text width=2.9cm] (zoo) at (3.3,2.3) {\textbf{model zoo}\\4,800 trained targets\\
+  {\tiny kind $\times$ cue family $\times$ mapping $\times$ $\rho$ $\times$ seed}};
+\node[pb] (p) at (0,0) {\textbf{learned probes}\\$x = G_\theta(z)$\\$k$ images};
+\node[pb] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$ ResNet\\(differentiable)};
+\node[pb] (d) at (5.3,0) {\textbf{descriptor}\\log-probs, $k\times5$};
+\node[pdk,text width=2.3cm] (m) at (7.95,0) {\textbf{meta-classifier}\\MLP $\cdot$ MTL\\(differentiable)};
+\node[pb,minimum height=0.95cm,text width=2.1cm] (o1) at (10.95,0.65) {\textbf{(i) mapping}\\4-way, chance 0.25};
+\node[pb,minimum height=0.95cm,text width=2.1cm] (o2) at (10.95,-0.65) {\textbf{(ii) reliance}\\acc(A) $-$ acc(B)};
+\node[pb,minimum height=0.95cm] (l) at (7.95,-2.2) {\textbf{loss}\\CE $+\ \lambda\cdot$MSE};
+\node[pb,minimum height=0.95cm,text width=2.1cm] (y) at (10.95,-2.2) {\textbf{labels}\\mapping id, true reliance};
+\draw[arr] (g) -- (p);
+\draw[arr] (t.north |- zoo.south) -- node[plab,right] {one target at a time} (t.north);
+\draw[arr] (p) -- (t); \draw[arr] (t) -- (d); \draw[arr] (d) -- (m);
+\draw[arr] (m.east) -- (o1.west); \draw[arr] (m.east) -- (o2.west);
+\draw[arr] (m) -- (l); \draw[arr] (y) -- (l);
+\draw[pgrad] (l.west) -- (-1.75,-2.2) -- node[plab,left,align=right] {update\\$\theta$, $z$} (-1.75,2.3) -- (g.west);
+\node[plab,above] at (2.65,-2.2) {gradients flow back through the frozen target (its weights never change)};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Plan for the final evaluation}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> next steps}
+\scriptsize
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item build the probe generator and train it with the MLP / multi-task head on dev seeds
+\item compare with random probes at the \emph{same} probe count $k$
+\item cross-paradigm transfer: learned on neural targets, tested on LR / SVM
+\item held-out cue family: train on colour, test on LSB (and back)
+\item probe-count sweep, $k$ = 8 \dots 128
+\item \alert{fresh test seeds 20--23} (960 new models): seeds 16--19 are spent
+\end{enumerate}
+\end{tbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> expected outcomes}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item colour tier-0 mapping moves from 0.81--0.86 towards 1.00
+\item little room on LSB mapping
+\item reliance beyond confidence (beating entropy): uncertain, the open question
+\end{itemize}
+\end{tbox}
+\vskip8pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> success test}
+\scriptsize learned probes beat random ones on fresh seeds, \emph{and} beat the entropy
+control
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{CHALLENGES}
+
+\begin{frame}{Challenges and how we addressed them}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{0.42\textwidth}L{0.54\textwidth}@{}}
+\toprule
+\textbf{challenge} & \textbf{what we did} \\
+\midrule
+Models learn the digit shape and ignore the cue unless it is very strong
+  & Swept $\rho$ in a pilot; zoo uses $\rho \in [0.95, 1]$ where reliance spreads evenly \\
+CNN without standardisation could not see LSB (0.35)
+  & Input standardisation: a one-bit change becomes a usable signal \\
+LSB is a one-bit signal that resizing or augmentation destroys
+  & No augmentation, no blur; fp32/fp16 only; nearest-neighbour upsampling for ResNet \\
+ResNet only partly sees LSB (0.41); its reliance stays $\approx 0$
+  & Kept as is: a realistic model class that ignores the cue \\
+HOG cannot see LSB
+  & LSB classical targets use raw pixels; HOG-LR kept as a negative control (0.30) \\
+Black background dominates the colour histogram
+  & Histogram over stroke pixels only \\
+SVM has no class probabilities, but the detector needs log-probabilities
+  & Softmax of SVM scores with a temperature fitted on validation data \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ============================================================
+\terminalscreen{\$ talk -{}-questions}{QUESTIONS?}{Kaushik Yadala \quad\&\quad Abdul Ahad Shoeb}
+
+\end{document}
