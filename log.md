@@ -7657,3 +7657,151 @@ written to results/final
 - direct: loss 2.67 → 0.05; validation mapping 0.50 → 1.00; best epoch 3.
 - Pipeline check only: 8 training / 4 validation models, not a result.
 - `uv run pytest -q`: 132 passed.
+
+## 2026-11-15 16:52 — Learned probes: colour / generator / k=64 (job 81808)
+
+- node: gnode069; GPUs: 0; CPUs: 10
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: dc7286d
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/learn_probes.py --family colour --variant generator --k 64 --epochs 1 --limit 200 --out results/learned/colour_generator_k64 && /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/eval_learned.py --run results/learned/colour_generator_k64 --force`
+
+## 2026-11-15 22:56 — Learned probes, whole node: colour:generator colour:direct lsb:generator lsb:direct / k=64 (job 82277)
+
+- node: gnode090; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: 651c154
+- command: `slurm/learn_probes_node.sbatch`
+- finished: 2026-11-15 23:10, 14 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode090, job 82277, Sun Nov 15 10:56:02 PM IST 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-15b85cd7-fe27-f011-7abf-6d53e71660f6
+1, 00000000:03:00.0, GPU-f5a5b47f-d451-eda7-e672-e0e08178c7ff
+2, 00000000:82:00.0, GPU-690ecb12-57fb-f166-6516-dc3c387bbcc7
+3, 00000000:83:00.0, GPU-aad7c930-6294-79a0-2e96-7ed54bf3007e
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  570.211.01  Tue Nov 25 16:36:36 UTC 2025
+nvidia_uvm           1757184  8
+nvidia_drm            110592  0
+nvidia_modeset       1540096  1 nvidia_drm
+nvidia              90501120  78 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Nov  6 16:47 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Nov  6 16:47 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Nov  6 16:47 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Nov  6 16:47 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Nov  6 16:47 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Nov  6 16:47 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Nov  6 16:47 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Nov  6 16:47 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 235, 1 Nov  6 16:47 nvidia-cap1
+cr--r--r-- 1 root root 235, 2 Nov  6 16:47 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M7FSZQ3P00/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (4121.8)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+(whole-job check status 0 -- the per-GPU tests below decide which GPUs are used)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-8022.2)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-72622.4)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (45171.7)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-4430.0)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode090
+== 22:56:20 start colour_generator on GPU 0 -> results/learned/colour_generator_k64_limit200 (log logs/slurm/learn-82277-colour_generator.txt)
+== 22:56:20 start colour_direct on GPU 1 -> results/learned/colour_direct_k64_limit200 (log logs/slurm/learn-82277-colour_direct.txt)
+== 22:56:20 start lsb_generator on GPU 2 -> results/learned/lsb_generator_k64_limit200 (log logs/slurm/learn-82277-lsb_generator.txt)
+== 22:56:20 start lsb_direct on GPU 3 -> results/learned/lsb_direct_k64_limit200 (log logs/slurm/learn-82277-lsb_direct.txt)
+== 23:04:20 lsb_generator finished on GPU 2, exit 0
+   last lines of logs/slurm/learn-82277-lsb_generator.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_generator_k64_limit200/eval_s16-19
+== 23:04:20 lsb_direct finished on GPU 3, exit 0
+   last lines of logs/slurm/learn-82277-lsb_direct.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_direct_k64_limit200/eval_s16-19
+== 23:10:40 colour_direct finished on GPU 1, exit 0
+   last lines of logs/slurm/learn-82277-colour_direct.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_direct_k64_limit200/eval_s16-19
+== 23:10:40 colour_generator finished on GPU 0, exit 0
+   last lines of logs/slurm/learn-82277-colour_generator.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_generator_k64_limit200/eval_s16-19
+== all runs done; failed: []
+```
+
+</details>
