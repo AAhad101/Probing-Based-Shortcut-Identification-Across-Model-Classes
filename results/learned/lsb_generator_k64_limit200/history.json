@@ -1,0 +1,11 @@
+[
+ {
+  "epoch": 0,
+  "train_loss": 2.3463669490814207,
+  "seconds": 4.822681304998696,
+  "mapping_acc": 0.42,
+  "reliance_within_rho": 0.3577930846998002,
+  "reliance_spearman": 0.40425292546539443,
+  "score": 0.3888965423499001
+ }
+]

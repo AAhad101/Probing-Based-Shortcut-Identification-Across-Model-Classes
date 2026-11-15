@@ -371,3 +371,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-10-30 07:50 | 45096 | Detector, cumulative groups | done | dev seeds 0-15 | results/detector/cumulative/summary.md |
 | 2026-10-31 14:43 | 50291 | Final eval: tune (tier0/logp, LOSO) | done | dev seeds 0-15 | results/final/chosen_hparams.json |
 | 2026-10-31 18:04 | 50767 | Final eval: test seeds 16-19 | done | test seeds 16-19 | results/final/summary.md |
+| 2026-11-15 23:10 | 82277 | Learned probes, whole node: colour:generator colour:direct lsb:generator lsb:direct / k=64 | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
