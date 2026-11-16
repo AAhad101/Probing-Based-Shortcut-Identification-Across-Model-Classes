@@ -8197,3 +8197,188 @@ GPU CHECK: OK
 ```
 
 </details>
+
+## 2026-11-16 09:58 — Learned probes, whole node: configs/learned_runs/probegen.txt (job 84823)
+
+- node: gnode088; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: cec6c1a
+- command: `slurm/learn_probes_node.sbatch`
+- finished: 2026-11-16 11:05, 66 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode088, job 84823, Mon Nov 16 09:58:48 AM UTC 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-194-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 595.91.07, Default, Disabled, 1 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 595.91.07, Default, Disabled, 1 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 595.91.07, Default, Disabled, 1 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 595.91.07, Default, Disabled, 1 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-ce668e5e-b27c-9167-4041-fc49f7ebc6d2
+1, 00000000:03:00.0, GPU-e16c6222-f212-9fe7-e3a9-5400b9d8d5a8
+2, 00000000:82:00.0, GPU-c8a87eda-94cb-e238-5190-0da860949e98
+3, 00000000:83:00.0, GPU-3d04259b-2baf-9ee0-8e86-927d94a56ffc
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.91.07  Release Build  (dvs-builder@U22-I3-B08-02-2)  Wed Jul 29 03:01:16 UTC 2026
+nvidia_uvm           1728512  16
+nvidia_drm            114688  0
+nvidia_modeset       1736704  1 nvidia_drm
+nvidia              14684160  80 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Oct  1 12:42 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 12:42 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 12:42 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 12:42 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Oct  1 12:42 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 12:42 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 508,   0 Oct  1 12:42 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 508,   1 Oct  1 12:42 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 511, 1 Oct  1 12:44 nvidia-cap1
+cr--r--r-- 1 root root 511, 2 Oct  1 12:44 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M7HWQP4K00/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 13.2
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (39070.3)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+(whole-job check status 0 -- the per-GPU tests below decide which GPUs are used)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.2
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (27813.2)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.2
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (23763.0)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.2
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (44072.7)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.2
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-21276.3)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode088
+== 10 run(s) to do on 4 GPU(s)
+== 09:59:11 start colour_probegen_k64_paper on GPU 0 -> results/learned/colour_probegen_k64_paper (extra: --head-layers 5 --hidden 256) (log logs/slurm/learn-84823-colour_probegen_k64_paper.txt)
+== 09:59:11 start lsb_probegen_k64_paper on GPU 1 -> results/learned/lsb_probegen_k64_paper (extra: --head-layers 5 --hidden 256) (log logs/slurm/learn-84823-lsb_probegen_k64_paper.txt)
+== 09:59:11 start colour_probegen_k64_paper_seed1 on GPU 2 -> results/learned/colour_probegen_k64_paper_seed1 (extra: --head-layers 5 --hidden 256 --seed 1) (log logs/slurm/learn-84823-colour_probegen_k64_paper_seed1.txt)
+== 09:59:11 start lsb_probegen_k64_paper_seed1 on GPU 3 -> results/learned/lsb_probegen_k64_paper_seed1 (extra: --head-layers 5 --hidden 256 --seed 1) (log logs/slurm/learn-84823-lsb_probegen_k64_paper_seed1.txt)
+== 10:18:51 colour_probegen_k64_paper finished on GPU 0, exit 0
+   last lines of logs/slurm/learn-84823-colour_probegen_k64_paper.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_probegen_k64_paper/eval_s16-19
+== 10:18:51 start colour_probegen_k64_paper_seed2 on GPU 0 -> results/learned/colour_probegen_k64_paper_seed2 (extra: --head-layers 5 --hidden 256 --seed 2) (log logs/slurm/learn-84823-colour_probegen_k64_paper_seed2.txt)
+== 10:19:51 colour_probegen_k64_paper_seed1 finished on GPU 2, exit 0
+   last lines of logs/slurm/learn-84823-colour_probegen_k64_paper_seed1.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_probegen_k64_paper_seed1/eval_s16-19
+== 10:19:51 start lsb_probegen_k64_paper_seed2 on GPU 2 -> results/learned/lsb_probegen_k64_paper_seed2 (extra: --head-layers 5 --hidden 256 --seed 2) (log logs/slurm/learn-84823-lsb_probegen_k64_paper_seed2.txt)
+== 10:26:11 lsb_probegen_k64_paper_seed1 finished on GPU 3, exit 0
+   last lines of logs/slurm/learn-84823-lsb_probegen_k64_paper_seed1.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_probegen_k64_paper_seed1/eval_s16-19
+== 10:26:11 start colour_probegen_k64 on GPU 3 -> results/learned/colour_probegen_k64 (log logs/slurm/learn-84823-colour_probegen_k64.txt)
+== 10:27:51 lsb_probegen_k64_paper finished on GPU 1, exit 0
+   last lines of logs/slurm/learn-84823-lsb_probegen_k64_paper.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_probegen_k64_paper/eval_s16-19
+== 10:27:51 start lsb_probegen_k64 on GPU 1 -> results/learned/lsb_probegen_k64 (log logs/slurm/learn-84823-lsb_probegen_k64.txt)
+== 10:40:51 colour_probegen_k64_paper_seed2 finished on GPU 0, exit 0
+   last lines of logs/slurm/learn-84823-colour_probegen_k64_paper_seed2.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_probegen_k64_paper_seed2/eval_s16-19
+== 10:40:51 start colour_generator_k64_paperhead on GPU 0 -> results/learned/colour_generator_k64_paperhead (extra: --head-layers 5 --hidden 256) (log logs/slurm/learn-84823-colour_generator_k64_paperhead.txt)
+== 10:42:11 lsb_probegen_k64_paper_seed2 finished on GPU 2, exit 0
+   last lines of logs/slurm/learn-84823-lsb_probegen_k64_paper_seed2.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_probegen_k64_paper_seed2/eval_s16-19
+== 10:42:11 start lsb_generator_k64_paperhead on GPU 2 -> results/learned/lsb_generator_k64_paperhead (extra: --head-layers 5 --hidden 256) (log logs/slurm/learn-84823-lsb_generator_k64_paperhead.txt)
+== 10:53:31 lsb_probegen_k64 finished on GPU 1, exit 0
+   last lines of logs/slurm/learn-84823-lsb_probegen_k64.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_probegen_k64/eval_s16-19
+== 10:58:11 colour_probegen_k64 finished on GPU 3, exit 0
+   last lines of logs/slurm/learn-84823-colour_probegen_k64.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_probegen_k64/eval_s16-19
+== 10:58:51 colour_generator_k64_paperhead finished on GPU 0, exit 0
+   last lines of logs/slurm/learn-84823-colour_generator_k64_paperhead.txt:
+     | random_mnist_noisy | rf | 0.725 / 0.895 | 0.237 / 0.700 | 0.738 / 0.831 | 1.000 / 0.855 | 0.725 / 0.948 |
+     | random_mnist_noisy | mtl | 0.825 / 0.901 | 0.362 / 0.822 | 0.838 / 0.789 | 0.988 / 0.818 | 0.688 / 0.939 |
+     
+     written to results/learned/colour_generator_k64_paperhead/eval_s16-19
+== 11:05:11 lsb_generator_k64_paperhead finished on GPU 2, exit 0
+   last lines of logs/slurm/learn-84823-lsb_generator_k64_paperhead.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_generator_k64_paperhead/eval_s16-19
+== all runs done; failed: []
+```
+
+</details>
