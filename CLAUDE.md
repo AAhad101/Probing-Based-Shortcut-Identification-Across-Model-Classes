@@ -143,6 +143,18 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-16 · mac** — Read the ProbeGen paper (App. C): ours matches latent 32 / lr / batch / no
+  activations, but not the layer stack or the reader. Added variant `probegen` (paper's generator,
+  cropped to 28) + `--head-layers` (paper's 6-layer reader); 10 post-hoc runs in
+  `configs/learned_runs/probegen.txt`; 133 tests pass, Mac smoke OK. Next: user runs
+  `RUNS=configs/learned_runs/probegen.txt sbatch --exclude=gnode066,gnode069,gnode076 slurm/learn_probes_node.sbatch`,
+  then `summarise_learned.py`; still before seeds 20-23.
+- **2026-11-16 · mac** — Analysed the 24 learned-probe runs (job 84109, gnode070, 2 h 53 min, all OK;
+  validation seeds 16-19): colour generator mapping 0.97-0.99 vs 0.67-0.85 random (also on HOG
+  models it never saw); colour direct fails (pixels barely move at lr 3e-4); LSB both ~0.85 < random
+  0.96-0.99 because learned probes are blind for the RBF SVMs (chance) — all other kinds ~1.0.
+  `scripts/summarise_learned.py` → `results/learned/SUMMARY_eval_s16-19.md`; analysis in progress.md.
+  Next: test zoo seeds 20-23 (not trained yet), then score once; user to decide on any post-hoc runs.
 - **2026-11-16 · mac** — Job 84094 (24-run list) landed on gnode069 and did nothing: GPU 0 there has
   crashed ("Unable to determine the device handle for GPU0 0000:02:00.0"), which makes /dev/nvidia-uvm
   fail with EIO, so CUDA fails (999) for all 4 GPUs. Same fault as gnode066; driver version was a red

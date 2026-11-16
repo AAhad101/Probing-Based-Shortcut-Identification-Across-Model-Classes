@@ -21,7 +21,7 @@ def rows_for(run: Path, n: int) -> list[tuple[str, np.ndarray]]:
     cfg = json.loads((run / "config.json").read_text())
     after = np.load(run / "probes.npy")[:n]
     before = np.load(run / "probes_init.npy")[:n] if (run / "probes_init.npy").exists() else None
-    name = f"{cfg['family']} · {cfg['variant']}"
+    name = f"{cfg['family']} · {cfg['variant']} · k={cfg.get('k', len(after))} · seed {cfg.get('seed', 0)}" + (" · no quant" if cfg.get('quantise') == 'none' else "")
     rows = []
     if before is not None:
         rows.append((f"{name}\nbefore", before))

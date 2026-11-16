@@ -367,6 +367,49 @@ GPUs OK (driver 570.211 node; the single-GPU failures were on driver-595 nodes, 
   /dev/nvidia-uvm (EIO) and so CUDA on the whole node. No run started. Resubmit excluding gnode066,
   gnode069, gnode076 (RESUBMIT=3 handles further bad nodes). Admins to be told about the dead GPUs.
 
+## Learned probes, 24 runs (job 84109, gnode070, 2026-11-16; validation seeds 16-19)
+
+All 24 runs OK in 2 h 53 min. Tables: `results/learned/SUMMARY_eval_s16-19.md`
+(`scripts/summarise_learned.py`), probe images `results/learned/probes_{colour,lsb}.png`.
+Seeds 16-19 also picked the stopping epoch, so these numbers slightly favour learned probes; the
+clean test (seeds 20-23) is still to come.
+- **Colour, generator: clear win on mapping.** 0.97-0.99 (all heads, sd over 3 init seeds <= 0.015)
+  vs 0.67-0.81 for random_mix and 0.72-0.85 for the best single random type (mnist), and above the
+  locked-test tier-0 result with 4x as many fixed probes (0.81-0.86). Reliance slightly better
+  (ρ 0.86-0.93 vs 0.85-0.92; within-ρ 0.66-0.84 vs 0.67-0.79). Transfers to the HOG lr/svm models it
+  never trained through (mapping 0.95 / 1.00). Already 0.97 at k = 16 (random at k = 128: 0.79-0.83);
+  0.998 at k = 128. The probes turn into saturated coloured strokes on black: the generator found the
+  colour cue without being told the cue type (tier 0 knowledge).
+- **Colour, direct: fails** (mapping 0.58-0.67, reliance ρ 0.31-0.63, below random). The pixels
+  barely move from their noise start at ProbeGen's lr 3e-4 (fixed, no tuning), so this mostly says
+  "unstructured pixel probes don't train at this lr", consistent with ProbeGen's argument, but the
+  lr confound must be stated.
+- **LSB, both variants: worse than random** (mapping 0.84-0.85 vs 0.96-0.99; reliance 0.74-0.89 vs
+  0.88-0.95). The whole mapping gap is the SVM kind: learned probes give chance mapping (0.25) on the
+  LSB SVMs and ~1.0 on every other kind (4 x 1.0 + 0.25)/5 = 0.85. The RBF-kernel SVMs are flat far
+  from the training images, so probes that drift off the MNIST manifold get constant outputs and no
+  gradient; random mnist / mnist_noisy probes stay near the data.
+- **Ablations:** no quantisation changes nothing (colour gen 0.993 vs 0.990; LSB within noise);
+  k matters for colour gen (0.97 / 0.99 / 0.998 at 16 / 64 / 128), LSB flat at 0.85 (SVM ceiling).
+- Entropy control is far below the logp descriptor on mapping for every learned set (as with fixed
+  probes).
+- **Checked against the paper (arXiv 2410.10811v2, App. C):** same latent size (32), lr (3e-4),
+  batch (32), no activations, joint training. Differences: their image generator is a DCGAN stack of
+  5 (32x32 Wild Park) or 6 transposed convs, each doubling size and halving channels, last layer 16
+  input channels, no FC layer; ours is FC(32 -> 64x7x7) + 2 size-keeping 3x3 ConvT + 2 doubling ConvT
+  (widths 64/64/64/32). Their reader is a 6-layer MLP (hidden 256); ours a 1-hidden-layer (128)
+  two-output head. They train 30-150 epochs; we 50 with early stopping. The paper names no optimizer
+  and no output clamp; our Adam, head weight decay 1e-2 and the [0,1] clamp + uint8 rounding are ours.
+  Describe ours as "ProbeGen-style, adapted to 28x28", not a reproduction.
+- **Paper-architecture runs (post-hoc, user-approved 2026-11-16, not run yet):** variant `probegen`
+  (the paper's 5 doubling ConvT, channels 32 -> 128 -> 64 -> 32 -> 16 -> 3, 1 -> 32 px, centre crop
+  28) and `--head-layers 5 --hidden 256` (paper's reader). 10 runs in
+  `configs/learned_runs/probegen.txt`: paper gen + paper reader x seeds 0-2 per family, plus paper
+  gen + our reader and our gen + paper reader (seed 0) to see which part matters. Mac smoke run
+  (60 models, 2 epochs, CPU) OK, 37 s/epoch. Report as post-hoc.
+- Ideas (post-hoc, would be new runs): start probes from MNIST images or keep a few MNIST probes
+  (fixes the LSB-SVM blind spot); give the direct variant its own lr. Not run: needs a user decision.
+
 ## Run history
 
 Every Ada job appends a row here automatically (newest at the bottom).

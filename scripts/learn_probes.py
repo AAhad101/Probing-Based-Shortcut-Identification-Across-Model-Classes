@@ -44,6 +44,8 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--probe-lr", type=float, default=None, help="latent codes / pixels (default: --lr)")
     p.add_argument("--hidden", type=int, default=128)
+    p.add_argument("--head-layers", type=int, default=1,
+                   help="hidden layers of the training reader (ProbeGen's: --head-layers 5 --hidden 256)")
     p.add_argument("--lam", type=float, default=1.0)
     p.add_argument("--weight-decay", type=float, default=1e-2)
     p.add_argument("--quantise", default="ste", choices=list(QUANTISE))
@@ -59,7 +61,7 @@ def main() -> None:
     out = Path(args.out or f"results/learned/{args.family}_{args.variant}_k{args.k}")
     out.mkdir(parents=True, exist_ok=True)
     cfg = LearnConfig(variant=args.variant, k=args.k, epochs=args.epochs, batch_models=args.batch_models, lr=args.lr,
-                      probe_lr=args.probe_lr, hidden=args.hidden, lam=args.lam, weight_decay=args.weight_decay,
+                      probe_lr=args.probe_lr, hidden=args.hidden, head_layers=args.head_layers, lam=args.lam, weight_decay=args.weight_decay,
                       quantise=args.quantise, patience=args.patience, seed=args.seed)
 
     start = time.perf_counter()

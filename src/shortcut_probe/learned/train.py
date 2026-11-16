@@ -39,13 +39,14 @@ META_KEYS = ("id", "kind", "mapping_id", "rho", "seed", "reliance")
 
 @dataclass
 class LearnConfig:
-    variant: str = "generator"   # generator (ProbeGen) | direct (pixels)
+    variant: str = "generator"   # generator (ProbeGen-style, 28x28) | direct (pixels) | probegen (paper's)
     k: int = 64                  # number of probes
     epochs: int = 50
     batch_models: int = 32
     lr: float = 3e-4             # head and generator (ProbeGen's setting)
     probe_lr: float | None = None  # latent codes / pixels; None = lr
     hidden: int = 128            # multi-task head
+    head_layers: int = 1         # hidden ReLU layers (ProbeGen's reader: 5 hidden + output = 6 layers, 256)
     lam: float = 1.0
     weight_decay: float = 1e-2   # head only
     quantise: str = "ste"
@@ -89,11 +90,14 @@ def load_models(run_dirs: list[Path], device="cpu", store_device="cpu") -> tuple
 
 
 class JointHead(nn.Module):
-    """descriptor [B, k*C] -> batch-norm (no affine) -> hidden ReLU layer -> mapping logits, reliance."""
+    """descriptor [B, k*C] -> batch-norm (no affine) -> `layers` hidden ReLU layers -> mapping logits, reliance."""
 
-    def __init__(self, n_in: int, hidden: int, n_mappings: int):
+    def __init__(self, n_in: int, hidden: int, n_mappings: int, layers: int = 1):
         super().__init__()
-        self.body = nn.Sequential(nn.BatchNorm1d(n_in, eps=1e-3, affine=False), nn.Linear(n_in, hidden), nn.ReLU())
+        body = [nn.BatchNorm1d(n_in, eps=1e-3, affine=False)]
+        for i in range(layers):
+            body += [nn.Linear(n_in if i == 0 else hidden, hidden), nn.ReLU()]
+        self.body = nn.Sequential(*body)
         self.mapping = nn.Linear(hidden, n_mappings)
         self.reliance = nn.Linear(hidden, 1)
 
@@ -136,7 +140,7 @@ def learn_probes(train_models: list[DiffTarget], train_meta: dict, val_models: l
     rng = derive_rng(cfg.seed, _KEY_LEARNED, _FAMILY_IDS[family], cfg.k)
     torch.manual_seed(int(rng.integers(2 ** 31)))
     gen_kwargs = ({"latent": cfg.latent, "width": cfg.width, "extra_layers": cfg.extra_layers}
-                  if cfg.variant == "generator" else {})
+                  if cfg.variant == "generator" else {"latent": cfg.latent} if cfg.variant == "probegen" else {})
     source = make_source(cfg.variant, cfg.k, **gen_kwargs).to(device)
     initial_probes = to_uint8(source())
 
@@ -151,7 +155,7 @@ def learn_probes(train_models: list[DiffTarget], train_meta: dict, val_models: l
         train_models[0].to(device)
         n_out = train_models[0].log_proba(source()).shape[1]
         train_models[0].to(store_device)
-    head = JointHead(cfg.k * n_out, cfg.hidden, len(classes)).to(device)
+    head = JointHead(cfg.k * n_out, cfg.hidden, len(classes), cfg.head_layers).to(device)
     codes = [p for n, p in source.named_parameters() if n in ("z", "pixels")]
     shared = [p for n, p in source.named_parameters() if n not in ("z", "pixels")]
     opt = torch.optim.Adam([{"params": head.parameters(), "weight_decay": cfg.weight_decay},

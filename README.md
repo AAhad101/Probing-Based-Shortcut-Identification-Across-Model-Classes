@@ -387,6 +387,7 @@ FAMILY=colour sbatch slurm/learn_probes.sbatch                      # generator,
 FAMILY=lsb VARIANT=direct sbatch slurm/learn_probes.sbatch          # ablation
 sbatch slurm/learn_probes_node.sbatch     # all 4 runs on one whole node (GPU_ONLY=1: GPU tests only)
 RUNS=configs/learned_runs/all.txt sbatch slurm/learn_probes_node.sbatch   # the 24 planned runs, 4 at a time (resumes)
+RUNS=configs/learned_runs/probegen.txt sbatch slurm/learn_probes_node.sbatch   # 10 post-hoc runs: the paper's generator/reader
 # -> results/learned/<family>_<variant>_k<k>/{probes.npy, history.json, eval_s16-19/summary.md}
 SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch   # clean test zoo
 .venv/bin/python scripts/eval_learned.py --run results/learned/colour_generator_k64 \
@@ -488,6 +489,10 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-16** — Learned probes: `probegen` variant = the ProbeGen paper's own 5-layer DCGAN-style
+  linear generator (App. C) cropped to 28x28, and `--head-layers` for the paper's 6-layer reader;
+  10 post-hoc runs in `configs/learned_runs/probegen.txt`; summary table in `summarise_learned.py`;
+  `show_learned.py` labels rows with k / seed. 133 tests pass.
 - **2026-11-15** — Learned probes: `learned/` (generator + direct pixels, differentiable targets, joint
   training loop, comparison), `scripts/learn_probes.py`, `scripts/eval_learned.py`, `slurm/learn_probes.sbatch`,
   `tests/test_learned.py`; 132 tests pass. Smoke-tested on a 12-model real LSB zoo on the Mac; not run on Ada.

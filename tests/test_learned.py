@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 import torch
 
+from shortcut_probe.learned.train import JointHead
 from shortcut_probe.learned import (LearnConfig, LinearGenerator, compare_probe_sets, learn_probes, load_models,
                                     make_source, quantise, random_mix, select_runs, to_diff, to_uint8)
 from shortcut_probe.targets import make_target
@@ -65,7 +66,14 @@ def test_generator_is_linear_and_sources_stay_in_range():
     lhs = gen.raw(2 * a - 3 * b) - zero
     rhs = 2 * (gen.raw(a) - zero) - 3 * (gen.raw(b) - zero)
     assert torch.allclose(lhs, rhs, atol=1e-4)
-    for variant in ("generator", "direct"):
+    paper = make_source("probegen", 5)
+    convs = [m for m in paper.modules() if isinstance(m, torch.nn.ConvTranspose2d)]
+    assert [c.in_channels for c in convs] == [32, 128, 64, 32, 16] and convs[-1].out_channels == 3
+    assert not any(isinstance(m, (torch.nn.ReLU, torch.nn.LeakyReLU, torch.nn.Tanh)) for m in paper.modules())
+    zero = paper.raw(torch.zeros(3, 32))
+    a, b = torch.randn(3, 32), torch.randn(3, 32)
+    assert torch.allclose(paper.raw(a + b) - zero, (paper.raw(a) - zero) + (paper.raw(b) - zero), atol=1e-4)
+    for variant in ("generator", "direct", "probegen"):
         x = make_source(variant, 5)()
         assert x.shape == (5, 3, 28, 28) and x.min() >= 0 and x.max() <= 1
     with pytest.raises(ValueError):
@@ -91,6 +99,15 @@ def test_select_and_load_models(zoo):
     models, meta, skipped = load_models(select_runs(zoo, "lsb", seeds=(0, 1)))
     assert len(models) == 12 and skipped == 0 and set(meta["kind"]) == {"cnn", "mlp", "lr"}
     assert load_models(select_runs(zoo, "colour", seeds=(0,)))[2] == 1  # HOG model skipped
+
+
+def test_paper_reader_and_generator_train(zoo):
+    train, train_meta, _ = load_models(select_runs(zoo, "lsb", seeds=(0,)))
+    cfg = LearnConfig(variant="probegen", k=6, epochs=2, batch_models=3, lr=1e-2, hidden=8, head_layers=5, latent=8)
+    out = learn_probes(train, train_meta, [], {}, cfg, "lsb", log=lambda s: None)
+    assert out["probes"].shape == (6, 28, 28, 3) and not np.array_equal(out["initial_probes"], out["probes"])
+    head = JointHead(10, 8, 4, layers=5)
+    assert sum(isinstance(m, torch.nn.Linear) for m in head.modules()) == 7  # 5 hidden + 2 outputs
 
 
 @pytest.mark.parametrize("variant", ["generator", "direct"])

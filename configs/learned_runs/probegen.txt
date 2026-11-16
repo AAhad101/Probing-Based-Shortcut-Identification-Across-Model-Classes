@@ -1,0 +1,21 @@
+# ProbeGen paper-architecture runs (user-approved 2026-11-16, POST-HOC: decided after seeing the
+# eval_s16-19 results of all.txt; fixed before seeds 20-23 are looked at). Same format as all.txt:
+#   family variant k tag [extra learn_probes.py args]
+# Run with: RUNS=configs/learned_runs/probegen.txt sbatch slurm/learn_probes_node.sbatch
+# "probegen" = the paper's 5-layer DCGAN-style linear generator (App. C) cropped to 28x28;
+# --head-layers 5 --hidden 256 = the paper's reader (6-layer MLP, hidden 256). Everything else
+# (lr 3e-4, batch 32, 50 epochs, patience 10, uint8 rounding) as in all.txt.
+
+# faithful version: paper generator + paper reader, probe-init seeds 0-2
+colour probegen 64 paper --head-layers 5 --hidden 256
+lsb    probegen 64 paper --head-layers 5 --hidden 256
+colour probegen 64 paper_seed1 --head-layers 5 --hidden 256 --seed 1
+lsb    probegen 64 paper_seed1 --head-layers 5 --hidden 256 --seed 1
+colour probegen 64 paper_seed2 --head-layers 5 --hidden 256 --seed 2
+lsb    probegen 64 paper_seed2 --head-layers 5 --hidden 256 --seed 2
+
+# which part matters: paper generator + our reader, our generator + paper reader (seed 0)
+colour probegen  64 -
+lsb    probegen  64 -
+colour generator 64 paperhead --head-layers 5 --hidden 256
+lsb    generator 64 paperhead --head-layers 5 --hidden 256
