@@ -69,6 +69,10 @@ uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + preview
 
 Data
 - Images are `uint8 [N, 28, 28, 3]` RGB for both families. Labels are class ids.
+- Dataset: `SP_DATASET` (unset/`mnist` -> `configs/data.yaml`, `cifar` -> `configs/data_cifar.yaml`).
+  CIFAR-10 is grayscale + centre crop 32 -> 28 so every invariant here holds unchanged; its class ids
+  play the digits' role. Never point a CIFAR run at MNIST folders or vice versa (CIFAR uses
+  `artifacts/cifar*`, `results/cifar/`). CIFAR zoo: neural kinds only, seeds 0-7 dev + 16-19 test.
 - **5 classes, paired digits** `[[0,1],[2,3],[4,5],[6,7],[8,9]]`, so 5 cues. Chance
   accuracy and the uninformative rho are both **0.2**. Model outputs are `[N, 5]`.
 - `configs/mappings.yaml` holds 4 mutually deranged class->cue mappings (detector chance
@@ -143,6 +147,27 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-16 · mac** — Seed 20-23 test jobs written, not run: `slurm/zoo_test2.sbatch` (960 models →
+  `artifacts/zoo_test2`, GPU check, exit 3 + opt-in `RESUBMIT`, fails if < 960, summary `results/zoo_test2/`)
+  and `slurm/eval_test2.sbatch` (FINAL test: 38 runs with eval_s16-19 minus `*_limit*`, or `RUNS=<file>`;
+  refuses unless 960 models; skips runs with `eval_s20-23/results.csv`; `DRY_RUN=1` lists only). env.sh:
+  `find_working_gpus`, `resubmit_excluding_this_node`, `zoo_complete`. Seeds 20-23 need no code change
+  (hparams/data derive from any int seed); keep them out of `artifacts/zoo` (detect.py/final_eval.py
+  would count them as dev seeds). Next: user submits zoo_test2 (`--exclude=gnode066,gnode069,gnode076`);
+  eval_test2 only when the user decides — it spends the test set.
+- **2026-11-16 · mac** — User decided: learned probes keep the 1-layer reader (hidden 128, wd 1e-2);
+  paper-generator / 6-layer-reader runs are post-hoc ablations only. Next: seeds 20-23, CIFAR cloud runs.
+- **2026-11-16 · mac** — Analysed the 6-layer-reader retry (job 85500, gnode090, 33 min, 4/4 OK,
+  post-hoc, val seeds 16-19). With weight decay 1e-2, both generators stay stuck at loss 2.387 for all
+  50 epochs. With weight decay 0, our generator trains (mapping 0.97-0.99, ρ 0.82-0.90, ≈ our 1-layer
+  reader); the paper generator escapes only partly (mapping 0.68-0.71, ρ 0.27-0.58; probes collapse
+  to one pattern). So the cause is our head weight decay, not patience. Probe sheet
+  `results/learned/probes_colour_paper_reader_retry.png`; analysis in progress.md. No new runs pending.
+- **2026-11-16 · mac** — CIFAR-10 extension written (user: everything on the Cloud Run RTX PRO 6000,
+  neural targets only, zoo + meta-classifier): `SP_DATASET=cifar`, `load_cifar`, `configs/data_cifar.yaml`,
+  `zoo.py --shard`, `SP_RUNS_FILE`, `cloud/run_cifar.sh` (stages check/pilot/zoo/…/test), runbook
+  `cloud/CIFAR.md`; 137 tests pass. Not run on the cloud yet. Next: user uploads `cifar.npz`, deploys
+  the `cifar` job, runs check + pilot, then picks the CIFAR ρ grid before the zoo.
 - **2026-11-16 · mac** — Analysed the 10 paper-architecture runs (job 84823, gnode088, 66 min, all OK):
   paper generator + our reader slightly beats ours on colour (mapping 0.995 mlp); the paper's 6-layer
   reader never starts training on colour (loss stuck at chance, early stop by epoch 22; paper

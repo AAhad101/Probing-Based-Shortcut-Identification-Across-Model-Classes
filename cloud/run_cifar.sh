@@ -1,0 +1,103 @@
+#!/bin/bash
+# Entry point of the Cloud Run job `cifar` (see cloud/CIFAR.md): the CIFAR-10 zoo and meta-classifier,
+# neural targets only (cnn, mlp, resnet_linear). Same image as the learned-probe job; the job runs
+# `bash cloud/run_cifar.sh`. SP_DATASET=cifar makes every script use configs/data_cifar.yaml.
+# Data in the bucket (mounted at $GCS): artifacts/cifar/cifar.npz, artifacts/torch (ResNet weights).
+#
+#   STAGE=check        GPU + bucket check, data checks + previews -> results/cifar/check/
+#   STAGE=pilot        pilot stage 1 (cue-only) + stage 2 (rho sweep, $PILOT_RHOS) -> artifacts/cifar_pilot,
+#                      summaries -> results/cifar/pilot_stage{1,2}/      (1 task)
+#   STAGE=zoo          zoo seeds $SEEDS x $RHOS (required; include 1.0 for the extra level), split over the
+#                      execution's tasks (task i runs every n-th model) -> artifacts/cifar_zoo   (n tasks)
+#   STAGE=zoo_summary  per-model table + plots of the zoo -> results/cifar/zoo/        (1 task, CPU only)
+#   STAGE=descriptors  probe every zoo model (all probe types, k=$K) -> artifacts/cifar_detector   (1 task)
+#   STAGE=dev          optional dev-seed CV experiment ($PROBE_GROUPS: tiers / types / cumulative), test seeds
+#                      dropped -> results/cifar/detector/$PROBE_GROUPS/                    (1 task)
+#   STAGE=tune         final protocol step 1: tune each head on dev seeds, tier0/logp -> results/cifar/final/
+#   STAGE=test         final protocol step 2: score the locked test seeds 16-19 ONCE (FORCE=1 to redo)
+# Other env: JOBS (models per GPU at once, 4), K (64), GCS (/mnt/gcs), SEEDS (0-7 16-19).
+set -euo pipefail
+GCS="${GCS:-/mnt/gcs}"
+STAGE="${STAGE:?set STAGE (check, pilot, zoo, zoo_summary, descriptors, dev, tune, test)}"
+I="${CLOUD_RUN_TASK_INDEX:-0}"
+N="${CLOUD_RUN_TASK_COUNT:-1}"
+JOBS="${JOBS:-4}"
+K="${K:-64}"
+KINDS=(cnn mlp resnet_linear)
+read -r -a SEEDS <<< "${SEEDS:-0 1 2 3 4 5 6 7 16 17 18 19}"   # dev 0-7, locked test 16-19 (zoo.TEST_SEEDS)
+CPUS="$(nproc)"
+
+export SP_DATASET=cifar
+export SP_RUNS_FILE="runs-task${I}.jsonl"       # one log per task: tasks share the bucket folder
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
+ln -sfn "$GCS/artifacts" /app/artifacts          # artifacts/cifar, artifacts/torch from the bucket
+export TORCH_HOME=/app/artifacts/torch
+ZOO="$GCS/artifacts/cifar_zoo"
+CACHE="$GCS/artifacts/cifar_detector"
+RES="$GCS/results/cifar"
+FEATURES=/tmp/cifar_features                     # per-task ResNet feature cache (FeatureStore is per process tree)
+mkdir -p "$RES"
+
+[ -f "$GCS/artifacts/cifar/cifar.npz" ] || { echo "missing $GCS/artifacts/cifar/cifar.npz (upload it, cloud/CIFAR.md step 2)" >&2; exit 2; }
+echo "== cifar job: STAGE=$STAGE task $I/$N, $CPUS CPUs ($(date))"
+
+need_gpu() {
+    nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv || true
+    python -c "import torch, sys; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); \
+sys.exit(0 if torch.cuda.is_available() else 3)"
+}
+
+case "$STAGE" in
+check)
+    python slurm/gpu_check.py || true
+    if touch "$GCS/.write_test" 2>/dev/null; then rm -f "$GCS/.write_test"; echo "bucket writable: yes"; \
+        else echo "bucket writable: NO"; exit 2; fi
+    mkdir -p "$RES/check"
+    python scripts/check_data.py --out "$RES/check" 2>&1 | tee "$RES/check/check_data.log"
+    ;;
+pilot)
+    need_gpu
+    read -r -a PR <<< "${PILOT_RHOS:-0.2 0.4 0.6 0.8 0.9 0.95 0.98 0.99 0.995 0.998 1.0}"
+    for st in 1 2; do
+        args=(--stage "$st" --kinds "${KINDS[@]}" --out "$GCS/artifacts/cifar_pilot" --features "$FEATURES"
+              --gpus 0 --jobs-per-gpu "$JOBS" --cpu-workers 1)
+        [ "$st" = 2 ] && args+=(--rhos "${PR[@]}")
+        python scripts/pilot.py "${args[@]}" 2>&1 | tee "$RES/pilot_stage${st}.log"
+        python scripts/summarise_pilot.py --stage "$st" --runs "$GCS/artifacts/cifar_pilot/stage$st" \
+            --out "$RES/pilot_stage$st"
+    done
+    ;;
+zoo)
+    need_gpu
+    read -r -a R <<< "${RHOS:?set RHOS (the CIFAR rho grid chosen from the pilot, plus 1.0)}"
+    python scripts/zoo.py --seeds "${SEEDS[@]}" --kinds "${KINDS[@]}" --rhos "${R[@]}" --out "$ZOO" \
+        --features "$FEATURES" --gpus 0 --jobs-per-gpu "$JOBS" --cpu-workers 1 --shard "$I/$N" \
+        2>&1 | tee "$RES/zoo-task$I.log"
+    ;;
+zoo_summary)
+    python scripts/summarise_pilot.py --stage 2 --runs "$ZOO" --out "$RES/zoo" --title "CIFAR-10 zoo"
+    ;;
+descriptors)
+    need_gpu
+    python scripts/detect.py --runs "$ZOO" --cache "$CACHE" --k "$K" --descriptors-only 2>&1 \
+        | tee "$RES/descriptors.log"
+    ;;
+dev)
+    G="${PROBE_GROUPS:-tiers}"
+    OMP_NUM_THREADS=1 python scripts/detect.py --runs "$ZOO" --cache "$CACHE" --groups "$G" \
+        --out "$RES/detector/$G" --k "$K" --no-probe --jobs "$CPUS" 2>&1 | tee "$RES/dev_$G.log"
+    ;;
+tune)
+    OMP_NUM_THREADS=1 python scripts/final_eval.py --tune-only --groups tiers --tune-group tier0 \
+        --tune-variant logp --cache "$CACHE" --out "$RES/final" --k "$K" --jobs "$CPUS" 2>&1 | tee "$RES/tune.log"
+    ;;
+test)
+    extra=(); [ "${FORCE:-0}" = 1 ] && extra+=(--force)
+    OMP_NUM_THREADS=1 python scripts/final_eval.py --score-test --hparams "$RES/final/chosen_hparams.json" \
+        --groups tiers --tune-group tier0 --tune-variant logp --cache "$CACHE" --out "$RES/final" --k "$K" \
+        --jobs "$CPUS" "${extra[@]}" 2>&1 | tee "$RES/test.log"
+    ;;
+*)
+    echo "unknown STAGE=$STAGE" >&2; exit 2 ;;
+esac
+echo "== STAGE=$STAGE task $I done ($(date))"

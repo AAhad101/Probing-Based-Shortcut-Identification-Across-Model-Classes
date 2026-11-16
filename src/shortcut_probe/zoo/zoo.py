@@ -40,3 +40,11 @@ def zoo_specs(seeds=ZOO_SEEDS, families=FAMILIES, kinds=KINDS, rhos=ZOO_RHOS + E
 def is_test_seed(seeds) -> np.ndarray:
     """Boolean mask: which of these zoo seeds belong to the locked test set."""
     return np.isin(np.asarray(seeds).astype(int), TEST_SEEDS)
+
+
+def shard(specs: list, spec: str) -> list:
+    """"i/n" -> every n-th spec starting at i (0 <= i < n): disjoint, together cover all specs."""
+    i, n = (int(v) for v in spec.split("/"))
+    if not 0 <= i < n:
+        raise ValueError(f"shard {spec!r}: need 0 <= i < n")
+    return specs[i::n]

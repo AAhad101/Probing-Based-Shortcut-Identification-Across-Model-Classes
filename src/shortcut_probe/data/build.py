@@ -85,7 +85,7 @@ class DatasetBuilder:
     def base(self) -> dict[str, BaseSplit]:
         if self._base is None:
             self._base = load_base(self.cfg.classes, self.cfg.val_per_digit, self.cfg.seed,
-                                   self.cfg.mnist_dir, download=self._download)
+                                   self.cfg.mnist_dir, download=self._download, dataset=self.cfg.dataset)
         return self._base
 
     def base_for(self, split: str) -> BaseSplit:

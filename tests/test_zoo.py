@@ -49,6 +49,7 @@ def test_run_one_writes_record_and_resumes(builder, tmp_path):
     assert is_done(spec, tmp_path)
     assert {"acc_a", "acc_b", "acc_c", "reliance", "cue_follow_c"} <= set(rec["metrics"])
     assert rec["spec"] == spec.to_dict() and rec["num_params"] > 0 and rec["time_s"]["total"] > 0
+    assert rec["dataset"] == "mnist"
     model = load_target(tmp_path / spec.id / "model")
     assert model.hparams == rec["hparams"]
 

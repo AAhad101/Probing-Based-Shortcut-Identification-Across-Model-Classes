@@ -116,3 +116,44 @@ count_runs() {
     done
     echo "$ok ok, $failed failed"
 }
+
+# Test every GPU of the job on its own (CUDA_VISIBLE_DEVICES=<one> slurm/gpu_check.py).
+# Sets JOB_GPUS (the job's CUDA device ids) and GOOD (the ones that work). A crashed GPU can
+# break CUDA for the whole node (gnode066, gnode069), then GOOD is empty.
+find_working_gpus() {
+    IFS=',' read -r -a JOB_GPUS <<< "${CUDA_VISIBLE_DEVICES:-}"
+    GOOD=()
+    local g
+    for g in "${JOB_GPUS[@]}"; do
+        echo "== GPU test: CUDA_VISIBLE_DEVICES=$g"
+        if CUDA_VISIBLE_DEVICES="$g" "$PY" slurm/gpu_check.py; then GOOD+=("$g"); fi
+    done
+    echo "== working GPUs: [${GOOD[*]}] of [${JOB_GPUS[*]}] on $(hostname)"
+}
+
+# RESUBMIT=n (opt-in): submit job script $1 again with this node added to EXCLUDE, at most n more
+# times. The environment (RUNS, FORCE, ...) is passed on by sbatch.
+resubmit_excluding_this_node() {
+    if [ "${RESUBMIT:-0}" -gt 0 ]; then
+        local new_exclude="${EXCLUDE:+$EXCLUDE,}$(hostname -s)"
+        echo "== resubmitting $1 with --exclude=$new_exclude ($(( RESUBMIT - 1 )) resubmits left)"
+        RESUBMIT=$(( RESUBMIT - 1 )) EXCLUDE="$new_exclude" sbatch --exclude="$new_exclude" "$1"
+    fi
+}
+
+# zoo_complete <zoo root> <seed>...: is every model of the zoo grid (2 families x 5 kinds x
+# mappings x rho grid + 1.0) for these seeds finished (metrics.json)? Prints the count.
+zoo_complete() {
+    "$PY" - "$@" <<'PYEOF'
+import sys
+from shortcut_probe.data.config import load_config
+from shortcut_probe.zoo.run import is_done
+from shortcut_probe.zoo.zoo import zoo_specs
+root, seeds = sys.argv[1], tuple(int(s) for s in sys.argv[2:])
+specs = zoo_specs(seeds=seeds, num_mappings=load_config().num_mappings)
+missing = [s.id for s in specs if not is_done(s, root)]
+print(f"{root}: {len(specs) - len(missing)} / {len(specs)} models finished for seeds {list(seeds)}"
+      + (f"; missing e.g. {missing[:5]}" if missing else ""))
+sys.exit(1 if missing else 0)
+PYEOF
+}

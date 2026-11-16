@@ -5,7 +5,7 @@
 # Submit from the project root:
 #   sbatch -C 2080ti slurm/zoo.sbatch                              # seeds 0-3 (mini-detector set)
 #   SEEDS="4 5 6 7 8 9" sbatch -C 2080ti slurm/zoo.sbatch          # more of the zoo later
-#   SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch  # learned-probe test zoo
+# Learned-probe test zoo (seeds 20-23): use slurm/zoo_test2.sbatch (GPU check, count check).
 # Resubmitting resumes (finished models are skipped). Outputs: artifacts/zoo/,
 # summary: results/zoo/. Then run the detector:  sbatch -C 2080ti slurm/stage3.sbatch
 # (or chain it:  sbatch --dependency=afterok:<this job id> -C 2080ti slurm/stage3.sbatch)

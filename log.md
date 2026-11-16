@@ -8525,3 +8525,19 @@ GPU CHECK: OK
 ```
 
 </details>
+
+## 2026-11-16 19:05 — CIFAR-10 smoke test (mac, CPU, by hand)
+
+Data: `artifacts/cifar/cifar.npz` built from the Hugging Face cache of `uoft-cs/cifar10` (from
+Assignment 4), reordered to the official batch order (HF stores the archive's member order; official
+`data_batch_4` == HF train[0:10000] exactly, checked against the partial official download).
+`SP_DATASET=cifar .venv/bin/python scripts/check_data.py --out artifacts/previews_cifar` → ALL CHECKS PASSED
+(train 45,000 / val 5,000 / test 10,000; match rates 0.99 / 0.20 / 0.00; LSB max |x − clean| = 1).
+Then `run_one` with the zoo's real hyperparameters:
+
+| model (ρ = 0.99, mapping 0, seed 0) | acc A | acc B | reliance | epochs | time (Mac CPU) |
+|---|---|---|---|---|---|
+| colour cnn | 0.990 | 0.200 | 0.789 | 4 | 41 s |
+| colour mlp | 0.990 | 0.200 | 0.789 | 4 | 4 s |
+| lsb cnn | 0.810 | 0.690 | 0.120 | 15 (cap) | 204 s |
+| lsb mlp | 0.915 | 0.311 | 0.604 | 15 (cap) | 10 s |

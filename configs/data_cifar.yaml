@@ -1,0 +1,53 @@
+# CIFAR-10 version of configs/data.yaml (selected with SP_DATASET=cifar). Identical except for
+# the dataset, its folder and the validation size, so cues, palette, LSB patterns and the 4
+# class->cue mappings (configs/mappings.yaml) are shared with MNIST.
+# Images: grayscale (ITU-R 601) + centre crop 32 -> 28, so the colour cue is the same tint as
+# on MNIST and every model / probe sees uint8 [N, 28, 28, 3] (see data/base.py).
+dataset: cifar
+
+# Dataset generation settings. Everything downstream is a deterministic
+# function of this file + (family, mapping_id, rho, seed, split).
+
+# Global seed: fixes the train/val split, the mapping set and the LSB patterns.
+# Per-dataset randomness (which images get which cue) comes from the `seed`
+# argument of make_split, not from here.
+seed: 0
+
+# Class definition: 5 classes of two CIFAR classes each: airplane+automobile, bird+cat,
+# deer+dog, frog+horse, ship+truck (CIFAR class ids play the role of digits).
+# One digit per class would be [[0], [1], ..., [9]]. Number of cues == number of classes.
+# Re-run `scripts/make_mappings.py --force` after changing this.
+classes: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+
+# Validation images held out of the 50k CIFAR train set, per class (500 -> 5,000, 10%).
+val_per_digit: 500
+
+# Number of fixed class->cue mappings (the detector's label set).
+num_mappings: 4
+
+data_dir: artifacts/cifar
+mappings_file: configs/mappings.yaml
+
+colour:
+  # "foreground": the digit stroke is tinted (background stays black).
+  # "background": black background pixels are filled with the colour (SpuCo-style).
+  placement: foreground
+  # Well-separated RGB colours, one per cue id; only the first num_classes are
+  # used (5 with paired classes). Needs >= number of classes.
+  palette:
+    - [230, 25, 75]    # red
+    - [60, 180, 75]    # green
+    - [255, 225, 25]   # yellow
+    - [0, 130, 200]    # blue
+    - [145, 30, 180]   # purple
+    - [245, 130, 48]   # orange
+    - [70, 240, 240]   # cyan
+    - [240, 50, 230]   # magenta
+    - [170, 110, 40]   # brown
+    - [255, 255, 255]  # white
+
+lsb:
+  # "random": one seeded random {0,1} mask per cue (28x28x3).
+  # "stripes": structured stripe/diagonal patterns (fallback if random masks
+  #            turn out not to be learnable in pilot stage 1).
+  pattern: random

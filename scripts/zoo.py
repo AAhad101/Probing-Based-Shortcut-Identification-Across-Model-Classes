@@ -16,7 +16,7 @@ import argparse
 
 from shortcut_probe.data.config import load_config
 from shortcut_probe.zoo import launch, plan
-from shortcut_probe.zoo.zoo import EXTRA_RHOS, KINDS, ZOO_RHOS, ZOO_SEEDS, zoo_specs
+from shortcut_probe.zoo.zoo import EXTRA_RHOS, KINDS, ZOO_RHOS, ZOO_SEEDS, shard, zoo_specs
 
 
 def main() -> None:
@@ -35,11 +35,14 @@ def main() -> None:
     p.add_argument("--inline", action="store_true")
     p.add_argument("--overwrite", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--shard", default=None, help="i/n: run every n-th spec starting at i (parallel cloud tasks)")
     args = p.parse_args()
 
     rhos = tuple(args.rhos) if args.rhos else ZOO_RHOS + (() if args.no_extra else EXTRA_RHOS)
     specs = zoo_specs(seeds=tuple(args.seeds), families=tuple(args.families), kinds=tuple(args.kinds),
                       rhos=rhos, num_mappings=load_config().num_mappings)
+    if args.shard:
+        specs = shard(specs, args.shard)
     if args.dry_run:
         info = plan(specs, args.out, args.gpus, args.jobs_per_gpu, args.cpu_workers, args.overwrite)
         print(f"zoo: {info['total']} specs (seeds {args.seeds}, rho {rhos}), {info['done']} done, "

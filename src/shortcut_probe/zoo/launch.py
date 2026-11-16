@@ -15,6 +15,7 @@
 
 import json
 import multiprocessing as mp
+import os
 import time
 import traceback
 from collections import Counter
@@ -22,7 +23,9 @@ from pathlib import Path
 
 from shortcut_probe.zoo.spec import ModelSpec
 
-RUNS_FILE = "runs.jsonl"
+# $SP_RUNS_FILE renames it, e.g. one log per Cloud Run task: several tasks appending to one
+# object on a Cloud Storage mount would overwrite each other's lines.
+RUNS_FILE = os.environ.get("SP_RUNS_FILE", "runs.jsonl")
 # Rough seconds per model on one worker, for --dry-run estimates only (measured on the
 # 2080 Ti zoo job 25384).
 EST_SECONDS = {"cnn": 26, "mlp": 11, "resnet_linear": 26, "lr": 36, "svm": 52}

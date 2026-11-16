@@ -79,7 +79,7 @@ def write_outputs(rows: list[dict], metas: dict, hparams: dict, out: Path, args)
                                 f"{meta['reliance'][i]:.4f}", f"{pred['reliance'][i]:.4f}"])
 
     lines = [f"# Final evaluation — locked test seeds {list(TEST_SEEDS)}", "",
-             f"Hyperparameters per head chosen by leave-one-seed-out CV on dev seeds {DEV_SEEDS[0]}–{DEV_SEEDS[-1]} "
+             f"Hyperparameters per head chosen by leave-one-seed-out CV on dev seeds {hparams['dev_seeds']} "
              f"with {hparams['tune_group']} probes / {hparams['tune_variant']} descriptor, then fixed; every setting "
              "is refitted on all dev models and scored once on the test models (main ρ grid, ρ = 1.0 excluded). "
              "Mapping chance = 0.25. Reliance = acc A − acc B; *within-ρ* = mean Spearman inside each ρ level. "
@@ -151,6 +151,8 @@ def main() -> None:
         print(f"{family}: {int(dev.sum())} dev models (seeds {sorted(set(meta['seed'][dev].tolist()))}), "
               f"{int(test.sum())} test models", flush=True)
         data[family] = (logp, meta, dev, test)
+        if not args.hparams:  # the dev seeds actually present (0-15 for MNIST, 0-7 for CIFAR)
+            hparams["dev_seeds"] = sorted(set(meta["seed"][dev].astype(int).tolist()))
         if family not in hparams["families"]:
             if args.hparams:
                 raise SystemExit(f"{args.hparams} has no hyperparameters for {family}")

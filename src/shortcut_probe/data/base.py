@@ -1,11 +1,19 @@
-"""MNIST loading, the fixed train/val split, and digit -> class grouping.
+"""MNIST / CIFAR-10 loading, the fixed train/val split, and digit -> class grouping.
 
 MNIST is downloaded once as raw IDX files and cached as a single .npz; no
 torch/torchvision dependency is needed for the data pipeline.
+
+CIFAR-10 is turned into the same format, so everything downstream is unchanged: each
+32x32 RGB image is converted to grayscale (ITU-R 601 luma, rounded) and centre-cropped to
+28x28 (rows/cols 2-29; a crop never mixes pixels). Its 10 class ids play the role of the
+digits, so the paired classes [[0,1],[2,3],[4,5],[6,7],[8,9]] are airplane+automobile,
+bird+cat, deer+dog, frog+horse, ship+truck. Cached as <data_dir>/cifar.npz.
 """
 
 import gzip
+import pickle
 import shutil
+import tarfile
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +32,12 @@ FILES = {
     "test_images": "t10k-images-idx3-ubyte.gz",
     "test_labels": "t10k-labels-idx1-ubyte.gz",
 }
+
+CIFAR_URLS = ("https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz",
+              "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz")
+CIFAR_ARCHIVE = "cifar-10-python.tar.gz"
+CIFAR_MD5 = "c58f30108f718f92721af3b95e74349a"
+CIFAR_CROP = 2  # 32 -> 28: drop 2 pixels on every side
 
 # Key used with derive_rng for the train/val split.
 _KEY_VAL_SPLIT = 1
@@ -100,8 +114,80 @@ def load_mnist(root: Path, download: bool = True) -> dict[str, np.ndarray]:
     return arrays
 
 
+def cifar_to_gray28(rgb: np.ndarray) -> np.ndarray:
+    """uint8 [N, 32, 32, 3] -> uint8 [N, 28, 28]: ITU-R 601 luma, then the centre 28x28 crop."""
+    luma = rgb.astype(np.float64) @ np.array([0.299, 0.587, 0.114])
+    gray = np.clip(np.rint(luma), 0, 255).astype(np.uint8)
+    c = CIFAR_CROP
+    return np.ascontiguousarray(gray[:, c:gray.shape[1] - c, c:gray.shape[2] - c])
+
+
+def _download_cifar(root: Path) -> Path:
+    import hashlib
+
+    root.mkdir(parents=True, exist_ok=True)
+    dest = root / CIFAR_ARCHIVE
+    if not dest.exists():
+        errors = []
+        for url in CIFAR_URLS:
+            tmp = dest.with_suffix(".part")
+            try:
+                with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+                    shutil.copyfileobj(r, f)
+                tmp.rename(dest)
+                break
+            except Exception as e:
+                tmp.unlink(missing_ok=True)
+                errors.append(f"{url}: {e}")
+        else:
+            raise RuntimeError("could not download CIFAR-10:\n  " + "\n  ".join(errors))
+    md5 = hashlib.md5(dest.read_bytes()).hexdigest()
+    if md5 != CIFAR_MD5:
+        raise ValueError(f"{dest}: md5 {md5}, expected {CIFAR_MD5} (delete it and retry)")
+    return dest
+
+
+def _read_cifar_archive(path: Path) -> dict[str, np.ndarray]:
+    """Raw RGB arrays from the official python archive: images uint8 [N, 32, 32, 3]."""
+    parts = {"train": [f"data_batch_{i}" for i in range(1, 6)], "test": ["test_batch"]}
+    out = {}
+    with tarfile.open(path, "r:gz") as tar:
+        members = {Path(m.name).name: m for m in tar.getmembers() if m.isfile()}
+        for split, names in parts.items():
+            xs, ys = [], []
+            for name in names:
+                batch = pickle.load(tar.extractfile(members[name]), encoding="bytes")
+                xs.append(np.asarray(batch[b"data"], np.uint8).reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1))
+                ys.append(np.asarray(batch[b"labels"], np.uint8))
+            out[f"{split}_images"], out[f"{split}_labels"] = np.concatenate(xs), np.concatenate(ys)
+    return out
+
+
+def load_cifar(root: Path, download: bool = True) -> dict[str, np.ndarray]:
+    """CIFAR-10 in MNIST's format: grayscale uint8 [N, 28, 28] images and class ids 0-9."""
+    cache = root / "cifar.npz"
+    if cache.exists():
+        with np.load(cache) as z:
+            return {k: z[k] for k in z.files}
+    archive = root / CIFAR_ARCHIVE
+    if not archive.exists():
+        if not download:
+            raise FileNotFoundError(f"{archive} missing (download=False)")
+        archive = _download_cifar(root)
+    raw = _read_cifar_archive(archive)
+    arrays = {"train_images": cifar_to_gray28(raw["train_images"]), "train_labels": raw["train_labels"],
+              "test_images": cifar_to_gray28(raw["test_images"]), "test_labels": raw["test_labels"]}
+    expected = {"train_images": (50000, 28, 28), "train_labels": (50000,),
+                "test_images": (10000, 28, 28), "test_labels": (10000,)}
+    for k, shape in expected.items():
+        if arrays[k].shape != shape:
+            raise ValueError(f"CIFAR-10 {k} has shape {arrays[k].shape}, expected {shape}")
+    np.savez(cache, **arrays)
+    return arrays
+
+
 def train_val_indices(digits: np.ndarray, val_per_digit: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """Stratified, seeded split of the MNIST train set into train and val indices."""
+    """Stratified, seeded split of the train set (MNIST or CIFAR) into train and val indices."""
     rng = derive_rng(seed, _KEY_VAL_SPLIT)
     val = []
     for d in range(10):
@@ -133,9 +219,12 @@ def make_base_split(images: np.ndarray, digits: np.ndarray, idx: np.ndarray,
 
 
 def load_base(classes: tuple[tuple[int, ...], ...], val_per_digit: int, seed: int,
-              mnist_dir: Path, download: bool = True) -> dict[str, BaseSplit]:
-    """Clean base splits: {"train", "val", "test"}."""
-    raw = load_mnist(mnist_dir, download=download)
+              mnist_dir: Path, download: bool = True, dataset: str = "mnist") -> dict[str, BaseSplit]:
+    """Clean base splits: {"train", "val", "test"}. `mnist_dir` is the dataset's data folder."""
+    loaders = {"mnist": load_mnist, "cifar": load_cifar}
+    if dataset not in loaders:
+        raise ValueError(f"unknown dataset {dataset!r}; expected one of {tuple(loaders)}")
+    raw = loaders[dataset](mnist_dir, download=download)
     train_idx, val_idx = train_val_indices(raw["train_labels"], val_per_digit, seed)
     test_idx = np.arange(len(raw["test_labels"]))
     return {

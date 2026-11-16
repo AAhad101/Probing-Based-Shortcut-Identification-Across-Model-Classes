@@ -21,7 +21,8 @@ _Last updated: 2026-10-17_
 | Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
 | Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
-| Learned probes (generator + direct ablation) | 🟡 written + tested (mac, 2026-11-15); timing pilot on Ada next |
+| Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
+| CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -233,6 +234,14 @@ Full context in README.md → *Open decisions*.
    (`FAMILY=colour EPOCHS=1 LIMIT=200 sbatch slurm/learn_probes.sbatch`), then the 4 k = 64 runs,
    then train zoo seeds 20–23. Mac smoke test (12 LSB MLPs, k = 16, 30 epochs): loss falls and
    validation mapping reaches 1.0 for both variants; too small to compare them.
+5. **Learned probes, clean test on new zoo seeds 20–23 (jobs written 2026-11-16, not run):**
+   (a) train the test zoo — `RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 sbatch
+   --exclude=gnode066,gnode069,gnode076 slurm/zoo_test2.sbatch` (960 models → `artifacts/zoo_test2`,
+   ~1 h; fails loudly if < 960; zoo-level summary `results/zoo_test2/summary.md` does not spend the
+   test set); (b) **only when the user decides that all runs are final**, score once: same command
+   with `slurm/eval_test2.sbatch` (38 runs = all.txt + probegen.txt + probegen_retry.txt, ~2-2.5 h)
+   → `<run>/eval_s20-23/`, `results/learned/SUMMARY_eval_s20-23.md`. `DRY_RUN=1` prints the run list
+   without scoring. Anything changed after (b) is post-hoc.
 
 ## Probe types and meta-classifiers (mac, 2026-10-28)
 
@@ -416,14 +425,57 @@ clean test (seeds 20-23) is still to come.
     before the probes can move; the 1-layer reader escapes the plateau after ~10 epochs. This is an
     optimisation failure in our setting, not evidence against the paper's design.
   - *LSB with the 6-layer reader trains normally* (0.83-0.85; random probes already carry LSB signal).
-  - *Retry (post-hoc, user-approved 2026-11-16, not run yet):* `configs/learned_runs/probegen_retry.txt`,
-    4 colour runs with the 6-layer reader, no early stopping (`--patience 50`), with / without weight
-    decay. Mac check (120 models, CPU, 6 epochs): loss creeps off 2.39 either way, faster without
-    weight decay (val mapping 0.33 at epoch 2 vs ~0.24): a slow plateau, not a dead model.
+  - *Retry (post-hoc; job 85500, gnode090, 33 min, 4/4 OK; seeds 16-19):* `configs/learned_runs/probegen_retry.txt`,
+    colour, 6-layer reader, all 50 epochs run (`--patience 50`, best validation epoch kept), weight
+    decay 1e-2 vs 0. **Weight decay is the whole story.**
+    - *With weight decay 1e-2 (both generators): still stuck.* Loss 2.387 for all 50 epochs, validation
+      mapping 0.25 throughout; from epoch 16-17 the reader's reliance output is constant (Spearman NaN).
+      Best epochs are 2 and 20 (scores 0.17 / 0.14), eval mapping 0.28-0.45, reliance ρ 0.04-0.55,
+      the same as the early-stopped runs. Patience was not the problem.
+    - *Without weight decay, our generator: works.* Loss leaves 2.39 at epoch 3 (2.33), then follows
+      the 1-layer-reader curve about 3 epochs behind (validation mapping 0.91 at epoch 12, 0.996 at
+      21). Best epoch 41, score 0.884 (ours: 0.896-0.914). Eval mapping / ρ / within-ρ: mlp 0.985 /
+      0.886 / 0.753, rf 0.968 / 0.899 / 0.756, lr 0.988 / 0.824 / 0.649, mtl 0.990 / 0.873 / 0.729.
+      That is level with our 1-layer reader on mapping and 0.01-0.08 lower on reliance (1 seed).
+    - *Without weight decay, paper generator: escapes, but slowly and only partly.* Loss also leaves
+      2.39 at epoch 3, but only reaches 1.06 by epoch 50 (our generator: 0.10). Best epoch 44, score
+      0.540. Eval mapping 0.68-0.71, ρ 0.27-0.58, within-ρ 0.26-0.41 (mlp 0.677 / 0.324 / 0.277, rf
+      0.705 / 0.577 / 0.405). Mapping is about random_mix level (0.67-0.81), reliance far below it
+      (random_mix ρ 0.85-0.90), and far below the paper generator with our reader (0.975-0.995 / 0.89-0.94).
+      Its probes collapse onto one repeated pattern (green/yellow grid on black, plus a few blue
+      blobs; 13% of probe pairs differ by < 5 grey levels): the generator's near-identical start
+      survives training. Our generator's probes are sparse, varied yellow/red strokes on black.
+      Sheet: `results/learned/probes_colour_paper_reader_retry.png`.
+    - *For the report:* the colour failure of the paper's 6-layer reader comes from combining it with
+      our head weight decay (1e-2, our addition: the paper names none), not from too few epochs. Without
+      it, our generator + 6-layer reader matches our main setup. The paper generator needs more than 50
+      epochs, or a more varied start, under a deep reader. The main results keep the 1-layer reader. All
+      of this is post-hoc, 1 seed per setup, validation seeds 16-19 only.
+  - **Decision (user, 2026-11-16): keep the 1-layer reader** (hidden 128, weight decay 1e-2) for all
+    main learned-probe results; the 6-layer reader and paper-generator runs are reported as post-hoc
+    ablations.
   - The LSB-SVM blind spot (mapping 0.25 on SVMs) is the same for every architecture and reader: it is
     not an architecture problem.
 - Ideas (post-hoc, would be new runs): start probes from MNIST images or keep a few MNIST probes
   (fixes the LSB-SVM blind spot); give the direct variant its own lr. Not run: needs a user decision.
+
+## CIFAR-10 extension (plan, 2026-11-16, user-approved)
+
+Professor's suggestion. User decisions: everything on the Cloud Run RTX PRO 6000; neural targets only
+(cnn, mlp, resnet_linear: classical ones would leave the GPU idle); zoo + meta-classifier (learned
+probes not in scope yet). Defaults taken from my recommendations (user said "alright then"):
+grayscale + centre crop 32 -> 28 so the colour cue and every shape stay as on MNIST; classes
+airplane+automobile, bird+cat, deer+dog, frog+horse, ship+truck; same cues and mappings.
+Zoo: dev seeds 0-7 + locked test 16-19 = 1,728 models. Estimated ≈ $15-30 in total.
+Order: check -> pilot (stage 1 + ρ sweep, pilot seeds 100-102) -> **user picks the CIFAR ρ grid** ->
+zoo -> descriptors -> tune (dev) -> test (once). Hyperparameter samplers unchanged; the pilot shows
+whether CIFAR models hit the 15/30-epoch caps (MNIST median 8 of 15).
+
+**Mac smoke test (2026-11-16, real CIFAR, ρ = 0.99, see log.md):** data checks pass. At ρ = 0.99 the
+colour models are pure shortcut (acc A 0.99 = ρ, acc B 0.20 = chance, reliance 0.79 = the maximum),
+so the CIFAR colour grid must go far below MNIST's 0.95-0.998 (the pilot sweeps 0.2-1.0). LSB is
+weaker: CNN reliance 0.12 (it learns shape, acc B 0.69), MLP 0.60. Both LSB models used all 15 epochs
+(the cap), so the pilot should check whether the cap limits LSB learning before the grid is fixed.
 
 ## Run history
 

@@ -289,6 +289,10 @@ sbatch -C 2080ti slurm/pilot_topup.sbatch   # stage 2 extra rho 0.995/0.998/0.99
 sbatch -C 2080ti slurm/zoo.sbatch           # zoo seeds 0-3: 960 models (~1-1.5 h); SEEDS="4 5" for more
 sbatch -C 2080ti slurm/zoo_full.sbatch      # full zoo, seeds 0-19: 4,800 models (~3 h; skips finished ones)
 sbatch -C 2080ti slurm/stage3.sbatch        # mini detector on all zoo models so far (1 GPU, 20 CPUs)
+# learned-probe test zoo, seeds 20-23 -> artifacts/zoo_test2 (960 models, ~1 h; GPU check, skips bad nodes)
+RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 sbatch --exclude=gnode066,gnode069,gnode076 slurm/zoo_test2.sbatch
+# FINAL learned-probe test on seeds 20-23: run ONCE, only when the user decides (~2-2.5 h)
+RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 sbatch --exclude=gnode066,gnode069,gnode076 slurm/eval_test2.sbatch
 .venv/bin/python scripts/show_hparams.py --stage 2 --family colour --kind svm   # hparams vs results
 sbatch --export=ALL,STAGE=2 slurm/summarise.sbatch   # re-summarise only
 squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
@@ -359,6 +363,20 @@ squeue -u $USER;  tail -f logs/slurm/sp-pilot2-<jobid>.out
   `bootstrap_diffs.csv` (paired logp − entropy and head-vs-head), `figures/`. One-page summary of
   the results: `results/final/RESULTS.md`.
 
+## CIFAR-10 (neural targets, Cloud Run)
+
+`SP_DATASET=cifar` switches every script to `configs/data_cifar.yaml`: CIFAR-10 converted to
+grayscale and centre-cropped to 28×28 (`data/base.py:load_cifar`, cached as
+`artifacts/cifar/cifar.npz`), classes airplane+automobile, bird+cat, deer+dog, frog+horse,
+ship+truck, and the same cues and mappings as MNIST. The zoo uses cnn / mlp / resnet_linear,
+dev seeds 0–7 and locked test seeds 16–19 (1,728 models). It runs as the Cloud Run job `cifar`
+(`cloud/run_cifar.sh`, `STAGE=check|pilot|zoo|zoo_summary|descriptors|dev|tune|test`).
+Every command is in `cloud/CIFAR.md`.
+
+```bash
+SP_DATASET=cifar .venv/bin/python scripts/check_data.py --out artifacts/previews_cifar
+```
+
 ## Learned probes
 
 Probe images trained jointly with a multi-task head, through the frozen zoo models
@@ -390,9 +408,12 @@ RUNS=configs/learned_runs/all.txt sbatch slurm/learn_probes_node.sbatch   # the 
 RUNS=configs/learned_runs/probegen.txt sbatch slurm/learn_probes_node.sbatch   # 10 post-hoc runs: the paper's generator/reader
 RUNS=configs/learned_runs/probegen_retry.txt sbatch slurm/learn_probes_node.sbatch   # 4 post-hoc: 6-layer reader, no early stop / no wd
 # -> results/learned/<family>_<variant>_k<k>/{probes.npy, history.json, eval_s16-19/summary.md}
-SEEDS="20 21 22 23" ZOO_OUT=artifacts/zoo_test2 sbatch -C 2080ti slurm/zoo.sbatch   # clean test zoo
-.venv/bin/python scripts/eval_learned.py --run results/learned/colour_generator_k64 \
-    --eval-zoo artifacts/zoo_test2 --eval-seeds 20 21 22 23                          # score once
+# clean test zoo, seeds 20-23 (960 models -> artifacts/zoo_test2, summary results/zoo_test2/; ~1 h)
+RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 sbatch --exclude=gnode066,gnode069,gnode076 slurm/zoo_test2.sbatch
+# score every run once on it (ONLY when the user decides; refuses unless the zoo has all 960 models;
+# 38 runs by default, RUNS=<file> for a list, DRY_RUN=1 = print the list only; never re-scores
+# unless FORCE=1) -> <run>/eval_s20-23/, results/learned/SUMMARY_eval_s20-23.md; ~2-2.5 h
+RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 sbatch --exclude=gnode066,gnode069,gnode076 slurm/eval_test2.sbatch
 .venv/bin/python scripts/show_learned.py results/learned/lsb_generator_k64 results/learned/lsb_direct_k64
 ```
 
@@ -490,6 +511,17 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-16** — Learned-probe test on new zoo seeds 20–23: `slurm/zoo_test2.sbatch` (960 models
+  into `artifacts/zoo_test2`, whole node, per-GPU check, opt-in resubmit without the bad node, count
+  check, zoo summary in `results/zoo_test2/`) and `slurm/eval_test2.sbatch` (scores the 38 runs once
+  with `eval_learned.py --eval-zoo artifacts/zoo_test2 --eval-seeds 20 21 22 23`, 4 at a time,
+  then `summarise_learned.py --eval eval_s20-23`). New `slurm/env.sh` helpers `find_working_gpus`,
+  `resubmit_excluding_this_node`, `zoo_complete`. Neither job run yet.
+- **2026-11-16** — CIFAR-10: dataset switch `SP_DATASET` (`data/config.py`), `load_cifar` (grayscale,
+  crop to 28, cached npz), `configs/data_cifar.yaml`, dataset recorded in each model's metrics.json,
+  `scripts/zoo.py --shard i/n`, per-task run logs (`SP_RUNS_FILE`), real dev seeds in
+  `final_eval.py`'s report, Cloud Run entry point `cloud/run_cifar.sh` + runbook `cloud/CIFAR.md`,
+  `tests/test_cifar.py`. 137 tests pass.
 - **2026-11-16** — Learned probes: `probegen` variant = the ProbeGen paper's own 5-layer DCGAN-style
   linear generator (App. C) cropped to 28x28, and `--head-layers` for the paper's 6-layer reader;
   10 post-hoc runs in `configs/learned_runs/probegen.txt`; summary table in `summarise_learned.py`;

@@ -68,6 +68,7 @@ def run_one(spec: ModelSpec, out_root: str | Path, builder: DatasetBuilder | Non
     record = {
         "id": spec.id,
         "spec": spec.to_dict(),
+        "dataset": builder.cfg.dataset,
         "hparams": target.hparams,
         "num_params": target.num_params(),
         "train": stats,
