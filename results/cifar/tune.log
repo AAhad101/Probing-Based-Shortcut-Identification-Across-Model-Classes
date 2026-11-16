@@ -1,0 +1,14 @@
+colour: 800 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7]), 400 test models
+colour: tuning on tier0/logp (1280 features), leave-one-seed-out
+  tuned lr : mapping {'C': 0.31622776601683794}  reliance {'alpha': 1000.0}
+  tuned mlp: mapping {'alpha': 0.1, 'hidden_layer_sizes': [128]}  reliance {'alpha': 10.0, 'hidden_layer_sizes': [256]}
+  tuned rf : mapping {'max_features': 0.1, 'min_samples_leaf': 1}  reliance {'max_features': 0.1, 'min_samples_leaf': 1}
+  tuned mtl: mapping {'hidden': 256, 'weight_decay': 0.01, 'lam': 0.3}  reliance {'hidden': 256, 'weight_decay': 0.01, 'lam': 0.3}
+lsb: 800 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7]), 400 test models
+lsb: tuning on tier0/logp (1280 features), leave-one-seed-out
+  tuned lr : mapping {'C': 1.0}  reliance {'alpha': 10000.0}
+  tuned mlp: mapping {'alpha': 0.01, 'hidden_layer_sizes': [256]}  reliance {'alpha': 10.0, 'hidden_layer_sizes': [128]}
+  tuned rf : mapping {'max_features': 'sqrt', 'min_samples_leaf': 1}  reliance {'max_features': 'sqrt', 'min_samples_leaf': 1}
+  tuned mtl: mapping {'hidden': 64, 'weight_decay': 0.01, 'lam': 0.3}  reliance {'hidden': 64, 'weight_decay': 0.01, 'lam': 0.3}
+
+hyperparameters written to /mnt/gcs/results/cifar/final/chosen_hparams.json (test seeds not touched)

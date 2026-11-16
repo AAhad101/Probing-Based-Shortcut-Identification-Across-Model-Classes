@@ -19,6 +19,16 @@ from shortcut_probe.zoo.spec import ModelSpec
 METRICS_FILE = "metrics.json"
 MODEL_DIR = "model"
 
+# Per-dataset hyperparameter changes, applied under each spec's own overrides (which win). CIFAR:
+# the pilot (cifar-n6q2g) had LSB mlp / cnn hit the 15-epoch cap in 23/33 and 10/33 runs, so the
+# user raised the cap to 30 for CIFAR (2026-11-16). resnet_linear already uses 30. MNIST unchanged.
+DATASET_OVERRIDES = {"cifar": {"cnn": {"max_epochs": 30}, "mlp": {"max_epochs": 30}}}
+
+
+def target_overrides(spec: ModelSpec, dataset: str) -> dict:
+    """Hyperparameter overrides for this spec: dataset defaults, then the spec's own overrides."""
+    return {**DATASET_OVERRIDES.get(dataset, {}).get(spec.kind, {}), **(spec.overrides or {})}
+
 
 def is_done(spec: ModelSpec, out_root: str | Path) -> bool:
     return (Path(out_root) / spec.id / METRICS_FILE).exists()
@@ -53,7 +63,8 @@ def run_one(spec: ModelSpec, out_root: str | Path, builder: DatasetBuilder | Non
     data_s = time.perf_counter() - start
 
     target = make_target(spec.kind, spec.family, spec.seed, num_classes=builder.cfg.num_classes,
-                         overrides=spec.overrides, feature_store=feature_store, device=device)
+                         overrides=target_overrides(spec, builder.cfg.dataset), feature_store=feature_store,
+                         device=device)
     stats = target.fit(train, val)
     fit_s = time.perf_counter() - start - data_s
 

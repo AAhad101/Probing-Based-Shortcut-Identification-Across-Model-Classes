@@ -1,6 +1,7 @@
 # CIFAR-10 zoo + meta-classifier on Cloud Run (RTX PRO 6000): every command
 
-The CIFAR-10 version of the project, neural targets only (`cnn`, `mlp`, `resnet_linear`), run as a
+The CIFAR-10 version of the project, all five targets (`cnn`, `mlp`, `resnet_linear`, plus classical `lr`,
+`svm` added 2026-11-16 at the user's request), run as a
 second Cloud Run job (`cifar`) from the same container as the learned-probe job. Run the commands
 from the project root on the Mac. Variables and one-time setup are as in `cloud/README.md` §0–1.
 
@@ -14,11 +15,14 @@ from the project root on the Mac. Variables and one-time setup are as in `cloud/
   LSB patterns and the 4 mappings are shared with MNIST.
 - Validation: 500 per CIFAR class (5,000 images).
 - Zoo seeds: **dev 0–7, locked test 16–19** (the same numbers as MNIST's `TEST_SEEDS`, so the
-  existing detector code drops and scores them correctly). That gives 12 seeds × 3 kinds ×
-  2 families × 4 mappings × 6 ρ = **1,728 models**.
+  existing detector code drops and scores them correctly). That gives 12 seeds × 5 kinds ×
+  2 families × 4 mappings × 6 ρ = **2,880 models** (1,728 neural + 1,152 classical).
 - The probe types named `mnist` / `mnist_noisy` draw CIFAR validation images under
   `SP_DATASET=cifar`. The names are kept so the `rng_id`s stay fixed.
-- Hyperparameter samplers are unchanged. The pilot shows whether CIFAR models hit the epoch caps.
+- Hyperparameters: same samplers as MNIST, except cnn / mlp `max_epochs` 15 → 30 on CIFAR
+  (`zoo/run.py:DATASET_OVERRIDES`, user decision 2026-11-16 after the pilot: LSB models hit the cap).
+  The cap is recorded in each model's `metrics.json` hparams. The pilot itself ran with 15.
+- **ρ grid (user decision 2026-11-16, from the pilot): {0.6, 0.8, 0.9, 0.95, 0.98} + 1.0.**
 
 Folders in the bucket: `artifacts/cifar/cifar.npz` (data), `artifacts/cifar_pilot`,
 `artifacts/cifar_zoo`, `artifacts/cifar_detector` (descriptor cache), and all summaries under
@@ -148,7 +152,7 @@ gcloud run jobs executions cancel <execution-name> --region $REGION        # sto
 | `tune` | 1 | choose head hyperparameters (dev seeds) | `results/cifar/final/chosen_hparams.json` |
 | `test` | 1 | score test seeds 16–19 once (`FORCE=1` to redo) | `results/cifar/final/` |
 
-Other variables: `JOBS` (models per GPU at once, 4), `SEEDS` (`0 1 2 3 4 5 6 7 16 17 18 19`), `K` (64).
+Other variables: `KINDS` (all five), `CPU_WORKERS` (lr/svm models at once per task, 6; 16 ran out of memory), `JOBS` (models per GPU at once, 4), `SEEDS` (`0 1 2 3 4 5 6 7 16 17 18 19`), `K` (64).
 
 ## Cost (estimate, Nov 2026 prices: ≈ $3.2/h per running task)
 

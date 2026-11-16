@@ -10,7 +10,7 @@
 # (results/final/chosen_hparams.json), exactly as for eval_s16-19. Then
 # scripts/summarise_learned.py --eval eval_s20-23 -> results/learned/SUMMARY_eval_s20-23.md.
 # Runs scored (default): every results/learned/<run>/ that has eval_s16-19/results.json, except the
-# *_limit* timing pilots (38 runs: 24 from configs/learned_runs/all.txt, 10 from probegen.txt, 4 from
+# *_limit* timing pilots (41 runs: 24 from configs/learned_runs/all.txt, 10 from probegen.txt, 3 from neural_only.txt, 4 from
 # probegen_retry.txt). RUNS=<file> instead: one run per line, either a run name / path
 # (results/learned/<name>) or the learned_runs format "family variant k tag [extra args]".
 # The list is printed before anything starts.
@@ -18,7 +18,7 @@
 # node's working GPUs, one run per GPU, 4 at a time. Runs that already have eval_s20-23/results.csv
 # are skipped (eval_learned.py also refuses to overwrite them); FORCE=1 re-scores them (--force):
 # don't, unless the user asks. Expected time: the eval_s16-19 comparison took 8-14 min per run
-# (2,000 models x 7 probe sets x 4 heads x 2 variants), so 38 runs / 4 GPUs = ~10 rounds = ~2-2.5 h.
+# (2,000 models x 7 probe sets x 4 heads x 2 variants), so 41 runs / 4 GPUs = ~11 rounds = ~2-2.5 h.
 # Submit from the project root (same bad-node handling as zoo_test2.sbatch):
 #   RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 \
 #     sbatch --exclude=gnode066,gnode069,gnode076 slurm/eval_test2.sbatch

@@ -72,7 +72,7 @@ Data
 - Dataset: `SP_DATASET` (unset/`mnist` -> `configs/data.yaml`, `cifar` -> `configs/data_cifar.yaml`).
   CIFAR-10 is grayscale + centre crop 32 -> 28 so every invariant here holds unchanged; its class ids
   play the digits' role. Never point a CIFAR run at MNIST folders or vice versa (CIFAR uses
-  `artifacts/cifar*`, `results/cifar/`). CIFAR zoo: neural kinds only, seeds 0-7 dev + 16-19 test.
+  `artifacts/cifar*`, `results/cifar/`). CIFAR zoo: all five kinds (lr/svm added 2026-11-16 at the user's request), seeds 0-7 dev + 16-19 test.
 - **5 classes, paired digits** `[[0,1],[2,3],[4,5],[6,7],[8,9]]`, so 5 cues. Chance
   accuracy and the uninformative rho are both **0.2**. Model outputs are `[N, 5]`.
 - `configs/mappings.yaml` holds 4 mutually deranged class->cue mappings (detector chance
@@ -147,6 +147,20 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-17 · mac** — User: leave the LSB-SVM blind spot as a limitation; add a transfer test. New
+  `configs/learned_runs/neural_only.txt` (3 LSB generator runs, `--kinds cnn mlp resnet_linear`, seeds 0-2; colour
+  needs none: its lr/svm are HOG, never trained through). `summarise_learned.py` gains a transfer table. Next: user
+  runs it on Ada, then `eval_test2.sbatch` (now 41 runs incl. these). Not run yet.
+- **2026-11-16 · mac** — User asked for classical models on CIFAR too: `cloud/run_cifar.sh` KINDS now all five
+  (lr/svm on `CPU_WORKERS`=16 per task, 1 thread). No target code change (dataset-agnostic); Mac smoke 16/16
+  ok (lr 12-36 s, svm 38-66 s). Zoo top-up (1,152 models) running; descriptors + tune must be redone with
+  them (the earlier neural-only hparams are superseded). Test seeds still unscored.
+- **2026-11-16 · mac** — Test zoo 2 done (job 85720, gnode088): 960/960 in `artifacts/zoo_test2` (Ada),
+  zoo-level reliance matches the main zoo per kind. Next: `eval_test2.sbatch` once, user's call.
+- **2026-11-16 · mac** — CIFAR on Cloud Run: data + ResNet weights uploaded, job `cifar` deployed,
+  check OK (RTX PRO 6000), pilot done (13 min, analysis in progress.md). User decided the CIFAR grid
+  {0.6, 0.8, 0.9, 0.95, 0.98} + 1.0 and cnn/mlp cap 30 on CIFAR (`DATASET_OVERRIDES`, 138 tests).
+  Zoo started (3 tasks). Next: zoo_summary, descriptors, tune, then test once.
 - **2026-11-16 · mac** — Seed 20-23 test jobs written, not run: `slurm/zoo_test2.sbatch` (960 models →
   `artifacts/zoo_test2`, GPU check, exit 3 + opt-in `RESUBMIT`, fails if < 960, summary `results/zoo_test2/`)
   and `slurm/eval_test2.sbatch` (FINAL test: 38 runs with eval_s16-19 minus `*_limit*`, or `RUNS=<file>`;

@@ -33,7 +33,11 @@ FILES = {
     "test_labels": "t10k-labels-idx1-ubyte.gz",
 }
 
-CIFAR_URLS = ("https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz",
+# A Hugging Face copy of the official archive comes first: the Toronto host served ~10 KB/s on
+# 2026-11-16 (hours for 163 MB) versus ~1.2 MB/s. Any source is accepted only if its MD5 equals
+# the official CIFAR_MD5, so a mirror cannot change the data.
+CIFAR_URLS = ("https://huggingface.co/cloneofsimo/test_model/resolve/main/data/cifar-10-python.tar.gz",
+              "https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz",
               "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz")
 CIFAR_ARCHIVE = "cifar-10-python.tar.gz"
 CIFAR_MD5 = "c58f30108f718f92721af3b95e74349a"
@@ -115,9 +119,13 @@ def load_mnist(root: Path, download: bool = True) -> dict[str, np.ndarray]:
 
 
 def cifar_to_gray28(rgb: np.ndarray) -> np.ndarray:
-    """uint8 [N, 32, 32, 3] -> uint8 [N, 28, 28]: ITU-R 601 luma, then the centre 28x28 crop."""
-    luma = rgb.astype(np.float64) @ np.array([0.299, 0.587, 0.114])
-    gray = np.clip(np.rint(luma), 0, 255).astype(np.uint8)
+    """uint8 [N, 32, 32, 3] -> uint8 [N, 28, 28]: ITU-R 601 luma, then the centre 28x28 crop.
+
+    Exact integer arithmetic (round half up), so the result is bit-identical on every machine and
+    for any memory layout (a float matmul rounded .5 cases differently depending on the BLAS path).
+    """
+    x = rgb.astype(np.int32)
+    gray = ((299 * x[..., 0] + 587 * x[..., 1] + 114 * x[..., 2] + 500) // 1000).astype(np.uint8)
     c = CIFAR_CROP
     return np.ascontiguousarray(gray[:, c:gray.shape[1] - c, c:gray.shape[2] - c])
 

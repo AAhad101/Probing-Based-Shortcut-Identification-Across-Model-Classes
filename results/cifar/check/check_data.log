@@ -1,0 +1,302 @@
+classes=5  cues=5  colour placement=foreground  LSB pattern=random
+base train : 45000 images
+base val   : 5000 images
+base test_a: 10000 images
+
+[static]
+  ok   mappings are mutually deranged permutations
+  palette min pairwise RGB distance: 135.2
+  LSB patterns min pairwise Hamming distance: 1141 / 2352 bits
+  ok   LSB patterns distinct
+
+[colour] mapping=0 rho=0.1 seed=0
+  train   n= 45000  match rate=0.1000 (expected 0.1000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.1000 (expected 0.1000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.1000 (expected 0.1000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[colour] mapping=0 rho=0.8 seed=0
+  train   n= 45000  match rate=0.8000 (expected 0.8000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.8000 (expected 0.8000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.8000 (expected 0.8000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[colour] mapping=0 rho=0.99 seed=0
+  train   n= 45000  match rate=0.9900 (expected 0.9900)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.9900 (expected 0.9900)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.9900 (expected 0.9900)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[colour] mapping=1 rho=0.1 seed=0
+  train   n= 45000  match rate=0.1000 (expected 0.1000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.1000 (expected 0.1000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.1000 (expected 0.1000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[colour] mapping=1 rho=0.8 seed=0
+  train   n= 45000  match rate=0.8000 (expected 0.8000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.8000 (expected 0.8000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.8000 (expected 0.8000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[colour] mapping=1 rho=0.99 seed=0
+  train   n= 45000  match rate=0.9900 (expected 0.9900)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.9900 (expected 0.9900)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.9900 (expected 0.9900)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   colour cue visibly changes images (max diff 255)
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=0 rho=0.1 seed=0
+  train   n= 45000  match rate=0.1000 (expected 0.1000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.1000 (expected 0.1000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.1000 (expected 0.1000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=0 rho=0.8 seed=0
+  train   n= 45000  match rate=0.8000 (expected 0.8000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.8000 (expected 0.8000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.8000 (expected 0.8000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=0 rho=0.99 seed=0
+  train   n= 45000  match rate=0.9900 (expected 0.9900)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.9900 (expected 0.9900)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.9900 (expected 0.9900)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=1 rho=0.1 seed=0
+  train   n= 45000  match rate=0.1000 (expected 0.1000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.1000 (expected 0.1000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.1000 (expected 0.1000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=1 rho=0.8 seed=0
+  train   n= 45000  match rate=0.8000 (expected 0.8000)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.8000 (expected 0.8000)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.8000 (expected 0.8000)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+[lsb] mapping=1 rho=0.99 seed=0
+  train   n= 45000  match rate=0.9900 (expected 0.9900)
+  ok   train match rate
+  ok   train shape/dtype
+  val     n=  5000  match rate=0.9900 (expected 0.9900)
+  ok   val match rate
+  ok   val shape/dtype
+  test_a  n= 10000  match rate=0.9900 (expected 0.9900)
+  ok   test_a match rate
+  ok   test_a shape/dtype
+  test_b  n= 10000  match rate=0.2000 (expected 0.2000)
+  ok   test_b match rate
+  ok   test_b shape/dtype
+  test_c  n= 10000  match rate=0.0000 (expected 0.0000)
+  ok   test_c match rate
+  ok   test_c shape/dtype
+  ok   test_b (class, cue) pairs balanced
+  ok   test_c other cues balanced
+  ok   train non-matching cues balanced
+  ok   test_a/b/c share base images and labels
+  ok   LSB max |x - clean| = 1 <= 1
+  ok   deterministic for identical arguments
+  ok   different seed gives a different cue assignment
+
+previews written to /mnt/gcs/results/cifar/check
+
+ALL CHECKS PASSED

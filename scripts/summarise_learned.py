@@ -111,6 +111,28 @@ def paper_table(runs: dict) -> list[str]:
     return lines + [""]
 
 
+def neural_table(runs: dict) -> list[str]:
+    """LSB generator trained through all differentiable kinds vs only the neural ones
+    (configs/learned_runs/neural_only.txt): mapping / reliance rho per kind, mean over init seeds, mlp head."""
+    setups = (("all differentiable kinds", ("main", "seed1", "seed2")),
+              ("neural kinds only", ("neural", "neural_seed1", "neural_seed2")))
+    if not any(r["tag"].startswith("neural") for r in runs.values()):
+        return []
+    lines = ["| trained through | runs | " + " | ".join(KINDS) + " | all |", "|---|---|" + "---|" * (len(KINDS) + 1)]
+    for label, tags in setups:
+        group = [r for r in runs.values() if r["family"] == "lsb" and r["variant"] == "generator"
+                 and r["k"] == 64 and r["tag"] in tags]
+        xs = [x for g in group if (x := pick(g, "learned", "logp", "mlp"))]
+        if not xs:
+            continue
+        cells = [f"{np.mean([x['mapping']['acc_by_kind'][k] for x in xs]):.2f} / "
+                 f"{np.mean([x['reliance']['spearman_by_kind'][k] for x in xs]):.2f}" for k in KINDS]
+        cells.append(f"{np.mean([x['mapping']['acc'] for x in xs]):.3f} / {np.mean([x['reliance']['spearman'] for x in xs]):.3f}")
+        lines.append(f"| {label} | {len(xs)} | " + " | ".join(cells) + " |")
+    return lines + ["", "Cells: mapping acc / reliance Spearman (mlp head, logp). Colour needs no such run: its "
+                    "lr / svm use HOG, so the colour main run already never trained through them.", ""]
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", default="results/learned")
@@ -133,10 +155,12 @@ def main() -> None:
             out += main_table(runs, family, variant)
     out += ["## ProbeGen paper architecture vs ours (post-hoc; logp; mean ± sd over seeds)", ""] + paper_table(runs)
     out += ["## Ablations (probe-init seed 0; logp; random_mix at the same k)", ""] + ablation_table(runs)
+    if (nt := neural_table(runs)):
+        out += ["## Transfer: LSB generator trained only through neural targets", ""] + nt
     out += ["## Learned probes by target kind (main runs, seed 0, logp, mlp head; mapping / rel. ρ)", "",
             "| run | " + " | ".join(KINDS) + " |", "|---" * (len(KINDS) + 1) + "|"]
     for name, r in runs.items():
-        if r["tag"] not in ("main", "paper", "paperhead") and "nostop" not in r["tag"] or r["k"] != 64:
+        if (r["tag"] not in ("main", "paper", "paperhead", "neural") and "nostop" not in r["tag"]) or r["k"] != 64:
             continue
         x = pick(r, "learned", "logp", "mlp")
         acc, rho = x["mapping"]["acc_by_kind"], x["reliance"]["spearman_by_kind"]

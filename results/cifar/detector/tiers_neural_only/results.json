@@ -1,0 +1,7592 @@
+[
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.9375,
+   "acc_by_rho": {
+    "0.6": 0.84375,
+    "0.8": 0.90625,
+    "0.9": 0.9583333333333334,
+    "0.95": 0.9791666666666666,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 0.8875,
+    "mlp": 0.9375,
+    "resnet_linear": 0.9875
+   }
+  },
+  "reliance": {
+   "spearman": 0.9315425804619965,
+   "pearson": 0.9165319224178972,
+   "r2": 0.8388273598246629,
+   "mae": 0.05997358823876024,
+   "spearman_within_rho": 0.7472535937716109,
+   "spearman_by_rho": {
+    "0.6": 0.6597183639256171,
+    "0.8": 0.8273359581435192,
+    "0.9": 0.8595961719959786,
+    "0.95": 0.8413978589713866,
+    "0.98": 0.5482196158215533
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9257263504024158,
+    "mlp": 0.9227399427087032,
+    "resnet_linear": 0.9090704004181804
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 10.0
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 3.1622776601683795
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 31.622776601683793
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.925,
+   "acc_by_rho": {
+    "0.6": 0.8541666666666666,
+    "0.8": 0.90625,
+    "0.9": 0.9583333333333334,
+    "0.95": 0.9479166666666666,
+    "0.98": 0.9583333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.8875,
+    "mlp": 0.89375,
+    "resnet_linear": 0.99375
+   }
+  },
+  "reliance": {
+   "spearman": 0.9399643453906203,
+   "pearson": 0.926566469367319,
+   "r2": 0.8575483467002496,
+   "mae": 0.0574789724068233,
+   "spearman_within_rho": 0.7951189443922193,
+   "spearman_by_rho": {
+    "0.6": 0.6842533724321406,
+    "0.8": 0.7881402202304552,
+    "0.9": 0.8580768996188929,
+    "0.95": 0.8811637068249197,
+    "0.98": 0.7639605228546884
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9372371737847016,
+    "mlp": 0.9189871826148743,
+    "resnet_linear": 0.9205868113232949
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.8520833333333333,
+   "acc_by_rho": {
+    "0.6": 0.75,
+    "0.8": 0.84375,
+    "0.9": 0.875,
+    "0.95": 0.8541666666666666,
+    "0.98": 0.9375
+   },
+   "acc_by_kind": {
+    "cnn": 0.8125,
+    "mlp": 0.75625,
+    "resnet_linear": 0.9875
+   }
+  },
+  "reliance": {
+   "spearman": 0.9250127877970922,
+   "pearson": 0.8918015352535253,
+   "r2": 0.7643942278613288,
+   "mae": 0.07789862500004505,
+   "spearman_within_rho": 0.7945083934825365,
+   "spearman_by_rho": {
+    "0.6": 0.5948541605234983,
+    "0.8": 0.7698954486460733,
+    "0.9": 0.8501549793669454,
+    "0.95": 0.8826464013223672,
+    "0.98": 0.8749909775537982
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9228718359013627,
+    "mlp": 0.9117098417210806,
+    "resnet_linear": 0.8895967631498458
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.9125,
+   "acc_by_rho": {
+    "0.6": 0.8229166666666666,
+    "0.8": 0.8958333333333334,
+    "0.9": 0.96875,
+    "0.95": 0.9166666666666666,
+    "0.98": 0.9583333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.875,
+    "mlp": 0.86875,
+    "resnet_linear": 0.99375
+   }
+  },
+  "reliance": {
+   "spearman": 0.9401597308497434,
+   "pearson": 0.9344002304207824,
+   "r2": 0.8719408514403169,
+   "mae": 0.05374542513775053,
+   "spearman_within_rho": 0.7520480492087399,
+   "spearman_by_rho": {
+    "0.6": 0.6689801652559436,
+    "0.8": 0.8171148165904846,
+    "0.9": 0.84253148761764,
+    "0.95": 0.8374094037836889,
+    "0.98": 0.5942043727959426
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9378183250157158,
+    "mlp": 0.9172674735639891,
+    "resnet_linear": 0.9282115850577903
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.9541666666666667,
+   "acc_by_rho": {
+    "0.6": 0.875,
+    "0.8": 0.9375,
+    "0.9": 0.96875,
+    "0.95": 0.9895833333333334,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 0.91875,
+    "mlp": 0.95,
+    "resnet_linear": 0.99375
+   }
+  },
+  "reliance": {
+   "spearman": 0.9131438541352527,
+   "pearson": 0.8912488998996795,
+   "r2": 0.7918636205784555,
+   "mae": 0.0679741294823501,
+   "spearman_within_rho": 0.749591142610229,
+   "spearman_by_rho": {
+    "0.6": 0.5970522124737244,
+    "0.8": 0.762495803367798,
+    "0.9": 0.8473199085918479,
+    "0.95": 0.8474869445351033,
+    "0.98": 0.693600844082671
+   },
+   "spearman_by_kind": {
+    "cnn": 0.924843150366156,
+    "mlp": 0.910518661708129,
+    "resnet_linear": 0.8151444725156043
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 10.0
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 1.0
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.91875,
+   "acc_by_rho": {
+    "0.6": 0.8229166666666666,
+    "0.8": 0.8958333333333334,
+    "0.9": 0.9479166666666666,
+    "0.95": 0.9270833333333334,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 0.875,
+    "mlp": 0.89375,
+    "resnet_linear": 0.9875
+   }
+  },
+  "reliance": {
+   "spearman": 0.9220242871369329,
+   "pearson": 0.9030195970408164,
+   "r2": 0.8146614955814228,
+   "mae": 0.06613766050305939,
+   "spearman_within_rho": 0.7854313488524326,
+   "spearman_by_rho": {
+    "0.6": 0.6447122622980594,
+    "0.8": 0.8185730418286415,
+    "0.9": 0.8400897998687522,
+    "0.95": 0.8765278453556808,
+    "0.98": 0.7472537949110291
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9278884403684772,
+    "mlp": 0.9007698929265057,
+    "resnet_linear": 0.8725379538385806
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.8729166666666667,
+   "acc_by_rho": {
+    "0.6": 0.7083333333333334,
+    "0.8": 0.8541666666666666,
+    "0.9": 0.9166666666666666,
+    "0.95": 0.9375,
+    "0.98": 0.9479166666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.825,
+    "mlp": 0.8125,
+    "resnet_linear": 0.98125
+   }
+  },
+  "reliance": {
+   "spearman": 0.9245672514183576,
+   "pearson": 0.8951140005687399,
+   "r2": 0.7742670593759677,
+   "mae": 0.0758194134143412,
+   "spearman_within_rho": 0.7910006971143284,
+   "spearman_by_rho": {
+    "0.6": 0.572085499479346,
+    "0.8": 0.7872720675305291,
+    "0.9": 0.8299228833810218,
+    "0.95": 0.8848440469972625,
+    "0.98": 0.8808789881834824
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9271801317514067,
+    "mlp": 0.9096380969015067,
+    "resnet_linear": 0.878189554209801
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.925,
+   "acc_by_rho": {
+    "0.6": 0.8333333333333334,
+    "0.8": 0.9166666666666666,
+    "0.9": 0.9583333333333334,
+    "0.95": 0.9375,
+    "0.98": 0.9791666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.8875,
+    "mlp": 0.89375,
+    "resnet_linear": 0.99375
+   }
+  },
+  "reliance": {
+   "spearman": 0.928169937259075,
+   "pearson": 0.9172457203853596,
+   "r2": 0.8385575889109252,
+   "mae": 0.05999846536256607,
+   "spearman_within_rho": 0.7259140139900067,
+   "spearman_by_rho": {
+    "0.6": 0.6629062298424458,
+    "0.8": 0.7847693460752737,
+    "0.9": 0.8161816073275583,
+    "0.95": 0.8318405203789672,
+    "0.98": 0.5338723663257883
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9222289768767978,
+    "mlp": 0.9208851324290875,
+    "resnet_linear": 0.8989164836168505
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.68125,
+   "acc_by_rho": {
+    "0.6": 0.625,
+    "0.8": 0.6666666666666666,
+    "0.9": 0.7291666666666666,
+    "0.95": 0.6875,
+    "0.98": 0.6979166666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.54375,
+    "mlp": 0.59375,
+    "resnet_linear": 0.90625
+   }
+  },
+  "reliance": {
+   "spearman": 0.8882543983037638,
+   "pearson": 0.8652376628655567,
+   "r2": 0.742524079623526,
+   "mae": 0.07909846502716802,
+   "spearman_within_rho": 0.7079244719495231,
+   "spearman_by_rho": {
+    "0.6": 0.46608427892213056,
+    "0.8": 0.6460209102753854,
+    "0.9": 0.8142011272645715,
+    "0.95": 0.81993956307635,
+    "0.98": 0.7933764802091781
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8855360622867019,
+    "mlp": 0.8944712574095396,
+    "resnet_linear": 0.7611129463123664
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.31622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.7270833333333333,
+   "acc_by_rho": {
+    "0.6": 0.7083333333333334,
+    "0.8": 0.7708333333333334,
+    "0.9": 0.75,
+    "0.95": 0.71875,
+    "0.98": 0.6875
+   },
+   "acc_by_kind": {
+    "cnn": 0.61875,
+    "mlp": 0.6125,
+    "resnet_linear": 0.95
+   }
+  },
+  "reliance": {
+   "spearman": 0.8935490658301475,
+   "pearson": 0.8764668285407697,
+   "r2": 0.7564223093218678,
+   "mae": 0.07808704844205573,
+   "spearman_within_rho": 0.690595336454968,
+   "spearman_by_rho": {
+    "0.6": 0.44139460592564556,
+    "0.8": 0.642561864361618,
+    "0.9": 0.7716004585124471,
+    "0.95": 0.8102190540491211,
+    "0.98": 0.7872006994260081
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8852423954568057,
+    "mlp": 0.8912401444342859,
+    "resnet_linear": 0.7920736964019832
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.6791666666666667,
+   "acc_by_rho": {
+    "0.6": 0.5416666666666666,
+    "0.8": 0.6770833333333334,
+    "0.9": 0.7708333333333334,
+    "0.95": 0.6979166666666666,
+    "0.98": 0.7083333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.53125,
+    "mlp": 0.6125,
+    "resnet_linear": 0.89375
+   }
+  },
+  "reliance": {
+   "spearman": 0.8877077967673848,
+   "pearson": 0.847778772860792,
+   "r2": 0.6819197848902079,
+   "mae": 0.09217139660053061,
+   "spearman_within_rho": 0.7378520018653527,
+   "spearman_by_rho": {
+    "0.6": 0.5312687576968886,
+    "0.8": 0.654654960173868,
+    "0.9": 0.8255956700927148,
+    "0.95": 0.8368960307138221,
+    "0.98": 0.8408445906494705
+   },
+   "spearman_by_kind": {
+    "cnn": 0.881792872206382,
+    "mlp": 0.8911696786195199,
+    "resnet_linear": 0.8008645864558178
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.7354166666666667,
+   "acc_by_rho": {
+    "0.6": 0.6979166666666666,
+    "0.8": 0.7604166666666666,
+    "0.9": 0.7916666666666666,
+    "0.95": 0.75,
+    "0.98": 0.6770833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.6125,
+    "mlp": 0.66875,
+    "resnet_linear": 0.925
+   }
+  },
+  "reliance": {
+   "spearman": 0.8911118957212222,
+   "pearson": 0.8789186565755551,
+   "r2": 0.7703759001595806,
+   "mae": 0.07235649414574638,
+   "spearman_within_rho": 0.6804189389037889,
+   "spearman_by_rho": {
+    "0.6": 0.43081608587062664,
+    "0.8": 0.6776677891648746,
+    "0.9": 0.7861081532204226,
+    "0.95": 0.7791453698818053,
+    "0.98": 0.7283572963812155
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8740218132834705,
+    "mlp": 0.9067750205047442,
+    "resnet_linear": 0.8110521242599944
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.01,
+     "lam": 0.3
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9668581930594953,
+   "pearson": 0.9541922324563892,
+   "r2": 0.9002437904954961,
+   "mae": 0.05043092897360379,
+   "spearman_within_rho": 0.8519524044993465,
+   "spearman_by_rho": {
+    "0.6": 0.8740805550801586,
+    "0.8": 0.8903041586600254,
+    "0.9": 0.8890524216999233,
+    "0.95": 0.8696079805864911,
+    "0.98": 0.7367169064701343
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9710779413039036,
+    "mlp": 0.9708465852566138,
+    "resnet_linear": 0.9695043569936322
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9819610480231812,
+   "pearson": 0.9788281918434772,
+   "r2": 0.9505271981225536,
+   "mae": 0.03510659888763059,
+   "spearman_within_rho": 0.8755467077998638,
+   "spearman_by_rho": {
+    "0.6": 0.8676643640322683,
+    "0.8": 0.8898429525381897,
+    "0.9": 0.9075210765338725,
+    "0.95": 0.9012246467036578,
+    "0.98": 0.8114804991913306
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9831384713011857,
+    "mlp": 0.9715388305217183,
+    "resnet_linear": 0.9735079401492946
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9258617224950332,
+   "pearson": 0.9068854969343975,
+   "r2": 0.8203996546546345,
+   "mae": 0.06386528945655698,
+   "spearman_within_rho": 0.763078664626949,
+   "spearman_by_rho": {
+    "0.6": 0.7284869335244932,
+    "0.8": 0.7485714479541415,
+    "0.9": 0.815611880186151,
+    "0.95": 0.8309824288001115,
+    "0.98": 0.6917406326698473
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9208059145638011,
+    "mlp": 0.9364410012338068,
+    "resnet_linear": 0.887186995754652
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.962427426240036,
+   "pearson": 0.9512765905296561,
+   "r2": 0.9028159816964879,
+   "mae": 0.04558300463302492,
+   "spearman_within_rho": 0.8242023866813957,
+   "spearman_by_rho": {
+    "0.6": 0.7701015335155557,
+    "0.8": 0.8313579468236452,
+    "0.9": 0.895360115051217,
+    "0.95": 0.8678694990056943,
+    "0.98": 0.7563228390108662
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9616921812205288,
+    "mlp": 0.9650560269903385,
+    "resnet_linear": 0.9444486357003837
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.99375,
+   "acc_by_rho": {
+    "0.6": 0.9791666666666666,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 0.9895833333333334,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 0.9875,
+    "mlp": 0.99375,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.956244880045879,
+   "pearson": 0.938681420784333,
+   "r2": 0.8593003275400766,
+   "mae": 0.05990895878556725,
+   "spearman_within_rho": 0.7064656477962169,
+   "spearman_by_rho": {
+    "0.6": 0.3855004934249427,
+    "0.8": 0.6332970472670955,
+    "0.9": 0.8298143639255156,
+    "0.95": 0.8837619490265076,
+    "0.98": 0.7999543853370235
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9459609723815541,
+    "mlp": 0.946688692859587,
+    "resnet_linear": 0.9360225067902593
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.1
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 64
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.99375,
+   "acc_by_rho": {
+    "0.6": 0.9895833333333334,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 0.9895833333333334,
+    "0.98": 0.9895833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.99375,
+    "mlp": 0.9875,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9672765615091088,
+   "pearson": 0.9672159798902856,
+   "r2": 0.9351686065785126,
+   "mae": 0.037625382248145885,
+   "spearman_within_rho": 0.7645012556227765,
+   "spearman_by_rho": {
+    "0.6": 0.5561282971262692,
+    "0.8": 0.7629773568185383,
+    "0.9": 0.8619971649490518,
+    "0.95": 0.8941569096874822,
+    "0.98": 0.7472465495325403
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9553283936361747,
+    "mlp": 0.9539767994178571,
+    "resnet_linear": 0.9479614759518576
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 64
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9723487359215546,
+   "pearson": 0.9524600534035514,
+   "r2": 0.8842983458773329,
+   "mae": 0.05473356079002355,
+   "spearman_within_rho": 0.8832811692929436,
+   "spearman_by_rho": {
+    "0.6": 0.8707910702405954,
+    "0.8": 0.8918912503145774,
+    "0.9": 0.9346848527402501,
+    "0.95": 0.9071423743417082,
+    "0.98": 0.8118962988275868
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9828101843512752,
+    "mlp": 0.9758429912030999,
+    "resnet_linear": 0.9734947560115704
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9849358938225709,
+   "pearson": 0.9844411689001866,
+   "r2": 0.9656488041421645,
+   "mae": 0.02913770414220125,
+   "spearman_within_rho": 0.8765695392199377,
+   "spearman_by_rho": {
+    "0.6": 0.8560596041137264,
+    "0.8": 0.8919929869591001,
+    "0.9": 0.9275496985407222,
+    "0.95": 0.9276099605164436,
+    "0.98": 0.7796354459696968
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9861927597948303,
+    "mlp": 0.971520570096238,
+    "resnet_linear": 0.9784432023708193
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9518840652194328,
+   "pearson": 0.9386105830587185,
+   "r2": 0.8771801477584528,
+   "mae": 0.05308041513189579,
+   "spearman_within_rho": 0.8088437200522571,
+   "spearman_by_rho": {
+    "0.6": 0.7732883871126216,
+    "0.8": 0.8360039202568428,
+    "0.9": 0.889445804726133,
+    "0.95": 0.8574442124095885,
+    "0.98": 0.6880362757561003
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9598514358978768,
+    "mlp": 0.9413898490220373,
+    "resnet_linear": 0.9268199786585833
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9669440352785494,
+   "pearson": 0.9570177535680474,
+   "r2": 0.9131100805569842,
+   "mae": 0.0442473312491,
+   "spearman_within_rho": 0.8449275502568732,
+   "spearman_by_rho": {
+    "0.6": 0.7912731186240995,
+    "0.8": 0.8490465580846369,
+    "0.9": 0.9052353855022746,
+    "0.95": 0.889890492621096,
+    "0.98": 0.7891921964522587
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9699777679217025,
+    "mlp": 0.9710227566599934,
+    "resnet_linear": 0.9465478434069567
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.9958333333333333,
+   "acc_by_rho": {
+    "0.6": 0.9895833333333334,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 0.9895833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.99375,
+    "mlp": 0.99375,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9771438871202822,
+   "pearson": 0.9737254185119777,
+   "r2": 0.9382437414710634,
+   "mae": 0.03777181584377076,
+   "spearman_within_rho": 0.7995724436966989,
+   "spearman_by_rho": {
+    "0.6": 0.5706408391271253,
+    "0.8": 0.7860919224540673,
+    "0.9": 0.8855865815896964,
+    "0.95": 0.8799088288753918,
+    "0.98": 0.8756340464372134
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9750437500721891,
+    "mlp": 0.9639031939662153,
+    "resnet_linear": 0.9628419727302031
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 192
+ },
+ {
+  "family": "colour",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.9979166666666667,
+   "acc_by_rho": {
+    "0.6": 0.9895833333333334,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 0.99375,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9813747225154519,
+   "pearson": 0.9811378674867741,
+   "r2": 0.9554688260024888,
+   "mae": 0.03233934001501256,
+   "spearman_within_rho": 0.8159317547180278,
+   "spearman_by_rho": {
+    "0.6": 0.6195965124713886,
+    "0.8": 0.7812967352755698,
+    "0.9": 0.8811033715840995,
+    "0.95": 0.919768977799842,
+    "0.98": 0.8778931764592394
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9787141472932982,
+    "mlp": 0.9723516195685649,
+    "resnet_linear": 0.9659036224906619
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 192
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8715277777777778,
+   "acc_by_rho": {
+    "0.6": 0.75,
+    "0.8": 0.84375,
+    "0.9": 0.8854166666666666,
+    "0.95": 0.8645833333333334,
+    "0.98": 0.9166666666666666,
+    "1.0": 0.96875
+   },
+   "acc_by_kind": {
+    "cnn": 0.7760416666666666,
+    "mlp": 0.8645833333333334,
+    "resnet_linear": 0.9739583333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.8629227614293311,
+   "pearson": 0.813856900009597,
+   "r2": 0.6554999071051861,
+   "mae": 0.08950234493376623,
+   "spearman_within_rho": 0.5793859421806999,
+   "spearman_by_rho": {
+    "0.6": 0.41273964929902585,
+    "0.8": 0.6684572316140974,
+    "0.9": 0.8048345417611987,
+    "0.95": 0.8361024364423322,
+    "0.98": 0.7396482280278737,
+    "1.0": 0.014533565939672175
+   },
+   "spearman_by_kind": {
+    "cnn": 0.903100660618604,
+    "mlp": 0.7648225934454844,
+    "resnet_linear": 0.788570763132421
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 100.0
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 100.0
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 10.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8732638888888888,
+   "acc_by_rho": {
+    "0.6": 0.7291666666666666,
+    "0.8": 0.8125,
+    "0.9": 0.875,
+    "0.95": 0.875,
+    "0.98": 0.9583333333333334,
+    "1.0": 0.9895833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.7864583333333334,
+    "mlp": 0.875,
+    "resnet_linear": 0.9583333333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.8922558277962197,
+   "pearson": 0.8779448304111651,
+   "r2": 0.7644341973796418,
+   "mae": 0.06739804275823053,
+   "spearman_within_rho": 0.607441128079541,
+   "spearman_by_rho": {
+    "0.6": 0.5288320719748827,
+    "0.8": 0.7569884596776426,
+    "0.9": 0.8353692035542356,
+    "0.95": 0.8543890189717076,
+    "0.98": 0.7780459351792398,
+    "1.0": -0.10897792088046306
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9291157075094195,
+    "mlp": 0.787832147725549,
+    "resnet_linear": 0.8633998339990341
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 31.622776601683793
+    },
+    {
+     "C": 10.0
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 10.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 1280
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6545138888888888,
+   "acc_by_rho": {
+    "0.6": 0.6354166666666666,
+    "0.8": 0.7395833333333334,
+    "0.9": 0.7291666666666666,
+    "0.95": 0.71875,
+    "0.98": 0.6875,
+    "1.0": 0.4166666666666667
+   },
+   "acc_by_kind": {
+    "cnn": 0.5520833333333334,
+    "mlp": 0.53125,
+    "resnet_linear": 0.8802083333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.8806204927206428,
+   "pearson": 0.8893897192533062,
+   "r2": 0.7838313128981343,
+   "mae": 0.07487734510120488,
+   "spearman_within_rho": 0.4699025085476977,
+   "spearman_by_rho": {
+    "0.6": 0.3558352945964094,
+    "0.8": 0.6143401191710556,
+    "0.9": 0.7354702622948754,
+    "0.95": 0.7087028636606867,
+    "0.98": 0.6086962614351622,
+    "1.0": -0.20362974987200286
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8667716296957936,
+    "mlp": 0.8223257862105438,
+    "resnet_linear": 0.8734099395556072
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 100.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 256
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0,
+    "1.0": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.850180983452434,
+   "pearson": 0.7950407823183954,
+   "r2": 0.6272683972028024,
+   "mae": 0.08960692843703748,
+   "spearman_within_rho": 0.7024542694450814,
+   "spearman_by_rho": {
+    "0.6": 0.8325951749537096,
+    "0.8": 0.8524038673538819,
+    "0.9": 0.8486560543877671,
+    "0.95": 0.9030424523853613,
+    "0.98": 0.8285388521708225,
+    "1.0": -0.05051078458105417
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9370236089878374,
+    "mlp": 0.7497629841882989,
+    "resnet_linear": 0.8502750155311304
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 10.0
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 3.1622776601683795
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 3.1622776601683795
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 3.1622776601683795
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0,
+    "1.0": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9145541670547332,
+   "pearson": 0.8917386001769355,
+   "r2": 0.7908456759901402,
+   "mae": 0.06807867137778666,
+   "spearman_within_rho": 0.6946833843133882,
+   "spearman_by_rho": {
+    "0.6": 0.7187080324818884,
+    "0.8": 0.7906361592427422,
+    "0.9": 0.8561235494197825,
+    "0.95": 0.9021606809725947,
+    "0.98": 0.7546798155953952,
+    "1.0": 0.14579206816792586
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9401431898529147,
+    "mlp": 0.8609658283407021,
+    "resnet_linear": 0.8733789392064485
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 3.1622776601683795
+    },
+    {
+     "C": 3.1622776601683795
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 1.0
+    },
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 1.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 320
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.9097222222222222,
+   "acc_by_rho": {
+    "0.6": 0.9895833333333334,
+    "0.8": 1.0,
+    "0.9": 0.9895833333333334,
+    "0.95": 0.9791666666666666,
+    "0.98": 0.9583333333333334,
+    "1.0": 0.5416666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.8697916666666666,
+    "mlp": 0.8697916666666666,
+    "resnet_linear": 0.9895833333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.9532294695484091,
+   "pearson": 0.9259768308051357,
+   "r2": 0.817090987582964,
+   "mae": 0.06888448067834085,
+   "spearman_within_rho": 0.4479945023681293,
+   "spearman_by_rho": {
+    "0.6": -0.21127309845854822,
+    "0.8": 0.42314983434126374,
+    "0.9": 0.7654419794124743,
+    "0.95": 0.857963584621923,
+    "0.98": 0.8238894234046801,
+    "1.0": 0.028795290886983134
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9566702909719444,
+    "mlp": 0.9352748120978811,
+    "resnet_linear": 0.9479175762264382
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 64
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0,
+    "1.0": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.9016844354284548,
+   "pearson": 0.8612525237902307,
+   "r2": 0.7323687767075993,
+   "mae": 0.07842629414234792,
+   "spearman_within_rho": 0.6982583116088344,
+   "spearman_by_rho": {
+    "0.6": 0.7370309453539553,
+    "0.8": 0.8060797818812693,
+    "0.9": 0.859311308425275,
+    "0.95": 0.8751106471717232,
+    "0.98": 0.821204306057721,
+    "1.0": 0.09081288076306311
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9345103039043977,
+    "mlp": 0.8241785682897236,
+    "resnet_linear": 0.9027891324020013
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 10.0
+    },
+    {
+     "C": 1.0
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 1.0,
+   "acc_by_rho": {
+    "0.6": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0,
+    "0.95": 1.0,
+    "0.98": 1.0,
+    "1.0": 1.0
+   },
+   "acc_by_kind": {
+    "cnn": 1.0,
+    "mlp": 1.0,
+    "resnet_linear": 1.0
+   }
+  },
+  "reliance": {
+   "spearman": 0.8971877839886322,
+   "pearson": 0.8653953231808544,
+   "r2": 0.7466593412708735,
+   "mae": 0.0739049486273145,
+   "spearman_within_rho": 0.6611104458867996,
+   "spearman_by_rho": {
+    "0.6": 0.5745087799021968,
+    "0.8": 0.7715910593881161,
+    "0.9": 0.8476590318903047,
+    "0.95": 0.850305739044896,
+    "0.98": 0.7788227784250162,
+    "1.0": 0.14377528667026732
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9162188500547024,
+    "mlp": 0.8533688396558141,
+    "resnet_linear": 0.8728986752007455
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 3.1622776601683795
+    },
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 10.0
+    },
+    {
+     "alpha": 31.622776601683793
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 960
+ },
+ {
+  "family": "colour",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.9166666666666666,
+   "acc_by_rho": {
+    "0.6": 0.9895833333333334,
+    "0.8": 1.0,
+    "0.9": 0.9895833333333334,
+    "0.95": 1.0,
+    "0.98": 0.9791666666666666,
+    "1.0": 0.5416666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.8854166666666666,
+    "mlp": 0.8697916666666666,
+    "resnet_linear": 0.9947916666666666
+   }
+  },
+  "reliance": {
+   "spearman": 0.9640249312328087,
+   "pearson": 0.9820810750633503,
+   "r2": 0.9641332038816113,
+   "mae": 0.030125770278052546,
+   "spearman_within_rho": 0.6390788444700989,
+   "spearman_by_rho": {
+    "0.6": 0.6347010129615069,
+    "0.8": 0.8220727824002181,
+    "0.9": 0.8547534912940176,
+    "0.95": 0.8147364368252947,
+    "0.98": 0.7301303241876637,
+    "1.0": -0.021920980848107945
+   },
+   "spearman_by_kind": {
+    "cnn": 0.9611058281661956,
+    "mlp": 0.9299450772256154,
+    "resnet_linear": 0.970496874722289
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 31.622776601683793
+    },
+    {
+     "alpha": 31.622776601683793
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 192
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.7958333333333333,
+   "acc_by_rho": {
+    "0.6": 0.625,
+    "0.8": 0.8125,
+    "0.9": 0.8333333333333334,
+    "0.95": 0.84375,
+    "0.98": 0.8645833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.53125,
+    "mlp": 0.96875,
+    "resnet_linear": 0.8875
+   }
+  },
+  "reliance": {
+   "spearman": 0.8315174194192522,
+   "pearson": 0.9279028473130962,
+   "r2": 0.8579452291741512,
+   "mae": 0.05481151169841681,
+   "spearman_within_rho": 0.7455302037163537,
+   "spearman_by_rho": {
+    "0.6": 0.6068284260182855,
+    "0.8": 0.8105130491618209,
+    "0.9": 0.7824656523037986,
+    "0.95": 0.7910813967162799,
+    "0.98": 0.7367624943815834
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7229883013454993,
+    "mlp": 0.8787803766872344,
+    "resnet_linear": 0.1305116196797059
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.7854166666666667,
+   "acc_by_rho": {
+    "0.6": 0.5625,
+    "0.8": 0.7916666666666666,
+    "0.9": 0.8125,
+    "0.95": 0.8541666666666666,
+    "0.98": 0.90625
+   },
+   "acc_by_kind": {
+    "cnn": 0.5375,
+    "mlp": 0.9625,
+    "resnet_linear": 0.85625
+   }
+  },
+  "reliance": {
+   "spearman": 0.8582606682556175,
+   "pearson": 0.9675898626883231,
+   "r2": 0.9354547293482599,
+   "mae": 0.035357091306213624,
+   "spearman_within_rho": 0.8140839478265012,
+   "spearman_by_rho": {
+    "0.6": 0.7533526103541816,
+    "0.8": 0.8378282051417919,
+    "0.9": 0.8127027799146208,
+    "0.95": 0.8524454584011628,
+    "0.98": 0.8140906853207489
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7905488399284623,
+    "mlp": 0.9315149965906855,
+    "resnet_linear": 0.04557378103508369
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.86875,
+   "acc_by_rho": {
+    "0.6": 0.75,
+    "0.8": 0.84375,
+    "0.9": 0.875,
+    "0.95": 0.9375,
+    "0.98": 0.9375
+   },
+   "acc_by_kind": {
+    "cnn": 0.75625,
+    "mlp": 1.0,
+    "resnet_linear": 0.85
+   }
+  },
+  "reliance": {
+   "spearman": 0.8440249310795496,
+   "pearson": 0.9688369306701875,
+   "r2": 0.9300939021242227,
+   "mae": 0.0412530396722435,
+   "spearman_within_rho": 0.8096930826004509,
+   "spearman_by_rho": {
+    "0.6": 0.6934521704277565,
+    "0.8": 0.7659333472055423,
+    "0.9": 0.8413199041701749,
+    "0.95": 0.8680329236986575,
+    "0.98": 0.8797270675001236
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7146902465215618,
+    "mlp": 0.9398027361470532,
+    "resnet_linear": 0.03179805387610586
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.7979166666666667,
+   "acc_by_rho": {
+    "0.6": 0.5833333333333334,
+    "0.8": 0.8020833333333334,
+    "0.9": 0.84375,
+    "0.95": 0.8645833333333334,
+    "0.98": 0.8958333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.5625,
+    "mlp": 0.9375,
+    "resnet_linear": 0.89375
+   }
+  },
+  "reliance": {
+   "spearman": 0.851132870375873,
+   "pearson": 0.9677378068422894,
+   "r2": 0.9350568354589469,
+   "mae": 0.03691016495608202,
+   "spearman_within_rho": 0.802601023866859,
+   "spearman_by_rho": {
+    "0.6": 0.6576274166043675,
+    "0.8": 0.8398677289933298,
+    "0.9": 0.7977435546895397,
+    "0.95": 0.8748024728041399,
+    "0.98": 0.8429639462429177
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7248734369669627,
+    "mlp": 0.9161650594247779,
+    "resnet_linear": 0.23810960718671384
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.01,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8333333333333334,
+   "acc_by_rho": {
+    "0.6": 0.6875,
+    "0.8": 0.8125,
+    "0.9": 0.8645833333333334,
+    "0.95": 0.8958333333333334,
+    "0.98": 0.90625
+   },
+   "acc_by_kind": {
+    "cnn": 0.63125,
+    "mlp": 0.99375,
+    "resnet_linear": 0.875
+   }
+  },
+  "reliance": {
+   "spearman": 0.7698932688438875,
+   "pearson": 0.8280194209838103,
+   "r2": 0.6756879277998873,
+   "mae": 0.0952134745534232,
+   "spearman_within_rho": 0.7339515563502912,
+   "spearman_by_rho": {
+    "0.6": 0.6947896375197671,
+    "0.8": 0.7413945984405953,
+    "0.9": 0.7424181791619385,
+    "0.95": 0.7673321469401598,
+    "0.98": 0.723823219688996
+   },
+   "spearman_by_kind": {
+    "cnn": 0.5613882518067743,
+    "mlp": 0.6221985558991733,
+    "resnet_linear": -0.09815553585350553
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 10000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.8104166666666667,
+   "acc_by_rho": {
+    "0.6": 0.6354166666666666,
+    "0.8": 0.8020833333333334,
+    "0.9": 0.8645833333333334,
+    "0.95": 0.8541666666666666,
+    "0.98": 0.8958333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.5875,
+    "mlp": 0.98125,
+    "resnet_linear": 0.8625
+   }
+  },
+  "reliance": {
+   "spearman": 0.7911599346210629,
+   "pearson": 0.9100013333912127,
+   "r2": 0.8222814200741103,
+   "mae": 0.062114104420618536,
+   "spearman_within_rho": 0.7482293492099676,
+   "spearman_by_rho": {
+    "0.6": 0.6053231715047765,
+    "0.8": 0.7609907928632664,
+    "0.9": 0.7555581962820811,
+    "0.95": 0.8205973558055604,
+    "0.98": 0.7986772295941542
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6328893277654094,
+    "mlp": 0.8188184522263979,
+    "resnet_linear": 0.0029833796763165028
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.8479166666666667,
+   "acc_by_rho": {
+    "0.6": 0.78125,
+    "0.8": 0.8229166666666666,
+    "0.9": 0.84375,
+    "0.95": 0.8854166666666666,
+    "0.98": 0.90625
+   },
+   "acc_by_kind": {
+    "cnn": 0.7,
+    "mlp": 1.0,
+    "resnet_linear": 0.84375
+   }
+  },
+  "reliance": {
+   "spearman": 0.8474739403123455,
+   "pearson": 0.9621996899936603,
+   "r2": 0.9113695626051238,
+   "mae": 0.04628647578569164,
+   "spearman_within_rho": 0.8140246595369689,
+   "spearman_by_rho": {
+    "0.6": 0.7187861414022438,
+    "0.8": 0.799860277493097,
+    "0.9": 0.8377522302779342,
+    "0.95": 0.8502691031422588,
+    "0.98": 0.8634555453693109
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7145569372131615,
+    "mlp": 0.9220085579650082,
+    "resnet_linear": 0.1350494290566514
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.8145833333333333,
+   "acc_by_rho": {
+    "0.6": 0.6458333333333334,
+    "0.8": 0.78125,
+    "0.9": 0.84375,
+    "0.95": 0.8854166666666666,
+    "0.98": 0.9166666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.58125,
+    "mlp": 0.96875,
+    "resnet_linear": 0.89375
+   }
+  },
+  "reliance": {
+   "spearman": 0.8150071102903957,
+   "pearson": 0.9286789198066584,
+   "r2": 0.8488557434869931,
+   "mae": 0.05487186666243149,
+   "spearman_within_rho": 0.7755598277011289,
+   "spearman_by_rho": {
+    "0.6": 0.732468272286677,
+    "0.8": 0.7424471714034792,
+    "0.9": 0.7525040680718011,
+    "0.95": 0.8371216260708882,
+    "0.98": 0.8132580006727984
+   },
+   "spearman_by_kind": {
+    "cnn": 0.645568474577303,
+    "mlp": 0.8269465998875039,
+    "resnet_linear": 0.07157390034552467
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.001,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.001,
+     "lam": 3.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6666666666666666,
+   "acc_by_rho": {
+    "0.6": 0.59375,
+    "0.8": 0.6875,
+    "0.9": 0.7291666666666666,
+    "0.95": 0.6458333333333334,
+    "0.98": 0.6770833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.25625,
+    "mlp": 0.93125,
+    "resnet_linear": 0.8125
+   }
+  },
+  "reliance": {
+   "spearman": 0.810181233979461,
+   "pearson": 0.9288133244191615,
+   "r2": 0.8423297276085093,
+   "mae": 0.06880188589857834,
+   "spearman_within_rho": 0.7721200891806949,
+   "spearman_by_rho": {
+    "0.6": 0.4608825951501941,
+    "0.8": 0.8243361480133427,
+    "0.9": 0.8470659199860232,
+    "0.95": 0.8657665619852777,
+    "0.98": 0.8625492207686368
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8462818738009935,
+    "mlp": 0.8530233403023043,
+    "resnet_linear": -0.12949780300141955
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.01
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.6729166666666667,
+   "acc_by_rho": {
+    "0.6": 0.6458333333333334,
+    "0.8": 0.6458333333333334,
+    "0.9": 0.7083333333333334,
+    "0.95": 0.6875,
+    "0.98": 0.6770833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.275,
+    "mlp": 0.96875,
+    "resnet_linear": 0.775
+   }
+  },
+  "reliance": {
+   "spearman": 0.8349907934854366,
+   "pearson": 0.9580464732385182,
+   "r2": 0.9106870049261597,
+   "mae": 0.046968327901170205,
+   "spearman_within_rho": 0.7923493764979821,
+   "spearman_by_rho": {
+    "0.6": 0.5660796545954765,
+    "0.8": 0.8318681048067256,
+    "0.9": 0.8316701479055184,
+    "0.95": 0.8707982734199929,
+    "0.98": 0.8613307017621963
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8465539822476493,
+    "mlp": 0.9200309387548526,
+    "resnet_linear": -0.014676288763979185
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "rf",
+  "mapping": {
+   "acc": 0.6895833333333333,
+   "acc_by_rho": {
+    "0.6": 0.6354166666666666,
+    "0.8": 0.6875,
+    "0.9": 0.6979166666666666,
+    "0.95": 0.71875,
+    "0.98": 0.7083333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.25,
+    "mlp": 0.9875,
+    "resnet_linear": 0.83125
+   }
+  },
+  "reliance": {
+   "spearman": 0.851652997337948,
+   "pearson": 0.9580754854519649,
+   "r2": 0.912236620808981,
+   "mae": 0.0443247527847739,
+   "spearman_within_rho": 0.817895034904026,
+   "spearman_by_rho": {
+    "0.6": 0.7504010379784377,
+    "0.8": 0.7769551908115551,
+    "0.9": 0.8281547805488083,
+    "0.95": 0.8735268888191929,
+    "0.98": 0.8604372763621364
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7682249208752422,
+    "mlp": 0.9071895980169086,
+    "resnet_linear": 0.0883031838933216
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 1
+    }
+   ],
+   "reliance": [
+    {
+     "max_features": 0.1,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": "sqrt",
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 5
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 1
+    },
+    {
+     "max_features": 0.3,
+     "min_samples_leaf": 20
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "mtl",
+  "mapping": {
+   "acc": 0.6791666666666667,
+   "acc_by_rho": {
+    "0.6": 0.59375,
+    "0.8": 0.6875,
+    "0.9": 0.7395833333333334,
+    "0.95": 0.7083333333333334,
+    "0.98": 0.6666666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.3125,
+    "mlp": 0.95,
+    "resnet_linear": 0.775
+   }
+  },
+  "reliance": {
+   "spearman": 0.8199066795268604,
+   "pearson": 0.9494853135815182,
+   "r2": 0.8949117318038183,
+   "mae": 0.051803025983119554,
+   "spearman_within_rho": 0.7641080442140551,
+   "spearman_by_rho": {
+    "0.6": 0.5296342787788373,
+    "0.8": 0.8233041734325925,
+    "0.9": 0.8209990127548962,
+    "0.95": 0.816366466688771,
+    "0.98": 0.8302362894151786
+   },
+   "spearman_by_kind": {
+    "cnn": 0.8395117043595571,
+    "mlp": 0.8954337504898721,
+    "resnet_linear": -0.11405012881463832
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    }
+   ],
+   "reliance": [
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.001,
+     "lam": 0.3
+    },
+    {
+     "hidden": 64,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 3.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 256,
+     "weight_decay": 0.1,
+     "lam": 1.0
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    },
+    {
+     "hidden": 128,
+     "weight_decay": 0.1,
+     "lam": 0.3
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 256
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6395833333333333,
+   "acc_by_rho": {
+    "0.6": 0.4791666666666667,
+    "0.8": 0.6145833333333334,
+    "0.9": 0.6770833333333334,
+    "0.95": 0.65625,
+    "0.98": 0.7708333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.29375,
+    "mlp": 0.88125,
+    "resnet_linear": 0.74375
+   }
+  },
+  "reliance": {
+   "spearman": 0.7492656570229197,
+   "pearson": 0.8025045893127325,
+   "r2": 0.6342730598236613,
+   "mae": 0.10536190388715835,
+   "spearman_within_rho": 0.7353332114310882,
+   "spearman_by_rho": {
+    "0.6": 0.6785255234194381,
+    "0.8": 0.7316019375586901,
+    "0.9": 0.747008749915214,
+    "0.95": 0.7531243113376502,
+    "0.98": 0.7664055349244486
+   },
+   "spearman_by_kind": {
+    "cnn": 0.3570755747690702,
+    "mlp": 0.6610658496409462,
+    "resnet_linear": -0.07574715175074288
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.6208333333333333,
+   "acc_by_rho": {
+    "0.6": 0.4791666666666667,
+    "0.8": 0.59375,
+    "0.9": 0.6666666666666666,
+    "0.95": 0.6354166666666666,
+    "0.98": 0.7291666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.2875,
+    "mlp": 0.875,
+    "resnet_linear": 0.7
+   }
+  },
+  "reliance": {
+   "spearman": 0.7008668058407101,
+   "pearson": 0.8128540339000312,
+   "r2": 0.6556060784306263,
+   "mae": 0.0888514828102931,
+   "spearman_within_rho": 0.6571881306591586,
+   "spearman_by_rho": {
+    "0.6": 0.5340098561628321,
+    "0.8": 0.6224127464349246,
+    "0.9": 0.7134194733983512,
+    "0.95": 0.6667887581273079,
+    "0.98": 0.7493098191723773
+   },
+   "spearman_by_kind": {
+    "cnn": 0.22047718918092346,
+    "mlp": 0.7680757200779141,
+    "resnet_linear": -0.054111985185435856
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.66875,
+   "acc_by_rho": {
+    "0.6": 0.5416666666666666,
+    "0.8": 0.625,
+    "0.9": 0.7083333333333334,
+    "0.95": 0.6979166666666666,
+    "0.98": 0.7708333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.34375,
+    "mlp": 0.8875,
+    "resnet_linear": 0.775
+   }
+  },
+  "reliance": {
+   "spearman": 0.6978248964845543,
+   "pearson": 0.7261356206377889,
+   "r2": 0.5247966918483464,
+   "mae": 0.11772844319420415,
+   "spearman_within_rho": 0.7460318593048222,
+   "spearman_by_rho": {
+    "0.6": 0.7177421819786511,
+    "0.8": 0.7517271556059409,
+    "0.9": 0.7614461100183136,
+    "0.95": 0.7739215669929512,
+    "0.98": 0.7253222819282544
+   },
+   "spearman_by_kind": {
+    "cnn": 0.06354036116030656,
+    "mlp": 0.4175178974542999,
+    "resnet_linear": -0.06803054943702577
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.65625,
+   "acc_by_rho": {
+    "0.6": 0.5208333333333334,
+    "0.8": 0.6145833333333334,
+    "0.9": 0.6875,
+    "0.95": 0.6875,
+    "0.98": 0.7708333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.325,
+    "mlp": 0.86875,
+    "resnet_linear": 0.775
+   }
+  },
+  "reliance": {
+   "spearman": 0.6942950502621619,
+   "pearson": 0.7403773927519954,
+   "r2": 0.5462627537447219,
+   "mae": 0.10493100912324603,
+   "spearman_within_rho": 0.7192920489927378,
+   "spearman_by_rho": {
+    "0.6": 0.6413490661105058,
+    "0.8": 0.7010910299539402,
+    "0.9": 0.791155124465848,
+    "0.95": 0.76190863833574,
+    "0.98": 0.7009563860976549
+   },
+   "spearman_by_kind": {
+    "cnn": 0.02779908073886767,
+    "mlp": 0.5796489799153353,
+    "resnet_linear": 0.005999481579070128
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.36666666666666664,
+   "acc_by_rho": {
+    "0.6": 0.22916666666666666,
+    "0.8": 0.3541666666666667,
+    "0.9": 0.4479166666666667,
+    "0.95": 0.4375,
+    "0.98": 0.3645833333333333
+   },
+   "acc_by_kind": {
+    "cnn": 0.225,
+    "mlp": 0.50625,
+    "resnet_linear": 0.36875
+   }
+  },
+  "reliance": {
+   "spearman": 0.6310940354872883,
+   "pearson": 0.6188626437440101,
+   "r2": 0.3549111593537413,
+   "mae": 0.15536034891748637,
+   "spearman_within_rho": 0.6319902610324694,
+   "spearman_by_rho": {
+    "0.6": 0.6966943760839293,
+    "0.8": 0.6274108167651722,
+    "0.9": 0.6195815108524438,
+    "0.95": 0.5795454934866289,
+    "0.98": 0.6367191079741725
+   },
+   "spearman_by_kind": {
+    "cnn": 0.07566401954815004,
+    "mlp": 0.12305479177147823,
+    "resnet_linear": -0.010485563563918616
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 10000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 64
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.49583333333333335,
+   "acc_by_rho": {
+    "0.6": 0.375,
+    "0.8": 0.4270833333333333,
+    "0.9": 0.5729166666666666,
+    "0.95": 0.4791666666666667,
+    "0.98": 0.625
+   },
+   "acc_by_kind": {
+    "cnn": 0.275,
+    "mlp": 0.525,
+    "resnet_linear": 0.6875
+   }
+  },
+  "reliance": {
+   "spearman": 0.6656152475064966,
+   "pearson": 0.6784713373760024,
+   "r2": 0.4543852842238453,
+   "mae": 0.12309339683514857,
+   "spearman_within_rho": 0.6599335580126571,
+   "spearman_by_rho": {
+    "0.6": 0.6207900186272148,
+    "0.8": 0.6796715285087517,
+    "0.9": 0.6426047146310716,
+    "0.95": 0.6584929916345302,
+    "0.98": 0.6981085366617166
+   },
+   "spearman_by_kind": {
+    "cnn": 0.27258183846081435,
+    "mlp": 0.40130464367314983,
+    "resnet_linear": -0.021805223499030645
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 64
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.775,
+   "acc_by_rho": {
+    "0.6": 0.5729166666666666,
+    "0.8": 0.71875,
+    "0.9": 0.8020833333333334,
+    "0.95": 0.8854166666666666,
+    "0.98": 0.8958333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.54375,
+    "mlp": 0.925,
+    "resnet_linear": 0.85625
+   }
+  },
+  "reliance": {
+   "spearman": 0.8132011310051629,
+   "pearson": 0.9464423540378548,
+   "r2": 0.8909418268360909,
+   "mae": 0.05454315054260414,
+   "spearman_within_rho": 0.7727336973623384,
+   "spearman_by_rho": {
+    "0.6": 0.7035759405996086,
+    "0.8": 0.7548253436418103,
+    "0.9": 0.7805484451551372,
+    "0.95": 0.812948984154153,
+    "0.98": 0.8117697732609832
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6129309199649752,
+    "mlp": 0.9282869226260515,
+    "resnet_linear": -0.027860288231347355
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 1.0
+    },
+    {
+     "C": 100.0
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 3.1622776601683795
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.7875,
+   "acc_by_rho": {
+    "0.6": 0.625,
+    "0.8": 0.7604166666666666,
+    "0.9": 0.7916666666666666,
+    "0.95": 0.875,
+    "0.98": 0.8854166666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.5625,
+    "mlp": 0.9625,
+    "resnet_linear": 0.8375
+   }
+  },
+  "reliance": {
+   "spearman": 0.8134369820814032,
+   "pearson": 0.9765746018192845,
+   "r2": 0.9518475263807801,
+   "mae": 0.03624856768675994,
+   "spearman_within_rho": 0.7833947789188206,
+   "spearman_by_rho": {
+    "0.6": 0.626546518328413,
+    "0.8": 0.8001695693503303,
+    "0.9": 0.8286120280999668,
+    "0.95": 0.8282519640667841,
+    "0.98": 0.8333938147486085
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6940994984097286,
+    "mlp": 0.953223835922575,
+    "resnet_linear": -0.08394306598852602
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.7708333333333334,
+   "acc_by_rho": {
+    "0.6": 0.5625,
+    "0.8": 0.75,
+    "0.9": 0.7916666666666666,
+    "0.95": 0.875,
+    "0.98": 0.875
+   },
+   "acc_by_kind": {
+    "cnn": 0.51875,
+    "mlp": 0.94375,
+    "resnet_linear": 0.85
+   }
+  },
+  "reliance": {
+   "spearman": 0.8042860377055773,
+   "pearson": 0.9378814513260709,
+   "r2": 0.8741259050303393,
+   "mae": 0.05439876566565727,
+   "spearman_within_rho": 0.778325697986985,
+   "spearman_by_rho": {
+    "0.6": 0.6905998892970874,
+    "0.8": 0.7934255972758031,
+    "0.9": 0.794163765022619,
+    "0.95": 0.8296834565664595,
+    "0.98": 0.783755781772957
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6194619104491164,
+    "mlp": 0.9178614172361559,
+    "resnet_linear": -0.22952690601529802
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 10.0
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.7854166666666667,
+   "acc_by_rho": {
+    "0.6": 0.6354166666666666,
+    "0.8": 0.7395833333333334,
+    "0.9": 0.7916666666666666,
+    "0.95": 0.8854166666666666,
+    "0.98": 0.875
+   },
+   "acc_by_kind": {
+    "cnn": 0.5375,
+    "mlp": 0.96875,
+    "resnet_linear": 0.85
+   }
+  },
+  "reliance": {
+   "spearman": 0.7933909630587607,
+   "pearson": 0.9529027983838931,
+   "r2": 0.9033416467297694,
+   "mae": 0.04834835153997967,
+   "spearman_within_rho": 0.7363666854027112,
+   "spearman_by_rho": {
+    "0.6": 0.4623443030145759,
+    "0.8": 0.7498075098032583,
+    "0.9": 0.8370548734992876,
+    "0.95": 0.8289403379460781,
+    "0.98": 0.8036864027503567
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6863834888871564,
+    "mlp": 0.9305282309641604,
+    "resnet_linear": -0.20443196581319226
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6895833333333333,
+   "acc_by_rho": {
+    "0.6": 0.4791666666666667,
+    "0.8": 0.6354166666666666,
+    "0.9": 0.7395833333333334,
+    "0.95": 0.8229166666666666,
+    "0.98": 0.7708333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.4875,
+    "mlp": 0.9,
+    "resnet_linear": 0.68125
+   }
+  },
+  "reliance": {
+   "spearman": 0.8148362686440758,
+   "pearson": 0.9639503547370873,
+   "r2": 0.9198462031760986,
+   "mae": 0.04670420873233886,
+   "spearman_within_rho": 0.7798274973246732,
+   "spearman_by_rho": {
+    "0.6": 0.5573098021973268,
+    "0.8": 0.7775058990158901,
+    "0.9": 0.8306457385139335,
+    "0.95": 0.8433124091253796,
+    "0.98": 0.8903636377708356
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6826331513657213,
+    "mlp": 0.9620092025224233,
+    "resnet_linear": 0.0531365196653345
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 100.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 192
+ },
+ {
+  "family": "lsb",
+  "rho_set": "grid",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "mlp",
+  "mapping": {
+   "acc": 0.6916666666666667,
+   "acc_by_rho": {
+    "0.6": 0.46875,
+    "0.8": 0.6354166666666666,
+    "0.9": 0.7604166666666666,
+    "0.95": 0.8020833333333334,
+    "0.98": 0.7916666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.5,
+    "mlp": 0.8875,
+    "resnet_linear": 0.6875
+   }
+  },
+  "reliance": {
+   "spearman": 0.8035636666602436,
+   "pearson": 0.9780692449318181,
+   "r2": 0.9547160824846139,
+   "mae": 0.03336719249217216,
+   "spearman_within_rho": 0.7747320018135356,
+   "spearman_by_rho": {
+    "0.6": 0.5743755023548878,
+    "0.8": 0.7565999458551689,
+    "0.9": 0.8155311583801972,
+    "0.95": 0.8433163411386613,
+    "0.98": 0.8838370613387634
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6705364647613767,
+    "mlp": 0.965220066369821,
+    "resnet_linear": -0.0745555262353771
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "alpha": 0.1,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      64
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      256
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 0.001,
+     "hidden_layer_sizes": [
+      256
+     ]
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 10.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    },
+    {
+     "alpha": 1.0,
+     "hidden_layer_sizes": [
+      128
+     ]
+    }
+   ]
+  },
+  "n_models": 480,
+  "n_features": 192
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8055555555555556,
+   "acc_by_rho": {
+    "0.6": 0.6354166666666666,
+    "0.8": 0.78125,
+    "0.9": 0.8020833333333334,
+    "0.95": 0.84375,
+    "0.98": 0.8958333333333334,
+    "1.0": 0.875
+   },
+   "acc_by_kind": {
+    "cnn": 0.5572916666666666,
+    "mlp": 0.9635416666666666,
+    "resnet_linear": 0.8958333333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.8222981587588469,
+   "pearson": 0.9238485457415229,
+   "r2": 0.8388645909360744,
+   "mae": 0.07821790485343315,
+   "spearman_within_rho": 0.7821404953221345,
+   "spearman_by_rho": {
+    "0.6": 0.6932989657901076,
+    "0.8": 0.7877120929031697,
+    "0.9": 0.7598487417757579,
+    "0.95": 0.8200536549645456,
+    "0.98": 0.7878593642473436,
+    "1.0": 0.8440701522518826
+   },
+   "spearman_by_kind": {
+    "cnn": 0.736830699906635,
+    "mlp": 0.7988555588054905,
+    "resnet_linear": -0.24648186203678532
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.0031622776601683794
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 10000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8229166666666666,
+   "acc_by_rho": {
+    "0.6": 0.6666666666666666,
+    "0.8": 0.78125,
+    "0.9": 0.84375,
+    "0.95": 0.875,
+    "0.98": 0.90625,
+    "1.0": 0.8645833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.59375,
+    "mlp": 0.9895833333333334,
+    "resnet_linear": 0.8854166666666666
+   }
+  },
+  "reliance": {
+   "spearman": 0.7905950817278329,
+   "pearson": 0.8625161108800096,
+   "r2": 0.7335181779824416,
+   "mae": 0.09551013638998722,
+   "spearman_within_rho": 0.7693383538504343,
+   "spearman_by_rho": {
+    "0.6": 0.7226685477219095,
+    "0.8": 0.7586097037964891,
+    "0.9": 0.7813736312357834,
+    "0.95": 0.8059681321927381,
+    "0.98": 0.7770635921211758,
+    "1.0": 0.7703465160345102
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6143299018934274,
+    "mlp": 0.6018065216195582,
+    "resnet_linear": -0.07654391300971082
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.001
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 10000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 1280
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier0",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6909722222222222,
+   "acc_by_rho": {
+    "0.6": 0.6145833333333334,
+    "0.8": 0.6979166666666666,
+    "0.9": 0.7291666666666666,
+    "0.95": 0.6875,
+    "0.98": 0.6979166666666666,
+    "1.0": 0.71875
+   },
+   "acc_by_kind": {
+    "cnn": 0.3177083333333333,
+    "mlp": 0.9479166666666666,
+    "resnet_linear": 0.8072916666666666
+   }
+  },
+  "reliance": {
+   "spearman": 0.8240194589733901,
+   "pearson": 0.9290697502294316,
+   "r2": 0.8433125365584461,
+   "mae": 0.07697220404120762,
+   "spearman_within_rho": 0.7588096275822745,
+   "spearman_by_rho": {
+    "0.6": 0.4313308299212914,
+    "0.8": 0.8093741326857394,
+    "0.9": 0.8377707123529999,
+    "0.95": 0.8322303919847058,
+    "0.98": 0.8544862527047349,
+    "1.0": 0.7876654458441766
+   },
+   "spearman_by_kind": {
+    "cnn": 0.861561343463706,
+    "mlp": 0.8575560670221756,
+    "resnet_linear": -0.11904603123720552
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.01
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 256
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6927083333333334,
+   "acc_by_rho": {
+    "0.6": 0.5416666666666666,
+    "0.8": 0.6354166666666666,
+    "0.9": 0.6979166666666666,
+    "0.95": 0.6666666666666666,
+    "0.98": 0.78125,
+    "1.0": 0.8333333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.3385416666666667,
+    "mlp": 0.9270833333333334,
+    "resnet_linear": 0.8125
+   }
+  },
+  "reliance": {
+   "spearman": 0.7692802301627042,
+   "pearson": 0.8588695947563086,
+   "r2": 0.7246839469423392,
+   "mae": 0.1064532386217517,
+   "spearman_within_rho": 0.7271875161419286,
+   "spearman_by_rho": {
+    "0.6": 0.6532621564442056,
+    "0.8": 0.6857511066317749,
+    "0.9": 0.7229249898059821,
+    "0.95": 0.7624438304422383,
+    "0.98": 0.7659171841256118,
+    "1.0": 0.7728258294017589
+   },
+   "spearman_by_kind": {
+    "cnn": 0.4840725614894059,
+    "mlp": 0.669613390809954,
+    "resnet_linear": -0.18428450200725607
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.6892361111111112,
+   "acc_by_rho": {
+    "0.6": 0.53125,
+    "0.8": 0.6145833333333334,
+    "0.9": 0.7083333333333334,
+    "0.95": 0.6979166666666666,
+    "0.98": 0.78125,
+    "1.0": 0.8020833333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.3958333333333333,
+    "mlp": 0.90625,
+    "resnet_linear": 0.765625
+   }
+  },
+  "reliance": {
+   "spearman": 0.7073037445747269,
+   "pearson": 0.7359806163527496,
+   "r2": 0.5386450594065746,
+   "mae": 0.13239528187990912,
+   "spearman_within_rho": 0.7234929479677592,
+   "spearman_by_rho": {
+    "0.6": 0.7166981525677074,
+    "0.8": 0.7592066924029965,
+    "0.9": 0.7672990139516304,
+    "0.95": 0.7860808047281344,
+    "0.98": 0.7378678344771049,
+    "1.0": 0.5738051896789812
+   },
+   "spearman_by_kind": {
+    "cnn": 0.24303369289903917,
+    "mlp": 0.49115516503283546,
+    "resnet_linear": -0.18106469726860158
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 320
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier1",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.4513888888888889,
+   "acc_by_rho": {
+    "0.6": 0.2916666666666667,
+    "0.8": 0.4479166666666667,
+    "0.9": 0.4895833333333333,
+    "0.95": 0.5,
+    "0.98": 0.4791666666666667,
+    "1.0": 0.5
+   },
+   "acc_by_kind": {
+    "cnn": 0.25,
+    "mlp": 0.5833333333333334,
+    "resnet_linear": 0.5208333333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.6991262524086759,
+   "pearson": 0.7102814208646849,
+   "r2": 0.41598781129382356,
+   "mae": 0.1743619170313675,
+   "spearman_within_rho": 0.6649639957313805,
+   "spearman_by_rho": {
+    "0.6": 0.7010354045775495,
+    "0.8": 0.6738314306972043,
+    "0.9": 0.6425339984025233,
+    "0.95": 0.6295405760835032,
+    "0.98": 0.672551726322269,
+    "1.0": 0.6702908383052345
+   },
+   "spearman_by_kind": {
+    "cnn": 0.34618421844780556,
+    "mlp": 0.30504189926385245,
+    "resnet_linear": -0.00015685110935423197
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.0031622776601683794
+    },
+    {
+     "C": 0.01
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 3162.2776601683795
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 64
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "logp",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.8055555555555556,
+   "acc_by_rho": {
+    "0.6": 0.5729166666666666,
+    "0.8": 0.7604166666666666,
+    "0.9": 0.8020833333333334,
+    "0.95": 0.90625,
+    "0.98": 0.875,
+    "1.0": 0.9166666666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.609375,
+    "mlp": 0.9427083333333334,
+    "resnet_linear": 0.8645833333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.8195707212748693,
+   "pearson": 0.9213146895819404,
+   "r2": 0.8423530389504081,
+   "mae": 0.07604081798955459,
+   "spearman_within_rho": 0.7879939185026084,
+   "spearman_by_rho": {
+    "0.6": 0.7319934478789111,
+    "0.8": 0.7772441467375821,
+    "0.9": 0.7966466125244381,
+    "0.95": 0.8000874994534903,
+    "0.98": 0.8012629423908648,
+    "1.0": 0.8207288620303638
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6617485368359468,
+    "mlp": 0.8757861148706573,
+    "resnet_linear": -0.23830940127222833
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.31622776601683794
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 1.0
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "centred",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.7951388888888888,
+   "acc_by_rho": {
+    "0.6": 0.5833333333333334,
+    "0.8": 0.7395833333333334,
+    "0.9": 0.8125,
+    "0.95": 0.8645833333333334,
+    "0.98": 0.875,
+    "1.0": 0.8958333333333334
+   },
+   "acc_by_kind": {
+    "cnn": 0.5677083333333334,
+    "mlp": 0.9375,
+    "resnet_linear": 0.8802083333333334
+   }
+  },
+  "reliance": {
+   "spearman": 0.805462289341476,
+   "pearson": 0.9265419576662666,
+   "r2": 0.8472814995049549,
+   "mae": 0.07515518662654087,
+   "spearman_within_rho": 0.7827406784124636,
+   "spearman_by_rho": {
+    "0.6": 0.7020944223903732,
+    "0.8": 0.7532579081913396,
+    "0.9": 0.7826833285014223,
+    "0.95": 0.8300215326552994,
+    "0.98": 0.7988670962905194,
+    "1.0": 0.829519782445828
+   },
+   "spearman_by_kind": {
+    "cnn": 0.6404597790369034,
+    "mlp": 0.8907338411264502,
+    "resnet_linear": -0.2984257075707744
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 100.0
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 1.0
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 0.1
+    },
+    {
+     "C": 3.1622776601683795
+    },
+    {
+     "C": 0.1
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 316.2277660168379
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 316.2277660168379
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 960
+ },
+ {
+  "family": "lsb",
+  "rho_set": "with_1.0",
+  "probes": "tier2",
+  "variant": "entropy",
+  "head": "lr",
+  "mapping": {
+   "acc": 0.7309027777777778,
+   "acc_by_rho": {
+    "0.6": 0.5625,
+    "0.8": 0.6770833333333334,
+    "0.9": 0.75,
+    "0.95": 0.8125,
+    "0.98": 0.8229166666666666,
+    "1.0": 0.7604166666666666
+   },
+   "acc_by_kind": {
+    "cnn": 0.53125,
+    "mlp": 0.9427083333333334,
+    "resnet_linear": 0.71875
+   }
+  },
+  "reliance": {
+   "spearman": 0.8308821839326921,
+   "pearson": 0.9687419867029821,
+   "r2": 0.9287317332394913,
+   "mae": 0.051626781231251924,
+   "spearman_within_rho": 0.7831882412658827,
+   "spearman_by_rho": {
+    "0.6": 0.5531692894770932,
+    "0.8": 0.7729783458896375,
+    "0.9": 0.814881708573903,
+    "0.95": 0.8179987156218951,
+    "0.98": 0.8788881601966596,
+    "1.0": 0.8612132278361072
+   },
+   "spearman_by_kind": {
+    "cnn": 0.7679739037921646,
+    "mlp": 0.9583431882439662,
+    "resnet_linear": 0.02763692225478654
+   }
+  },
+  "chosen_hparams": {
+   "mapping": [
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.01
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    },
+    {
+     "C": 0.03162277660168379
+    }
+   ],
+   "reliance": [
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 3162.2776601683795
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    },
+    {
+     "alpha": 1000.0
+    }
+   ]
+  },
+  "n_models": 576,
+  "n_features": 192
+ }
+]

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Entry point of the Cloud Run job `cifar` (see cloud/CIFAR.md): the CIFAR-10 zoo and meta-classifier,
-# neural targets only (cnn, mlp, resnet_linear). Same image as the learned-probe job; the job runs
+# all five targets (cnn, mlp, resnet_linear on the GPU; lr, svm on CPU workers). Same image as the learned-probe job; the job runs
 # `bash cloud/run_cifar.sh`. SP_DATASET=cifar makes every script use configs/data_cifar.yaml.
 # Data in the bucket (mounted at $GCS): artifacts/cifar/cifar.npz, artifacts/torch (ResNet weights).
 #
@@ -15,7 +15,7 @@
 #                      dropped -> results/cifar/detector/$PROBE_GROUPS/                    (1 task)
 #   STAGE=tune         final protocol step 1: tune each head on dev seeds, tier0/logp -> results/cifar/final/
 #   STAGE=test         final protocol step 2: score the locked test seeds 16-19 ONCE (FORCE=1 to redo)
-# Other env: JOBS (models per GPU at once, 4), K (64), GCS (/mnt/gcs), SEEDS (0-7 16-19).
+# Other env: JOBS (models per GPU at once, 4), CPU_WORKERS (6), KINDS (all five), K (64), GCS (/mnt/gcs), SEEDS (0-7 16-19).
 set -euo pipefail
 GCS="${GCS:-/mnt/gcs}"
 STAGE="${STAGE:?set STAGE (check, pilot, zoo, zoo_summary, descriptors, dev, tune, test)}"
@@ -23,7 +23,8 @@ I="${CLOUD_RUN_TASK_INDEX:-0}"
 N="${CLOUD_RUN_TASK_COUNT:-1}"
 JOBS="${JOBS:-4}"
 K="${K:-64}"
-KINDS=(cnn mlp resnet_linear)
+read -r -a KINDS <<< "${KINDS:-cnn mlp resnet_linear lr svm}"   # lr / svm added 2026-11-16 (classical, CPU)
+CPU_WORKERS="${CPU_WORKERS:-6}"    # lr / svm at once per task, 1 thread each (16 ran out of 80 GiB: 21 OOM kills)
 read -r -a SEEDS <<< "${SEEDS:-0 1 2 3 4 5 6 7 16 17 18 19}"   # dev 0-7, locked test 16-19 (zoo.TEST_SEEDS)
 CPUS="$(nproc)"
 
@@ -71,7 +72,8 @@ zoo)
     need_gpu
     read -r -a R <<< "${RHOS:?set RHOS (the CIFAR rho grid chosen from the pilot, plus 1.0)}"
     python scripts/zoo.py --seeds "${SEEDS[@]}" --kinds "${KINDS[@]}" --rhos "${R[@]}" --out "$ZOO" \
-        --features "$FEATURES" --gpus 0 --jobs-per-gpu "$JOBS" --cpu-workers 1 --shard "$I/$N" \
+        --features "$FEATURES" --gpus 0 --jobs-per-gpu "$JOBS" --cpu-workers "$CPU_WORKERS" --threads 1 \
+        --shard "$I/$N" \
         2>&1 | tee "$RES/zoo-task$I.log"
     ;;
 zoo_summary)

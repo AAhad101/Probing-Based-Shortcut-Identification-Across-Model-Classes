@@ -8528,9 +8528,14 @@ GPU CHECK: OK
 
 ## 2026-11-16 19:05 — CIFAR-10 smoke test (mac, CPU, by hand)
 
-Data: `artifacts/cifar/cifar.npz` built from the Hugging Face cache of `uoft-cs/cifar10` (from
-Assignment 4), reordered to the official batch order (HF stores the archive's member order; official
-`data_batch_4` == HF train[0:10000] exactly, checked against the partial official download).
+Data: first built from the Hugging Face cache of `uoft-cs/cifar10` (from Assignment 4), reordered to
+the official batch order. Later the same day the official archive was downloaded from a Hugging Face
+mirror (Toronto served ~10 KB/s) and accepted on its MD5 (c58f30108f718f92721af3b95e74349a = official):
+all raw RGB images and labels are identical to the reordered cache. `cifar.npz` was then rebuilt from
+the archive with integer grayscale (the first float-matmul version rounded 2,699 of 39.2 M train pixels
+differently, by 1 grey level, depending on memory layout; fixed + tested). Checks below re-run on the
+rebuilt file: ALL CHECKS PASSED. The smoke-test numbers are from the first build (≤ 1 grey level off
+on 0.007 % of pixels).
 `SP_DATASET=cifar .venv/bin/python scripts/check_data.py --out artifacts/previews_cifar` → ALL CHECKS PASSED
 (train 45,000 / val 5,000 / test 10,000; match rates 0.99 / 0.20 / 0.00; LSB max |x − clean| = 1).
 Then `run_one` with the zoo's real hyperparameters:
@@ -9727,3 +9732,38 @@ written to results/zoo_test2
 ```
 
 </details>
+
+## 2026-11-16 19:51 — CIFAR-10 on Cloud Run: upload, deploy, check (mac → asia-south2)
+
+- Uploaded `artifacts/cifar/cifar.npz` (rebuilt from the official archive) and
+  `artifacts/torch/hub/checkpoints/resnet18-f37072fd.pth` to `gs://smai-probes-idk/artifacts/`.
+- `gcloud beta run jobs deploy cifar --source . ...` (cloud/CIFAR.md §3): build OK, job `cifar` created.
+- `STAGE=check` (execution cifar-d9p5x, 1/1 succeeded): `NVIDIA RTX PRO 6000 Blackwell Server Edition
+  (12, 0)`, torch 2.8.0+cu128, CUDA driver 13.0, `GPU CHECK: OK`, bucket writable, data checks
+  ALL CHECKS PASSED inside the container.
+- `STAGE=pilot` started (execution cifar-n6q2g): stage 1 + stage 2 ρ sweep
+  0.2–1.0, kinds cnn / mlp / resnet_linear, pilot seeds 100–102.
+- Pilot finished (cifar-n6q2g, 1/1 succeeded, ~13 min): stage 1 24 ok, stage 2 198 ok ("finished in
+  7.7 min: {'ok': 198}"). Summaries copied to `results/cifar/pilot_stage{1,2}/`; analysis in progress.md.
+- Zoo (execution cifar-95grl, 3 tasks, all succeeded): 14:51 → 15:21 UTC (30 min), 1,728 / 1,728 metrics.json
+  in `gs://smai-probes-idk/artifacts/cifar_zoo`, 0 error.txt. Grid {0.6, 0.8, 0.9, 0.95, 0.98, 1.0},
+  seeds 0-7 + 16-19, cnn / mlp cap 30. Then STAGE=zoo_summary, descriptors, tune started.
+- zoo_summary (cifar-rln2r), descriptors (cifar-sjt9m: 864/864 per family, 500 s), tune (cifar-wvrsb:
+  dev seeds 0-7, 480 dev / 240 test models per family, "test seeds not touched"), all succeeded.
+  Results copied to `results/cifar/{zoo,final}/`.
+
+## 2026-11-16 — CIFAR classical targets (mac smoke + cloud zoo top-up)
+
+- Mac: `SP_DATASET=cifar scripts/zoo.py --seeds 0 --kinds lr svm --rhos 0.9 --cpu-workers 6 --threads 1`
+  → 16/16 ok in 2.0 min. Reliance at ρ 0.9: colour lr 0.59, colour svm 0.66, lsb lr 0.69, lsb svm 0.01
+  (acc A 0.46: this seed's SVM ignores LSB). lsb lr: lbfgs ConvergenceWarning at max_iter 300 (as on MNIST).
+- Cloud: job redeployed with KINDS = all five, `STAGE=zoo` on 3 tasks (neural models skipped).
+- Classical zoo (cifar-lxcqk, 3 tasks, 16 CPU workers each): 16:42 → 17:37 UTC; per task "384 to run (0 GPU,
+  384 CPU), 576 already done", e.g. task 0 "finished in 43.4 min: {'ok': 375, 'failed': 9}". 21 failures in
+  total (19 colour, mostly svm; 2 lsb lr), all "worker process died ... exit codes [-9 ...]" = OOM at 16
+  workers × 80 GiB. 2,859 / 2,880 metrics.json. Default CPU_WORKERS lowered to 6; the 21 are rerun with
+  CPU_WORKERS=6 (1 task), then zoo_summary, descriptors, tune (5 kinds) and dev tiers.
+- Retrain (cifar-ddbdd, CPU_WORKERS=6): "21 to run ... finished in 30 min: {'ok': 21}", 2,880 metrics.json.
+  zoo_summary (cifar-p4sjj), descriptors (cifar-zrz7n), tune (cifar-tz5cj: 800 dev / 400 test models per
+  family), dev tiers (cifar-ndsz9, 18:24 → ~19:55 UTC) all succeeded. Results in `results/cifar/{zoo,final,
+  detector/tiers}`; the neural-only dev run kept as `results/cifar/detector/tiers_neural_only/`.

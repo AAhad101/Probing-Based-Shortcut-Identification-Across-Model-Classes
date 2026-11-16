@@ -459,6 +459,14 @@ clean test (seeds 20-23) is still to come.
 - Ideas (post-hoc, would be new runs): start probes from MNIST images or keep a few MNIST probes
   (fixes the LSB-SVM blind spot); give the direct variant its own lr. Not run: needs a user decision.
 
+## Test zoo 2, seeds 20-23 (job 85720, gnode088, 2026-11-16)
+
+960 / 960 models in `artifacts/zoo_test2` (Ada), 40 min of training, 63 min in total, all 4 GPUs
+passed the check. Zoo-level reliance matches the main zoo for every kind (means within 0.02, similar
+sd; e.g. colour cnn 0.385 vs 0.379, lsb svm 0.595 vs 0.598, lsb resnet 0.011 vs 0.017), so the new
+seeds are a fair test set. Summary: `results/zoo_test2/`. No probes or detector run on it yet.
+Next: the one-time scoring `slurm/eval_test2.sbatch` when the user decides all learned runs are final.
+
 ## CIFAR-10 extension (plan, 2026-11-16, user-approved)
 
 Professor's suggestion. User decisions: everything on the Cloud Run RTX PRO 6000; neural targets only
@@ -476,6 +484,76 @@ colour models are pure shortcut (acc A 0.99 = ρ, acc B 0.20 = chance, reliance 
 so the CIFAR colour grid must go far below MNIST's 0.95-0.998 (the pilot sweeps 0.2-1.0). LSB is
 weaker: CNN reliance 0.12 (it learns shape, acc B 0.69), MLP 0.60. Both LSB models used all 15 epochs
 (the cap), so the pilot should check whether the cap limits LSB learning before the grid is fixed.
+
+## CIFAR pilot (Cloud Run, executions cifar-d9p5x check + cifar-n6q2g pilot, 2026-11-16)
+
+Check: RTX PRO 6000 OK, data checks pass in the container. Pilot: stage 1 24/24 + stage 2 198/198 ok,
+7.7 min for stage 2 on one GPU (4 models at a time); ≈ 13 min and well under $1 in total.
+Summaries: `results/cifar/pilot_stage{1,2}/`.
+- **Stage 1 (cue only):** colour learned by every kind (1.00). LSB alone: CNN 0.20 and ResNet 0.20
+  (not learned), MLP 0.70 ± 0.36 (2 of 3 seeds). On MNIST every kind except ResNet learned LSB alone.
+- **Stage 2 (reliance vs ρ, mean of 3 seeds):** colour rises smoothly from ρ 0.4 and saturates at
+  ≈ 0.80 (the maximum, 1 − 0.2) by 0.98 for cnn/mlp, by 0.998 for resnet. LSB cnn/mlp rise from 0.6-0.8
+  to 0.58-0.78 at ρ 1 (so with shape present the CNN does use LSB, although it cannot learn it alone);
+  LSB ResNet never uses LSB (reliance 0.00 at every ρ, as on MNIST).
+- **Epoch cap:** LSB mlp hit the 15-epoch cap in 23/33 runs, LSB cnn 10/33; colour rarely (≤ 6/33).
+- **Grid (user decision 2026-11-16): {0.6, 0.8, 0.9, 0.95, 0.98} + 1.0**, and cnn / mlp epoch cap 15 → 30
+  for CIFAR only (`zoo/run.py:DATASET_OVERRIDES`). Pilot reliance at the grid points: colour reliance ≈ 0.16-0.29 /
+  0.35-0.54 / 0.49-0.68 / 0.59-0.75 / 0.67-0.78, LSB cnn+mlp ≈ 0.01-0.09 / 0.19-0.29 / 0.34-0.43 /
+  0.46-0.53 / 0.57-0.58 (pilot ran with cap 15; zoo LSB reliance may come out higher).
+- **Zoo cost, re-estimated from the pilot:** 1,728 models ≈ 1 GPU-hour → ~25-30 min on 3 tasks, ≈ $5.
+
+## CIFAR zoo + tuning (Cloud Run executions cifar-95grl, -rln2r, -sjt9m, -wvrsb, 2026-11-16)
+
+Zoo: 1,728 / 1,728 ok in 30 min on 3 RTX PRO 6000 (≈ $5). Descriptors 864 + 864 models (500 s),
+tuning on dev seeds 0-7 (480 dev / 240 test models per family; test seeds not touched).
+`results/cifar/zoo/summary.md`, `results/cifar/final/chosen_hparams.json`.
+- Colour reliance spreads as planned: 0.16-0.29 at ρ 0.6 → 0.68-0.78 at 0.98, 0.80 at 1.0; small
+  seed sd (≤ 0.05).
+- LSB: mlp 0.09 → 0.61 (sd ≈ 0.05); **cnn very seed-dependent** (0.29 ± 0.22 at 0.95, 0.56 ± 0.35 at 1.0),
+  lower on average than the pilot at the same ρ (pilot 0.46 at 0.95, 3 seeds, cap 15); ResNet ≈ 0
+  at every ρ (never uses LSB, as on MNIST and in the pilot).
+- Shape accuracy (acc B at ρ 0.6): cnn 0.61-0.69, resnet 0.56-0.66, mlp 0.35-0.46.
+- Tuned hyperparameters differ from MNIST's (e.g. colour mlp mapping alpha 0.1 / 64 units; lsb mtl
+  hidden 256, λ 3). The tuning log records choices only, not CV scores; dev CV scores come from the
+  optional `STAGE=dev` experiment.
+- Next (user's call): score the locked CIFAR test seeds 16-19 once (`STAGE=test`).
+
+## CIFAR dev CV, neural models only (cifar-qmdm4, tiers, dev seeds 0-7, 2026-11-16)
+
+`results/cifar/detector/tiers_neural_only/` (superseded for the final protocol by the 5-kind zoo, kept
+as a comparison). Leave-one-seed-out, 480 models per family, ρ = 1.0 excluded.
+- Colour tier 0 / logp: mapping 0.85-0.94 (lr 0.94), reliance Spearman 0.93-0.94; entropy control
+  mapping 0.68-0.74, reliance 0.89. Tier 1 and 2 solve mapping (1.00), reliance up to 0.985.
+  Higher than MNIST's colour tier 0 (mapping 0.72-0.79), but MNIST also had lr/svm in the zoo.
+- LSB tier 0 / logp: mapping 0.79-0.87 (rf best), reliance 0.83-0.86; entropy mapping 0.67-0.69,
+  reliance 0.81-0.85 (RF entropy ≈ logp). Tier 1 is worse (mapping 0.62-0.67); tier 2 ≈ tier 0.
+  Much lower than MNIST's LSB (0.97-0.98). By target: mlp 0.97 mapping, resnet 0.89 (yet reliance
+  Spearman 0.13 — its reliance is ≈ 0 noise), cnn 0.53 / 0.72 (many CNNs ignore LSB).
+
+## Learned probes: transfer test + LSB-SVM decision (2026-11-17)
+
+- User decided: the LSB-SVM blind spot stays a stated limitation (no anchored-probe fix).
+- Transfer test (user request): `configs/learned_runs/neural_only.txt`, LSB generator trained only through
+  cnn / mlp / resnet_linear (early stopping on the same kinds), scored on all five kinds. Colour needs
+  no run: colour lr / svm use HOG and were never trained through, and the colour main run already
+  transfers to them (seeds 16-19, mlp head: lr 0.95, svm 1.00 mapping). Not run yet.
+- Then the one-time test on seeds 20-23 (`eval_test2.sbatch`, 41 runs).
+
+## CIFAR 5-kind zoo + dev CV (cifar-ddbdd retrain, -p4sjj, -zrz7n, -tz5cj, -ndsz9, 2026-11-16)
+
+2,880 / 2,880 models (21 OOM retrains ok). Tuning redone on 5 kinds (800 dev / 400 test models per
+family; `results/cifar/final/chosen_hparams.json` replaced). Dev CV: `results/cifar/detector/tiers/`.
+- Classical reliance: colour lr 0.23 → 0.73 and svm 0.25 → 0.75 over ρ 0.6-0.98 (grid spreads them
+  fine); lsb lr 0.35 → 0.78; **lsb svm ≈ 0.01 at every ρ** (raw-pixel RBF SVM never uses LSB on CIFAR).
+- Tier 0 / logp: colour mapping 0.88-0.92, reliance Spearman 0.86-0.91 (entropy 0.67-0.76 / 0.81-0.87);
+  lsb mapping 0.83-0.87, reliance 0.88-0.89 (entropy 0.67-0.75 / 0.83-0.90 — RF entropy ≥ logp).
+  Adding classical lowered colour slightly (neural-only 0.85-0.94 / 0.93-0.94) and raised lsb
+  (0.79-0.87 / 0.83-0.86). Tier 1/2 colour: mapping 1.00, reliance up to 0.988; lsb tier 1 worse
+  (0.70-0.73), tier 2 0.83-0.85.
+- By kind (headline lr head): lsb cnn mapping 0.44 (many CNNs ignore LSB), resnet / svm reliance
+  Spearman 0.17 / 0.41 (reliance ≈ 0, nothing to rank).
+- Next (user's call): CIFAR `STAGE=test` once.
 
 ## Run history
 

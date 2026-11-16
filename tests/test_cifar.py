@@ -9,6 +9,8 @@ import pytest
 
 from shortcut_probe.data import base
 from shortcut_probe.data.config import DEFAULT_CONFIG, config_path, load_config
+from shortcut_probe.zoo.run import target_overrides
+from shortcut_probe.zoo.spec import ModelSpec
 from shortcut_probe.zoo.zoo import shard, zoo_specs
 
 
@@ -34,6 +36,13 @@ def test_gray28_is_luma_then_centre_crop():
     assert g.shape == (2, 28, 28) and g.dtype == np.uint8
     assert np.all(g[0] == 76)
     assert g[1, 0, 0] == round(0.299 * 10 + 0.587 * 200 + 0.114 * 30) and g[1].sum() == g[1, 0, 0]
+    rng = np.random.default_rng(0)
+    big = rng.integers(0, 256, (50, 32, 32, 3), dtype=np.uint8)
+    strided = np.ascontiguousarray(big.transpose(0, 3, 1, 2)).transpose(0, 2, 3, 1)  # archive-like layout
+    assert np.array_equal(base.cifar_to_gray28(big), base.cifar_to_gray28(strided))  # layout-independent
+    b = big.astype(int)
+    exact = (299 * b[..., 0] + 587 * b[..., 1] + 114 * b[..., 2] + 500) // 1000
+    assert np.array_equal(base.cifar_to_gray28(big), exact[:, 2:30, 2:30])
 
 
 def test_load_cifar_from_archive_and_cache(tmp_path):
@@ -80,3 +89,11 @@ def test_shard_splits_specs_disjointly():
     assert max(map(len, parts)) - min(map(len, parts)) <= 1
     with pytest.raises(ValueError):
         shard(specs, "3/3")
+
+
+def test_cifar_epoch_cap_only_changes_cifar_neural_targets():
+    cnn, mlp, res = (ModelSpec("lsb", k, 0, 0.9, 0) for k in ("cnn", "mlp", "resnet_linear"))
+    assert target_overrides(cnn, "cifar") == {"max_epochs": 30} == target_overrides(mlp, "cifar")
+    assert target_overrides(res, "cifar") == {} and target_overrides(cnn, "mnist") == {}
+    own = ModelSpec("lsb", "cnn", 0, 0.9, 0, overrides={"max_epochs": 2, "width": 8}, tag="small")
+    assert target_overrides(own, "cifar") == {"max_epochs": 2, "width": 8}  # the spec's own overrides win

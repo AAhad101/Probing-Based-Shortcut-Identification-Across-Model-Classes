@@ -1,0 +1,9 @@
+# Transfer test (user request 2026-11-17): train the generator only through the neural targets
+# (cnn, mlp, resnet_linear) and score it on all five kinds, incl. the classical lr / svm it never saw.
+# LSB only: for colour the classical targets use HOG (not differentiable), so the colour main run
+# (colour_generator_k64) already trained only through neural targets and is its own transfer test.
+# Compare with lsb_generator_k64{,_seed1,_seed2}, which also trained through the raw-pixel lr / svm.
+#   RUNS=configs/learned_runs/neural_only.txt sbatch slurm/learn_probes_node.sbatch
+lsb generator 64 neural       --kinds cnn mlp resnet_linear
+lsb generator 64 neural_seed1 --kinds cnn mlp resnet_linear --seed 1
+lsb generator 64 neural_seed2 --kinds cnn mlp resnet_linear --seed 2

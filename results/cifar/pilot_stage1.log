@@ -1,0 +1,39 @@
+24 to run (24 GPU, 0 CPU), 0 already done; by kind {'cnn': 12, 'mlp': 6, 'resnet_linear': 6}
+precomputing fixed-extractor features ...
+  features resnet18_imagenet_112 / colour / train: done
+  features resnet18_imagenet_112 / colour / val: done
+  features resnet18_imagenet_112 / colour / test_a: done
+  features resnet18_imagenet_112 / lsb / train: done
+  features resnet18_imagenet_112 / lsb / val: done
+  features resnet18_imagenet_112 / lsb / test_a: done
+  features resnet18_imagenet_224 / colour / train: done
+  features resnet18_imagenet_224 / colour / val: done
+  features resnet18_imagenet_224 / colour / test_a: done
+  features resnet18_imagenet_224 / lsb / train: done
+  features resnet18_imagenet_224 / lsb / val: done
+  features resnet18_imagenet_224 / lsb / test_a: done
+[cuda:0] ok     colour_mlp_m0_cueonly_s100                        4.7s  cue_only 1.000 removed 0.200
+[cuda:0] ok     colour_cnn_m0_cueonly_s100_nostd                  5.9s  cue_only 1.000 removed 0.197
+[cuda:0] ok     colour_cnn_m0_cueonly_s100                        5.9s  cue_only 1.000 removed 0.200
+[cuda:0] ok     colour_resnet_linear_m0_cueonly_s100              6.6s  cue_only 0.999 removed 0.196
+[cuda:0] ok     colour_cnn_m1_cueonly_s101                        2.7s  cue_only 1.000 removed 0.199
+[cuda:0] ok     colour_mlp_m1_cueonly_s101                        2.0s  cue_only 1.000 removed 0.200
+[cuda:0] ok     colour_cnn_m1_cueonly_s101_nostd                  3.0s  cue_only 1.000 removed 0.203
+[cuda:0] ok     colour_mlp_m2_cueonly_s102                        4.2s  cue_only 1.000 removed 0.200
+[cuda:0] ok     colour_resnet_linear_m1_cueonly_s101              6.9s  cue_only 1.000 removed 0.203
+[cuda:0] ok     colour_cnn_m2_cueonly_s102                        6.0s  cue_only 1.000 removed 0.197
+[cuda:0] ok     colour_resnet_linear_m2_cueonly_s102             10.0s  cue_only 1.000 removed 0.202
+[cuda:0] ok     colour_cnn_m2_cueonly_s102_nostd                  7.7s  cue_only 1.000 removed 0.197
+[cuda:0] ok     lsb_cnn_m0_cueonly_s100                           7.1s  cue_only 0.200 removed 0.200
+[cuda:0] ok     lsb_cnn_m1_cueonly_s101                           4.3s  cue_only 0.200 removed 0.200
+[cuda:0] ok     lsb_resnet_linear_m0_cueonly_s100                 6.0s  cue_only 0.202 removed 0.201
+[cuda:0] ok     lsb_cnn_m0_cueonly_s100_nostd                     7.0s  cue_only 0.201 removed 0.202
+[cuda:0] ok     lsb_mlp_m0_cueonly_s100                          14.0s  cue_only 0.920 removed 0.199
+[cuda:0] ok     lsb_mlp_m1_cueonly_s101                           3.0s  cue_only 0.198 removed 0.195
+[cuda:0] ok     lsb_resnet_linear_m1_cueonly_s101                 4.2s  cue_only 0.206 removed 0.200
+[cuda:0] ok     lsb_cnn_m1_cueonly_s101_nostd                     4.1s  cue_only 0.200 removed 0.200
+[cuda:0] ok     lsb_cnn_m2_cueonly_s102                           4.5s  cue_only 0.200 removed 0.200
+[cuda:0] ok     lsb_mlp_m2_cueonly_s102                           6.6s  cue_only 0.984 removed 0.200
+[cuda:0] ok     lsb_cnn_m2_cueonly_s102_nostd                     3.5s  cue_only 0.200 removed 0.200
+[cuda:0] ok     lsb_resnet_linear_m2_cueonly_s102                 6.6s  cue_only 0.201 removed 0.198
+finished in 0.6 min: {'ok': 24}
