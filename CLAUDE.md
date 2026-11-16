@@ -150,7 +150,8 @@ anything blocking. Keep about 10 entries; move older ones into the README change
 - **2026-11-17 · mac** — User: leave the LSB-SVM blind spot as a limitation; add a transfer test. New
   `configs/learned_runs/neural_only.txt` (3 LSB generator runs, `--kinds cnn mlp resnet_linear`, seeds 0-2; colour
   needs none: its lr/svm are HOG, never trained through). `summarise_learned.py` gains a transfer table. Next: user
-  runs it on Ada, then `eval_test2.sbatch` (now 41 runs incl. these). Not run yet.
+  runs it on Ada, then `eval_test2.sbatch` (now 41 runs incl. these). Not run yet. `THEN_TEST2=1` on
+  learn_probes_node.sbatch submits eval_test2 automatically once all runs succeed (user wants both overnight).
 - **2026-11-16 · mac** — User asked for classical models on CIFAR too: `cloud/run_cifar.sh` KINDS now all five
   (lr/svm on `CPU_WORKERS`=16 per task, 1 thread). No target code change (dataset-agnostic); Mac smoke 16/16
   ok (lr 12-36 s, svm 38-66 s). Zoo top-up (1,152 models) running; descriptors + tune must be redone with

@@ -16,6 +16,8 @@
 # RESUBMIT=3 makes the job resubmit itself with the node it landed on excluded if no GPU works:
 #   RUNS=configs/learned_runs/all.txt RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 \
 #     sbatch --exclude=gnode066,gnode069,gnode076 slurm/learn_probes_node.sbatch
+# THEN_TEST2=1 chains the one-time seed 20-23 test: if every run succeeds, the job submits
+# slurm/eval_test2.sbatch itself (RUNS dropped, so it scores every finished run).
 # Per-run output: logs/slurm/learn-<job>-<family>_<variant>.txt; results as learn_probes.sbatch.
 #SBATCH --job-name=sp-learn-node
 #SBATCH -A research
@@ -140,4 +142,14 @@ set -e
 log_end "$STATUS"
 progress_row "Learned probes, whole node: ${RUNS:-${#RUN_LINES[@]} runs}" \
     "$([ "$STATUS" -eq 0 ] && echo done || echo "exit $STATUS")" "val seeds 16-19" "results/learned/*/eval_s16-19/summary.md"
+# THEN_TEST2=1: when every run succeeded, submit the one-time seed 20-23 test (slurm/eval_test2.sbatch)
+# with the bad nodes found so far excluded. Survives RESUBMIT (the variable travels with the job).
+# RUNS etc. are dropped so eval_test2 scores every finished run, not just this list.
+if [ "$STATUS" -eq 0 ] && [ "${THEN_TEST2:-0}" = 1 ]; then
+    echo "== all runs OK: submitting slurm/eval_test2.sbatch (THEN_TEST2=1, exclude: ${EXCLUDE:-none})"
+    env -u RUNS -u CONFIGS -u FORCE -u LIMIT -u EPOCHS -u GPU_ONLY -u THEN_TEST2 -u DRY_RUN \
+        RESUBMIT=3 EXCLUDE="${EXCLUDE:-}" sbatch ${EXCLUDE:+--exclude=$EXCLUDE} slurm/eval_test2.sbatch
+elif [ "${THEN_TEST2:-0}" = 1 ]; then
+    echo "== THEN_TEST2=1 but this job failed (status $STATUS): eval_test2 NOT submitted"
+fi
 exit "$STATUS"
