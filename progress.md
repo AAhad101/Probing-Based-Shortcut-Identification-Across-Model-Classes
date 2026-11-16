@@ -401,12 +401,27 @@ clean test (seeds 20-23) is still to come.
   two-output head. They train 30-150 epochs; we 50 with early stopping. The paper names no optimizer
   and no output clamp; our Adam, head weight decay 1e-2 and the [0,1] clamp + uint8 rounding are ours.
   Describe ours as "ProbeGen-style, adapted to 28x28", not a reproduction.
-- **Paper-architecture runs (post-hoc, user-approved 2026-11-16, not run yet):** variant `probegen`
-  (the paper's 5 doubling ConvT, channels 32 -> 128 -> 64 -> 32 -> 16 -> 3, 1 -> 32 px, centre crop
-  28) and `--head-layers 5 --hidden 256` (paper's reader). 10 runs in
-  `configs/learned_runs/probegen.txt`: paper gen + paper reader x seeds 0-2 per family, plus paper
-  gen + our reader and our gen + paper reader (seed 0) to see which part matters. Mac smoke run
-  (60 models, 2 epochs, CPU) OK, 37 s/epoch. Report as post-hoc.
+- **Paper-architecture runs (post-hoc; job 84823, gnode088, 66 min, 10/10 OK; seeds 16-19).**
+  Variant `probegen` = the paper's 5 doubling ConvT (32 -> 128 -> 64 -> 32 -> 16 -> 3, centre crop 28);
+  `--head-layers 5 --hidden 256` = the paper's 6-layer reader. Tables in `SUMMARY_eval_s16-19.md`.
+  - *Paper generator + our 1-layer reader* (1 seed): colour mapping 0.975-0.995, reliance ρ 0.89-0.94,
+    within-ρ 0.72-0.84, a little above our generator on every head (0.966-0.989 / 0.86-0.93 / 0.66-0.84);
+    HOG-LR kind 0.97 / 0.88 vs 0.95 / 0.73. LSB the same as ours (0.83-0.85).
+  - *Any generator + the 6-layer reader, colour: training never started.* Loss flat at 2.39 = ln 4 + 1
+    (chance on both tasks) from epoch 0, validation mapping exactly 0.25, early stop at epoch 11-22;
+    the evaluated probes are still the starting ones (mapping 0.29-0.44, below random). Cause: the
+    starting probes carry almost no signal for colour (the paper generator's 64 starting probes are
+    nearly identical: mean difference between probes 0.5 grey levels vs 11.4 for ours, because the
+    ConvT biases dominate), and a deep reader with weight decay 1e-2 settles on a constant answer
+    before the probes can move; the 1-layer reader escapes the plateau after ~10 epochs. This is an
+    optimisation failure in our setting, not evidence against the paper's design.
+  - *LSB with the 6-layer reader trains normally* (0.83-0.85; random probes already carry LSB signal).
+  - *Retry (post-hoc, user-approved 2026-11-16, not run yet):* `configs/learned_runs/probegen_retry.txt`,
+    4 colour runs with the 6-layer reader, no early stopping (`--patience 50`), with / without weight
+    decay. Mac check (120 models, CPU, 6 epochs): loss creeps off 2.39 either way, faster without
+    weight decay (val mapping 0.33 at epoch 2 vs ~0.24): a slow plateau, not a dead model.
+  - The LSB-SVM blind spot (mapping 0.25 on SVMs) is the same for every architecture and reader: it is
+    not an architecture problem.
 - Ideas (post-hoc, would be new runs): start probes from MNIST images or keep a few MNIST probes
   (fixes the LSB-SVM blind spot); give the direct variant its own lr. Not run: needs a user decision.
 

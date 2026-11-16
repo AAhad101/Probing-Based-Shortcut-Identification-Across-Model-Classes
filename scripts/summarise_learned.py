@@ -92,7 +92,11 @@ def paper_table(runs: dict) -> list[str]:
     setups = (("ours: generator + 1-layer reader", "generator", ("main", "seed1", "seed2")),
               ("paper: probegen + 6-layer reader", "probegen", ("paper", "paper_seed1", "paper_seed2")),
               ("paper generator + 1-layer reader", "probegen", ("main",)),
-              ("our generator + 6-layer reader", "generator", ("paperhead",)))
+              ("our generator + 6-layer reader", "generator", ("paperhead",)),
+              ("paper: probegen + 6-layer reader, no early stop", "probegen", ("paper_nostop",)),
+              ("paper: probegen + 6-layer reader, no early stop, no wd", "probegen", ("paper_nostop_nowd",)),
+              ("our generator + 6-layer reader, no early stop", "generator", ("paperhead_nostop",)),
+              ("our generator + 6-layer reader, no early stop, no wd", "generator", ("paperhead_nostop_nowd",)))
     if not any(r["variant"] == "probegen" or r["tag"] == "paperhead" for r in runs.values()):
         return []
     lines = ["| family | setup | runs | head | mapping | rel. ρ | within-ρ |", "|---|---|---|---|---|---|---|"]
@@ -132,7 +136,7 @@ def main() -> None:
     out += ["## Learned probes by target kind (main runs, seed 0, logp, mlp head; mapping / rel. ρ)", "",
             "| run | " + " | ".join(KINDS) + " |", "|---" * (len(KINDS) + 1) + "|"]
     for name, r in runs.items():
-        if r["tag"] not in ("main", "paper", "paperhead") or r["k"] != 64:
+        if r["tag"] not in ("main", "paper", "paperhead") and "nostop" not in r["tag"] or r["k"] != 64:
             continue
         x = pick(r, "learned", "logp", "mlp")
         acc, rho = x["mapping"]["acc_by_kind"], x["reliance"]["spearman_by_kind"]

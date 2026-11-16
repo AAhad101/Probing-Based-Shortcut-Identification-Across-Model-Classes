@@ -143,6 +143,12 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-16 · mac** — Analysed the 10 paper-architecture runs (job 84823, gnode088, 66 min, all OK):
+  paper generator + our reader slightly beats ours on colour (mapping 0.995 mlp); the paper's 6-layer
+  reader never starts training on colour (loss stuck at chance, early stop by epoch 22; paper
+  generator's starting probes are nearly identical), fine on LSB; LSB-SVM blind spot unchanged.
+  Analysis in progress.md. User chose a retry: `configs/learned_runs/probegen_retry.txt` (4 colour
+  runs, no early stop, ± weight decay). Next: user runs it on Ada, then seeds 20-23.
 - **2026-11-16 · mac** — Read the ProbeGen paper (App. C): ours matches latent 32 / lr / batch / no
   activations, but not the layer stack or the reader. Added variant `probegen` (paper's generator,
   cropped to 28) + `--head-layers` (paper's 6-layer reader); 10 post-hoc runs in

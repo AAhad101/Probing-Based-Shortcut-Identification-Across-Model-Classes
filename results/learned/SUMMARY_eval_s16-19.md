@@ -1,6 +1,6 @@
 # Learned probes: all runs (eval_s16-19)
 
-24 runs. Mapping chance = 0.25. Heads use the fixed hyperparameters from results/final/chosen_hparams.json, fitted on seeds 0-15 (all 5 model kinds) and scored on the evaluation seeds of `eval_s16-19`. For eval_s16-19 these seeds also chose the stopping epoch, so learned probes are slightly favoured there; the clean test is eval_s20-23.
+34 runs. Mapping chance = 0.25. Heads use the fixed hyperparameters from results/final/chosen_hparams.json, fitted on seeds 0-15 (all 5 model kinds) and scored on the evaluation seeds of `eval_s16-19`. For eval_s16-19 these seeds also chose the stopping epoch, so learned probes are slightly favoured there; the clean test is eval_s20-23.
 
 ## Runs
 
@@ -16,8 +16,13 @@
 | colour_generator_k16 | 35 | 0.874 |
 | colour_generator_k64 | 31 | 0.896 |
 | colour_generator_k64_noquant | 42 | 0.898 |
+| colour_generator_k64_paperhead | 0 | 0.107 |
 | colour_generator_k64_seed1 | 45 | 0.907 |
 | colour_generator_k64_seed2 | 35 | 0.914 |
+| colour_probegen_k64 | 49 | 0.896 |
+| colour_probegen_k64_paper | 2 | 0.180 |
+| colour_probegen_k64_paper_seed1 | 1 | 0.138 |
+| colour_probegen_k64_paper_seed2 | 11 | 0.184 |
 | lsb_direct_k128 | 31 | 0.786 |
 | lsb_direct_k16 | 40 | 0.797 |
 | lsb_direct_k64 | 37 | 0.793 |
@@ -28,8 +33,13 @@
 | lsb_generator_k16 | 20 | 0.813 |
 | lsb_generator_k64 | 8 | 0.800 |
 | lsb_generator_k64_noquant | 37 | 0.816 |
+| lsb_generator_k64_paperhead | 31 | 0.823 |
 | lsb_generator_k64_seed1 | 11 | 0.811 |
 | lsb_generator_k64_seed2 | 32 | 0.818 |
+| lsb_probegen_k64 | 37 | 0.821 |
+| lsb_probegen_k64_paper | 43 | 0.809 |
+| lsb_probegen_k64_paper_seed1 | 37 | 0.822 |
+| lsb_probegen_k64_paper_seed2 | 28 | 0.809 |
 
 ## Main runs: learned vs random probes (logp descriptor)
 
@@ -103,6 +113,41 @@
 
 ## ProbeGen paper architecture vs ours (post-hoc; logp; mean ± sd over seeds)
 
+| family | setup | runs | head | mapping | rel. ρ | within-ρ |
+|---|---|---|---|---|---|---|
+| colour | ours: generator + 1-layer reader | 3 | lr | 0.989 ± 0.001 | 0.860 ± 0.005 | 0.663 ± 0.015 |
+| colour | ours: generator + 1-layer reader | 3 | mlp | 0.988 ± 0.001 | 0.907 ± 0.012 | 0.789 ± 0.006 |
+| colour | ours: generator + 1-layer reader | 3 | rf | 0.966 ± 0.015 | 0.925 ± 0.013 | 0.837 ± 0.013 |
+| colour | ours: generator + 1-layer reader | 3 | mtl | 0.988 ± 0.001 | 0.926 ± 0.007 | 0.759 ± 0.035 |
+| colour | paper: probegen + 6-layer reader | 3 | lr | 0.292 ± 0.019 | 0.005 ± 0.022 | 0.017 ± 0.007 |
+| colour | paper: probegen + 6-layer reader | 3 | mlp | 0.330 ± 0.025 | 0.067 ± 0.038 | 0.136 ± 0.037 |
+| colour | paper: probegen + 6-layer reader | 3 | rf | 0.413 ± 0.035 | 0.508 ± 0.036 | 0.384 ± 0.049 |
+| colour | paper: probegen + 6-layer reader | 3 | mtl | 0.342 ± 0.018 | 0.078 ± 0.078 | 0.197 ± 0.089 |
+| colour | paper generator + 1-layer reader | 1 | lr | 0.995 | 0.886 | 0.718 |
+| colour | paper generator + 1-layer reader | 1 | mlp | 0.995 | 0.933 | 0.814 |
+| colour | paper generator + 1-layer reader | 1 | rf | 0.975 | 0.942 | 0.844 |
+| colour | paper generator + 1-layer reader | 1 | mtl | 0.993 | 0.944 | 0.820 |
+| colour | our generator + 6-layer reader | 1 | lr | 0.338 | 0.006 | 0.021 |
+| colour | our generator + 6-layer reader | 1 | mlp | 0.307 | 0.064 | 0.104 |
+| colour | our generator + 6-layer reader | 1 | rf | 0.440 | 0.483 | 0.403 |
+| colour | our generator + 6-layer reader | 1 | mtl | 0.320 | 0.129 | 0.248 |
+| lsb | ours: generator + 1-layer reader | 3 | lr | 0.850 ± 0.003 | 0.771 ± 0.019 | 0.698 ± 0.015 |
+| lsb | ours: generator + 1-layer reader | 3 | mlp | 0.851 ± 0.001 | 0.835 ± 0.025 | 0.770 ± 0.008 |
+| lsb | ours: generator + 1-layer reader | 3 | rf | 0.843 ± 0.005 | 0.889 ± 0.007 | 0.867 ± 0.006 |
+| lsb | ours: generator + 1-layer reader | 3 | mtl | 0.849 ± 0.001 | 0.846 ± 0.013 | 0.784 ± 0.005 |
+| lsb | paper: probegen + 6-layer reader | 3 | lr | 0.839 ± 0.008 | 0.701 ± 0.021 | 0.634 ± 0.016 |
+| lsb | paper: probegen + 6-layer reader | 3 | mlp | 0.847 ± 0.001 | 0.789 ± 0.024 | 0.726 ± 0.028 |
+| lsb | paper: probegen + 6-layer reader | 3 | rf | 0.830 ± 0.007 | 0.887 ± 0.011 | 0.859 ± 0.004 |
+| lsb | paper: probegen + 6-layer reader | 3 | mtl | 0.845 ± 0.003 | 0.792 ± 0.046 | 0.735 ± 0.041 |
+| lsb | paper generator + 1-layer reader | 1 | lr | 0.850 | 0.788 | 0.677 |
+| lsb | paper generator + 1-layer reader | 1 | mlp | 0.850 | 0.839 | 0.752 |
+| lsb | paper generator + 1-layer reader | 1 | rf | 0.833 | 0.899 | 0.868 |
+| lsb | paper generator + 1-layer reader | 1 | mtl | 0.848 | 0.867 | 0.772 |
+| lsb | our generator + 6-layer reader | 1 | lr | 0.853 | 0.758 | 0.680 |
+| lsb | our generator + 6-layer reader | 1 | mlp | 0.850 | 0.828 | 0.770 |
+| lsb | our generator + 6-layer reader | 1 | rf | 0.838 | 0.902 | 0.883 |
+| lsb | our generator + 6-layer reader | 1 | mtl | 0.850 | 0.808 | 0.784 |
+
 ## Ablations (probe-init seed 0; logp; random_mix at the same k)
 
 | family / variant | run | head | learned mapping | random_mix mapping | learned rel. ρ | random_mix rel. ρ |
@@ -123,6 +168,8 @@
 | colour / generator | k=64 noquant | rf | 0.968 | 0.755 | 0.924 | 0.902 |
 | colour / generator | k=128 main | mlp | 0.998 | 0.830 | 0.956 | 0.901 |
 | colour / generator | k=128 main | rf | 0.998 | 0.790 | 0.948 | 0.912 |
+| colour / probegen | k=64 main | mlp | 0.995 | 0.807 | 0.933 | 0.883 |
+| colour / probegen | k=64 main | rf | 0.975 | 0.755 | 0.942 | 0.902 |
 | lsb / direct | k=16 main | mlp | 0.845 | 0.925 | 0.780 | 0.874 |
 | lsb / direct | k=16 main | rf | 0.828 | 0.873 | 0.853 | 0.930 |
 | lsb / direct | k=64 main | mlp | 0.835 | 0.988 | 0.817 | 0.927 |
@@ -139,6 +186,8 @@
 | lsb / generator | k=64 noquant | rf | 0.833 | 0.958 | 0.896 | 0.952 |
 | lsb / generator | k=128 main | mlp | 0.850 | 0.978 | 0.845 | 0.934 |
 | lsb / generator | k=128 main | rf | 0.843 | 0.958 | 0.891 | 0.955 |
+| lsb / probegen | k=64 main | mlp | 0.850 | 0.988 | 0.839 | 0.927 |
+| lsb / probegen | k=64 main | rf | 0.833 | 0.958 | 0.899 | 0.952 |
 
 ## Learned probes by target kind (main runs, seed 0, logp, mlp head; mapping / rel. ρ)
 
@@ -146,5 +195,11 @@
 |---|---|---|---|---|---|
 | colour_direct_k64 | 0.86 / 0.52 | 0.95 / 0.37 | 0.99 / 0.86 | 0.25 / 0.21 | 0.25 / 0.53 |
 | colour_generator_k64 | 1.00 / 0.89 | 1.00 / 0.96 | 1.00 / 0.95 | 0.95 / 0.73 | 1.00 / 0.97 |
+| colour_generator_k64_paperhead | 0.29 / -0.09 | 0.53 / -0.08 | 0.25 / -0.08 | 0.23 / -0.03 | 0.25 / 0.53 |
+| colour_probegen_k64 | 1.00 / 0.88 | 1.00 / 0.95 | 1.00 / 0.93 | 0.97 / 0.88 | 1.00 / 0.97 |
+| colour_probegen_k64_paper | 0.35 / -0.04 | 0.46 / -0.11 | 0.30 / -0.15 | 0.30 / 0.23 | 0.24 / 0.50 |
 | lsb_direct_k64 | 0.93 / 0.21 | 1.00 / 0.61 | 1.00 / 0.13 | 1.00 / 0.85 | 0.25 / 0.35 |
 | lsb_generator_k64 | 1.00 / 0.40 | 1.00 / 0.65 | 1.00 / -0.11 | 1.00 / 0.88 | 0.25 / 0.44 |
+| lsb_generator_k64_paperhead | 1.00 / 0.37 | 1.00 / 0.81 | 1.00 / -0.00 | 1.00 / 0.88 | 0.25 / -0.63 |
+| lsb_probegen_k64 | 1.00 / 0.67 | 1.00 / 0.81 | 1.00 / 0.28 | 1.00 / 0.86 | 0.25 / -0.65 |
+| lsb_probegen_k64_paper | 0.99 / 0.45 | 1.00 / 0.73 | 1.00 / 0.04 | 1.00 / 0.83 | 0.25 / -0.59 |

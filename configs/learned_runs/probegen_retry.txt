@@ -1,0 +1,10 @@
+# Retry of the 6-layer (paper) reader on colour (user-approved 2026-11-16, POST-HOC: decided after the
+# probegen.txt runs, where colour training never left the chance plateau and early stopping ended
+# it at epochs 11-22). Fixed before seeds 20-23 are looked at.
+# --patience 50 = no early stopping (all 50 epochs; the best validation epoch is still kept);
+# --weight-decay 0 = no weight decay on the reader. 4 runs = one wave on a whole node.
+# Run with: RUNS=configs/learned_runs/probegen_retry.txt sbatch slurm/learn_probes_node.sbatch
+colour probegen  64 paper_nostop          --head-layers 5 --hidden 256 --patience 50
+colour probegen  64 paper_nostop_nowd     --head-layers 5 --hidden 256 --patience 50 --weight-decay 0
+colour generator 64 paperhead_nostop      --head-layers 5 --hidden 256 --patience 50
+colour generator 64 paperhead_nostop_nowd --head-layers 5 --hidden 256 --patience 50 --weight-decay 0
