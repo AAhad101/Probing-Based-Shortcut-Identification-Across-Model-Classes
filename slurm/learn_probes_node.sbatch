@@ -12,6 +12,10 @@
 #   CONFIGS="colour:generator lsb:generator" sbatch slurm/learn_probes_node.sbatch
 #   RUNS=configs/learned_runs/extras.txt sbatch slurm/learn_probes_node.sbatch   # any list, 4 at a time
 # Finished runs (eval_s16-19/results.csv exists) are skipped, so resubmitting resumes (FORCE=1: redo).
+# Bad nodes (a crashed GPU breaks CUDA for the whole node: gnode066, gnode069): exclude them, and
+# RESUBMIT=3 makes the job resubmit itself with the node it landed on excluded if no GPU works:
+#   RUNS=configs/learned_runs/all.txt RESUBMIT=3 EXCLUDE=gnode066,gnode069,gnode076 \
+#     sbatch --exclude=gnode066,gnode069,gnode076 slurm/learn_probes_node.sbatch
 # Per-run output: logs/slurm/learn-<job>-<family>_<variant>.txt; results as learn_probes.sbatch.
 #SBATCH --job-name=sp-learn-node
 #SBATCH -A research
@@ -56,7 +60,18 @@ set +e
         if CUDA_VISIBLE_DEVICES="$g" "$PY" slurm/gpu_check.py; then GOOD+=("$g"); fi
     done
     echo "== working GPUs: [${GOOD[*]}] of [${JOB_GPUS[*]}] on $(hostname)"
-    if [ "${#GOOD[@]}" -eq 0 ]; then echo "no usable GPU on $(hostname)"; exit 3; fi
+    if [ "${#GOOD[@]}" -eq 0 ]; then
+        echo "no usable GPU on $(hostname)"
+        # RESUBMIT=n: submit this job again (same env: RUNS, EPOCHS, ...) with this node excluded,
+        # at most n more times. EXCLUDE carries the bad nodes found so far.
+        if [ "${RESUBMIT:-0}" -gt 0 ]; then
+            NEW_EXCLUDE="${EXCLUDE:+$EXCLUDE,}$(hostname -s)"
+            echo "== resubmitting with --exclude=$NEW_EXCLUDE ($(( RESUBMIT - 1 )) resubmits left)"
+            RESUBMIT=$(( RESUBMIT - 1 )) EXCLUDE="$NEW_EXCLUDE" \
+                sbatch --exclude="$NEW_EXCLUDE" slurm/learn_probes_node.sbatch
+        fi
+        exit 3
+    fi
     if [ "${GPU_ONLY:-0}" = 1 ]; then echo "== GPU_ONLY=1: stopping here"; exit 0; fi
 
     # 3. the runs, at most one per working GPU at a time

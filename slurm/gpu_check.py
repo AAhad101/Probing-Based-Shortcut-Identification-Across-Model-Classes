@@ -73,6 +73,12 @@ def device_access() -> None:
         except OSError as e:
             res.append(f"{os.path.basename(path)}=DENIED({e.errno})")
     print("open() test:", " ".join(res) or "(no /dev/nvidia* files)")
+    if any(r.startswith("nvidia-uvm=DENIED(5)") for r in res):
+        print("  -> nvidia-uvm gives an I/O error (errno 5): the UVM driver is broken on this node, usually"
+              " because one of its GPUs has crashed (see 'Unable to determine the device handle' above)."
+              " CUDA then fails for every GPU on the node: exclude it.")
+    elif any("uvm=DENIED(1)" in r or "uvm=DENIED(13)" in r for r in res):
+        print("  -> nvidia-uvm blocked by permissions / the job's device cgroup: a Slurm configuration issue.")
 
 
 def main() -> int:

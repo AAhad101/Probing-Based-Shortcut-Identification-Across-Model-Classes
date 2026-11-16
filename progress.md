@@ -363,6 +363,9 @@ GPUs OK (driver 570.211 node; the single-GPU failures were on driver-595 nodes, 
   parallel on one node ~50 min.
 - Decided next (user, 2026-11-16): 24 runs in `configs/learned_runs/all.txt` — 4 main + probe-init
   seeds 1, 2 + no quantisation + k = 16 / 128. Estimate ~4.5-5.5 h on one whole node (6 rounds of 4).
+- Job 84094 (first try of the 24 runs) landed on gnode069, whose GPU 0 has crashed; that breaks
+  /dev/nvidia-uvm (EIO) and so CUDA on the whole node. No run started. Resubmit excluding gnode066,
+  gnode069, gnode076 (RESUBMIT=3 handles further bad nodes). Admins to be told about the dead GPUs.
 
 ## Run history
 

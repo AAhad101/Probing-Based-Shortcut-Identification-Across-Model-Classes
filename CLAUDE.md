@@ -33,7 +33,7 @@ Keep this file short: rules and current state only. History goes in the README c
 | Name | Hardware | Use for |
 |---|---|---|
 | `mac` | MacBook (CPU / Apple MPS), sandboxed Claude Code | code, tests, small runs, docs |
-| `cluster` | IIIT Ada (SLURM): nodes of 4x GTX 1080 Ti or RTX 2080 Ti, 40 CPUs, 128 GB, Ubuntu 18.04 | zoo training, pilot runs |
+| `cluster` | IIIT Ada (SLURM 26.05): nodes of 4x GTX 1080 Ti or RTX 2080 Ti, 40 CPUs, 128 GB, Ubuntu 22.04 since the Nov 2026 maintenance (the pinned 18.04-era env still works) | zoo training, pilot runs |
 
 The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
 cache, model weights, features, previews); it is gitignored. Results that other agents
@@ -143,6 +143,12 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-16 · mac** — Job 84094 (24-run list) landed on gnode069 and did nothing: GPU 0 there has
+  crashed ("Unable to determine the device handle for GPU0 0000:02:00.0"), which makes /dev/nvidia-uvm
+  fail with EIO, so CUDA fails (999) for all 4 GPUs. Same fault as gnode066; driver version was a red
+  herring (gnode069 runs 570). Bad nodes: gnode066, gnode069 (gnode076 suspect). Ada is now Ubuntu
+  22.04.5 / Slurm 26.05. `learn_probes_node.sbatch`: opt-in `RESUBMIT=n` (+ `EXCLUDE`) resubmits
+  itself with the bad node excluded; gpu_check explains uvm errno 5. Next: resubmit with the excludes.
 - **2026-11-16 · mac** — Analysed whole-node timing pilot (job 82277, gnode090, driver 570): all 4
   GPUs OK, 4.8 s/epoch at LIMIT=200, 8-14 min per run incl. full comparison. Full-run estimate
   ~35-50 min per run, ~50 min for all 4 on one node. Cloud Run also verified (RTX PRO 6000 GPU
