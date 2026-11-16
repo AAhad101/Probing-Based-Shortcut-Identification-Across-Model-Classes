@@ -505,3 +505,4 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-11-16 13:04 | 84109 | Learned probes, whole node: configs/learned_runs/all.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-16 11:05 | 84823 | Learned probes, whole node: configs/learned_runs/probegen.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-16 18:58 | 85500 | Learned probes, whole node: configs/learned_runs/probegen_retry.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
+| 2026-11-16 14:59 | 85720 | Test zoo 2 (artifacts/zoo_test2), seeds 20 21 22 23 | done | 960 ok, 0 failed (expect 960) | results/zoo_test2/summary.md |
