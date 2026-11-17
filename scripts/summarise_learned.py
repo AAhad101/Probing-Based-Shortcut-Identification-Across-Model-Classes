@@ -142,7 +142,8 @@ def main() -> None:
     runs = load(root, args.eval)
     out = [f"# Learned probes: all runs ({args.eval})", "",
            f"{len(runs)} runs. Mapping chance = 0.25. Heads use the fixed hyperparameters from "
-           "results/final/chosen_hparams.json, fitted on seeds 0-15 (all 5 model kinds) and scored on the "
+           f"{'results/cifar/final/chosen_hparams.json, fitted on CIFAR dev seeds 0-7' if 'cifar' in str(root) else 'results/final/chosen_hparams.json, fitted on seeds 0-15'}"
+           " (all 5 model kinds) and scored on the "
            f"evaluation seeds of `{args.eval}`. For eval_s16-19 these seeds also chose the stopping epoch, so "
            "learned probes are slightly favoured there; the clean test is eval_s20-23.", "",
            "## Runs", "", "| run | best epoch | validation score |", "|---|---|---|"]

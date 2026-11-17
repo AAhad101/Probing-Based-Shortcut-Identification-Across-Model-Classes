@@ -555,6 +555,38 @@ family; `results/cifar/final/chosen_hparams.json` replaced). Dev CV: `results/ci
   Spearman 0.17 / 0.41 (reliance ≈ 0, nothing to rank).
 - Next (user's call): CIFAR `STAGE=test` once.
 
+## CIFAR final test, locked seeds 16-19 (cifar-r4lqp, 2026-11-17) — test seeds now spent
+
+800 dev → 400 test models per family, scored once. `results/cifar/final/summary.md`.
+- Colour tier 0 / logp: mapping 0.90-0.95, reliance Spearman 0.87-0.93; entropy 0.73-0.84 / 0.78-0.90.
+- LSB tier 0 / logp: mapping 0.78-0.82, reliance 0.88-0.92; entropy 0.59-0.66 / 0.84-0.91.
+- Agrees with dev CV (colour 0.88-0.92 / 0.86-0.91, lsb 0.83-0.87 / 0.88-0.89).
+
+## CIFAR learned probes, validation seeds 16-19 (cifar-n2sp6, 15 runs, ~1 h, 2026-11-17)
+
+Train dev 0-7, stop on 16-19 (so these numbers favour learned probes; clean test = seeds 20-23, pending).
+`results/cifar/learned/SUMMARY_eval_s16-19.md`. Test zoo 20-23: 959/960 first (1 lsb lr OOM at 6 workers),
+retrained with 2 workers; learn_test refused until complete (as designed).
+- Colour generator: mapping 0.97-0.98 vs random_mix 0.82-0.89 and best random type 0.87-0.96 (smooth);
+  reliance ρ 0.84-0.91 ≈ random (0.80-0.92); within-ρ lower than random (0.69-0.71 vs 0.75-0.86).
+- Colour direct fails again (mapping 0.62-0.71), as on MNIST.
+- LSB generator: mapping 0.86 vs random 0.65-0.76 — a clear win, unlike MNIST (where the LSB-SVM blind
+  spot made learned < random). Reliance ρ 0.79-0.90 vs random 0.87-0.93 (no better; mlp/mtl worse).
+  By kind (mlp head): cnn 0.76-0.80 mapping, resnet 0.55-0.65 (both mostly ignore LSB), lr 1.00, svm 0.92-0.95.
+- LSB direct ≈ random_mix on mapping (0.64-0.70), worse on reliance.
+- Transfer (neural-only training): mapping 0.72 vs 0.87; lr still 1.00, but **svm 0.38** (vs 0.92) and
+  resnet 0.40 — on CIFAR the generator does need the classical SVMs in training to read them.
+
+## CIFAR learned probes, clean test seeds 20-23 (cifar-q5vx6 retrain + cifar-f8cjw, 2026-11-17) — spent
+
+15/15 runs scored once. `results/cifar/learned/SUMMARY_eval_s20-23.md`. Confirms validation:
+- Colour generator mapping 0.95-0.98 vs random_mix 0.70-0.83, best random type 0.84-0.90 (smooth);
+  reliance ρ 0.81-0.89 vs random 0.79-0.90 (tie or slightly lower).
+- LSB generator mapping 0.85-0.87 vs random 0.63-0.76 / best type 0.71-0.78; reliance 0.80-0.88 vs
+  0.86-0.91 (lower for lr/mlp/mtl, tie for rf).
+- Direct fails for colour (0.56-0.63), ≈ random for LSB mapping; LSB direct + RF best reliance (0.93).
+- Transfer (neural-only LSB): overall mapping 0.77 vs 0.86; svm 0.55 vs 0.95, lr 1.00 either way.
+
 ## Run history
 
 Every Ada job appends a row here automatically (newest at the bottom).

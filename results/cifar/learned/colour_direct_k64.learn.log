@@ -1,0 +1,16 @@
+train: 480 differentiable models, seeds [0, 1, 2, 3, 4, 5, 6, 7], by kind {np.str_('cnn'): 160, np.str_('mlp'): 160, np.str_('resnet_linear'): 160}, 320 skipped (not differentiable)
+val: 240 differentiable models, seeds [16, 17, 18, 19], by kind {np.str_('cnn'): 80, np.str_('mlp'): 80, np.str_('resnet_linear'): 80}, 160 skipped (not differentiable)
+loaded in 389s; colour / direct / k=64 on cuda
+  epoch   0  loss 2.2816  val mapping 0.408  within-rho 0.686  (4s)
+  epoch   1  loss 2.0284  val mapping 0.442  within-rho 0.589  (3s)
+  epoch   2  loss 1.9016  val mapping 0.467  within-rho 0.593  (3s)
+  epoch   3  loss 1.8026  val mapping 0.463  within-rho 0.609  (3s)
+  epoch   4  loss 1.7352  val mapping 0.483  within-rho 0.567  (3s)
+  epoch   5  loss 1.6615  val mapping 0.479  within-rho 0.607  (3s)
+  epoch   6  loss 1.5973  val mapping 0.487  within-rho 0.582  (3s)
+  epoch   7  loss 1.5761  val mapping 0.504  within-rho 0.557  (3s)
+  epoch   8  loss 1.4886  val mapping 0.492  within-rho 0.538  (3s)
+  epoch   9  loss 1.4294  val mapping 0.496  within-rho 0.538  (3s)
+  epoch  10  loss 1.4186  val mapping 0.508  within-rho 0.579  (3s)
+best epoch 0: {'epoch': 0, 'train_loss': 2.2815778891245526, 'seconds': 4.057181825999976, 'mapping_acc': 0.4083333333333333, 'reliance_within_rho': 0.6860506287932626, 'reliance_spearman': 0.6167256863163239, 'score': 0.5471919810632979}
+11 epochs, 3s per epoch, 426s in total; written to /mnt/gcs/results/cifar/learned/colour_direct_k64

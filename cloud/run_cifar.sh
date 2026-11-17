@@ -15,6 +15,11 @@
 #                      dropped -> results/cifar/detector/$PROBE_GROUPS/                    (1 task)
 #   STAGE=tune         final protocol step 1: tune each head on dev seeds, tier0/logp -> results/cifar/final/
 #   STAGE=test         final protocol step 2: score the locked test seeds 16-19 ONCE (FORCE=1 to redo)
+#   STAGE=learn        learned probes: task i = line i of $LEARN_RUNS (configs/learned_runs/cifar.txt); train on
+#                      dev seeds 0-7, stopping epoch on 16-19, then score on 16-19 -> results/cifar/learned/<run>/
+#   STAGE=learn_test   score every learned run once on the CIFAR test zoo, seeds 20-23 ($ZOO_TEST2) -> <run>/eval_s20-23
+#   The test zoo: STAGE=zoo SEEDS="20 21 22 23" ZOO_OUT=$GCS/artifacts/cifar_zoo_test2 (kept out of cifar_zoo,
+#   which detect.py / final_eval.py read).
 # Other env: JOBS (models per GPU at once, 4), CPU_WORKERS (6), KINDS (all five), K (64), GCS (/mnt/gcs), SEEDS (0-7 16-19).
 set -euo pipefail
 GCS="${GCS:-/mnt/gcs}"
@@ -34,6 +39,11 @@ export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
 ln -sfn "$GCS/artifacts" /app/artifacts          # artifacts/cifar, artifacts/torch from the bucket
 export TORCH_HOME=/app/artifacts/torch
 ZOO="$GCS/artifacts/cifar_zoo"
+ZOO_OUT="${ZOO_OUT:-$ZOO}"                       # where STAGE=zoo writes (the seed 20-23 test zoo goes elsewhere)
+ZOO_TEST2="$GCS/artifacts/cifar_zoo_test2"
+GRID=(0.6 0.8 0.9 0.95 0.98)                     # CIFAR main rho grid (user decision 2026-11-16); 1.0 excluded
+DEV=(0 1 2 3 4 5 6 7); VAL=(16 17 18 19); TEST2=(20 21 22 23)
+LEARN_RUNS="${LEARN_RUNS:-configs/learned_runs/cifar.txt}"
 CACHE="$GCS/artifacts/cifar_detector"
 RES="$GCS/results/cifar"
 FEATURES=/tmp/cifar_features                     # per-task ResNet feature cache (FeatureStore is per process tree)
@@ -71,10 +81,10 @@ pilot)
 zoo)
     need_gpu
     read -r -a R <<< "${RHOS:?set RHOS (the CIFAR rho grid chosen from the pilot, plus 1.0)}"
-    python scripts/zoo.py --seeds "${SEEDS[@]}" --kinds "${KINDS[@]}" --rhos "${R[@]}" --out "$ZOO" \
+    python scripts/zoo.py --seeds "${SEEDS[@]}" --kinds "${KINDS[@]}" --rhos "${R[@]}" --out "$ZOO_OUT" \
         --features "$FEATURES" --gpus 0 --jobs-per-gpu "$JOBS" --cpu-workers "$CPU_WORKERS" --threads 1 \
         --shard "$I/$N" \
-        2>&1 | tee "$RES/zoo-task$I.log"
+        2>&1 | tee "$RES/zoo-$(basename "$ZOO_OUT")-task$I.log"
     ;;
 zoo_summary)
     python scripts/summarise_pilot.py --stage 2 --runs "$ZOO" --out "$RES/zoo" --title "CIFAR-10 zoo"
@@ -98,6 +108,33 @@ test)
     OMP_NUM_THREADS=1 python scripts/final_eval.py --score-test --hparams "$RES/final/chosen_hparams.json" \
         --groups tiers --tune-group tier0 --tune-variant logp --cache "$CACHE" --out "$RES/final" --k "$K" \
         --jobs "$CPUS" "${extra[@]}" 2>&1 | tee "$RES/test.log"
+    ;;
+learn|learn_test)
+    # line I of the run list (comments and blank lines dropped): "family variant k tag [extra args]"
+    mapfile -t LINES < <(sed 's/#.*//' "$LEARN_RUNS" | grep -v '^[[:space:]]*$')
+    [ "$I" -lt "${#LINES[@]}" ] || { echo "task $I: no run (list has ${#LINES[@]})"; exit 0; }
+    read -r family variant k tag extra <<< "${LINES[$I]}"
+    name="${family}_${variant}_k${k}"; [ "$tag" != "-" ] && name="${name}_${tag}"
+    out="$RES/learned/$name"
+    echo "== task $I: $name ${extra:+(extra: $extra)} -> $out"
+    mkdir -p "$out"
+    if [ "$STAGE" = learn ]; then
+        need_gpu
+        if [ -f "$out/eval_s16-19/results.csv" ] && [ "${FORCE:-0}" != 1 ]; then echo "done already: $out"; exit 0; fi
+        # shellcheck disable=SC2086
+        python scripts/learn_probes.py --family "$family" --variant "$variant" --k "$k" --zoo "$ZOO" \
+            --train-seeds "${DEV[@]}" --val-seeds "${VAL[@]}" --rhos "${GRID[@]}" --out "$out" $extra 2>&1 | tee "$out.learn.log"
+        python scripts/eval_learned.py --run "$out" --zoo "$ZOO" --train-seeds "${DEV[@]}" --eval-seeds "${VAL[@]}" \
+            --rhos "${GRID[@]}" --hparams "$RES/final/chosen_hparams.json" --force 2>&1 | tee "$out.eval_s16-19.log"
+    else
+        n=$(ls "$ZOO_TEST2"/*/metrics.json 2>/dev/null | wc -l)
+        [ "$n" -eq 960 ] || { echo "test zoo has $n / 960 models: train it first" >&2; exit 2; }
+        [ -f "$out/probes.npy" ] || { echo "no learned probes in $out" >&2; exit 2; }
+        if [ -f "$out/eval_s20-23/results.csv" ]; then echo "already scored on 20-23 (never redone): $out"; exit 0; fi
+        python scripts/eval_learned.py --run "$out" --zoo "$ZOO" --eval-zoo "$ZOO_TEST2" --train-seeds "${DEV[@]}" \
+            --eval-seeds "${TEST2[@]}" --rhos "${GRID[@]}" --hparams "$RES/final/chosen_hparams.json" \
+            2>&1 | tee "$out.eval_s20-23.log"
+    fi
     ;;
 *)
     echo "unknown STAGE=$STAGE" >&2; exit 2 ;;

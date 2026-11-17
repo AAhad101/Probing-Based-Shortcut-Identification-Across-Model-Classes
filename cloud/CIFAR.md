@@ -131,6 +131,20 @@ Optional dev-seed experiments, before `test`, as on MNIST:
 `tune`, `test` and `dev` are CPU work (sklearn, 20 vCPU). Running them on a GPU task wastes the
 GPU but keeps one job; they take ~0.5–1 h in total.
 
+## 7b. Learned probes (MNIST protocol)
+
+Train on dev seeds 0-7, choose the stopping epoch on 16-19, test once on a separate seed 20-23 zoo.
+
+```bash
+gcloud run jobs execute cifar --region $REGION --tasks 3 --update-env-vars \
+  "^@^STAGE=zoo@SEEDS=20 21 22 23@ZOO_OUT=/mnt/gcs/artifacts/cifar_zoo_test2@CPU_WORKERS=6@RHOS=0.6 0.8 0.9 0.95 0.98 1.0" --wait
+gcloud run jobs execute cifar --region $REGION --tasks 15 --update-env-vars STAGE=learn --wait       # validation 16-19
+gcloud run jobs execute cifar --region $REGION --tasks 15 --update-env-vars STAGE=learn_test --wait  # ONCE: seeds 20-23
+gcloud storage cp -r gs://$BUCKET/results/cifar/learned results/cifar/
+```
+Task i runs line i of `configs/learned_runs/cifar.txt`. `learn_test` refuses unless the test zoo has 960
+models, and never re-scores a run.
+
 ## 8. Watching and stopping
 
 ```bash

@@ -1,0 +1,22 @@
+train: 800 differentiable models, seeds [0, 1, 2, 3, 4, 5, 6, 7], by kind {np.str_('cnn'): 160, np.str_('lr'): 160, np.str_('mlp'): 160, np.str_('resnet_linear'): 160, np.str_('svm'): 160}, 0 skipped (not differentiable)
+val: 400 differentiable models, seeds [16, 17, 18, 19], by kind {np.str_('cnn'): 80, np.str_('lr'): 80, np.str_('mlp'): 80, np.str_('resnet_linear'): 80, np.str_('svm'): 80}, 0 skipped (not differentiable)
+loaded in 353s; lsb / direct / k=64 on cuda
+  epoch   0  loss 1.7534  val mapping 0.573  within-rho 0.778  (5s)
+  epoch   1  loss 1.3097  val mapping 0.610  within-rho 0.854  (4s)
+  epoch   2  loss 1.1266  val mapping 0.625  within-rho 0.880  (4s)
+  epoch   3  loss 1.0382  val mapping 0.620  within-rho 0.884  (4s)
+  epoch   4  loss 0.9712  val mapping 0.623  within-rho 0.891  (4s)
+  epoch   5  loss 0.9362  val mapping 0.620  within-rho 0.892  (4s)
+  epoch   6  loss 0.9182  val mapping 0.650  within-rho 0.894  (4s)
+  epoch   7  loss 0.8856  val mapping 0.635  within-rho 0.876  (4s)
+  epoch   8  loss 0.8799  val mapping 0.630  within-rho 0.892  (4s)
+  epoch   9  loss 0.8707  val mapping 0.632  within-rho 0.886  (4s)
+  epoch  10  loss 0.8563  val mapping 0.637  within-rho 0.876  (4s)
+  epoch  11  loss 0.8602  val mapping 0.640  within-rho 0.872  (4s)
+  epoch  12  loss 0.8525  val mapping 0.635  within-rho 0.863  (4s)
+  epoch  13  loss 0.8435  val mapping 0.630  within-rho 0.863  (4s)
+  epoch  14  loss 0.8264  val mapping 0.662  within-rho 0.878  (4s)
+  epoch  15  loss 0.8327  val mapping 0.642  within-rho 0.861  (4s)
+  epoch  16  loss 0.8319  val mapping 0.632  within-rho 0.854  (4s)
+best epoch 6: {'epoch': 6, 'train_loss': 0.918228554725647, 'seconds': 3.6877346699999975, 'mapping_acc': 0.65, 'reliance_within_rho': 0.8941366875693516, 'reliance_spearman': 0.9076142736597652, 'score': 0.7720683437846758}
+17 epochs, 4s per epoch, 418s in total; written to /mnt/gcs/results/cifar/learned/lsb_direct_k64

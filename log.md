@@ -9767,3 +9767,15 @@ written to results/zoo_test2
   zoo_summary (cifar-p4sjj), descriptors (cifar-zrz7n), tune (cifar-tz5cj: 800 dev / 400 test models per
   family), dev tiers (cifar-ndsz9, 18:24 → ~19:55 UTC) all succeeded. Results in `results/cifar/{zoo,final,
   detector/tiers}`; the neural-only dev run kept as `results/cifar/detector/tiers_neural_only/`.
+- CIFAR `STAGE=test` (cifar-r4lqp): locked seeds 16-19 scored once, 400 test models per family; `results/cifar/final/`.
+
+## 2026-11-17 — CIFAR learned probes (cloud chain started)
+
+- `--rhos` for learn_probes.py / eval_learned.py; Mac smoke on the 16-model classical CIFAR zoo (lsb, 1 epoch,
+  eval with results/cifar/final/chosen_hparams.json) ok; 138 tests pass.
+- Cloud: redeploy, STAGE=zoo seeds 20-23 → artifacts/cifar_zoo_test2, STAGE=learn (15 tasks), STAGE=learn_test.
+- cifar-5fmfd (test zoo, 3 tasks): 959/960, 1 OOM (lsb_lr_m1_r0.9_s23, -9). cifar-n2sp6 (learn, 15 tasks): 15/15,
+  21:03 → ~22:00 UTC. cifar-ntqg6 (learn_test): refused, "test zoo has 959 / 960" — nothing scored.
+  Retrain of the 1 model with CPU_WORKERS=2, then learn_test, started. Validation summary:
+  `results/cifar/learned/SUMMARY_eval_s16-19.md`.
+- cifar-q5vx6: test zoo 960/960. cifar-f8cjw (learn_test): 15/15 scored once on seeds 20-23; summary `results/cifar/learned/SUMMARY_eval_s20-23.md`.

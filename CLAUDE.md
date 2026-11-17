@@ -147,6 +147,12 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-17 · mac** — CIFAR test seeds 16-19 scored once (cifar-r4lqp, `results/cifar/final/`). CIFAR learned
+  probes, MNIST protocol (user): train dev 0-7, stop on 16-19, test once on a new CIFAR zoo 20-23
+  (`artifacts/cifar_zoo_test2`, kept out of cifar_zoo). `--rhos` added to learn_probes / eval_learned (default
+  MNIST grid); `configs/learned_runs/cifar.txt` (12 main + 3 neural-only); stages `learn`, `learn_test` in
+  run_cifar.sh; 138 tests pass. Done: 15 runs validated (16-19) and scored once on CIFAR test seeds 20-23
+  (spent); analysis in progress.md.
 - **2026-11-17 · mac** — User: leave the LSB-SVM blind spot as a limitation; add a transfer test. New
   `configs/learned_runs/neural_only.txt` (3 LSB generator runs, `--kinds cnn mlp resnet_linear`, seeds 0-2; colour
   needs none: its lr/svm are HOG, never trained through). `summarise_learned.py` gains a transfer table. Next: user

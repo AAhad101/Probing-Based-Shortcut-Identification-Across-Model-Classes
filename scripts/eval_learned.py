@@ -44,6 +44,8 @@ def main() -> None:
     p.add_argument("--train-seeds", type=int, nargs="*", default=list(DEV_SEEDS))
     p.add_argument("--eval-seeds", type=int, nargs="*", default=list(TEST_SEEDS))
     p.add_argument("--hparams", default="results/final/chosen_hparams.json")
+    p.add_argument("--rhos", type=float, nargs="*", default=list(ZOO_RHOS),
+                   help="rho levels to use (default: the MNIST zoo grid; CIFAR: 0.6 0.8 0.9 0.95 0.98)")
     p.add_argument("--heads", nargs="*", default=list(HEADS), choices=list(HEADS))
     p.add_argument("--probe-seed", type=int, default=0, help="seed of the fixed random probe sets")
     p.add_argument("--out", default=None)
@@ -63,8 +65,8 @@ def main() -> None:
     sets = {"learned": learned, "random_mix": random_mix(family, k, builder, args.probe_seed)}
     sets.update({f"random_{kind}": make_probes(kind, family, k, builder, args.probe_seed)
                  for kind in kinds_for(family, (0,))})
-    train_runs = select_runs(args.zoo, family, args.train_seeds, rhos=ZOO_RHOS)
-    eval_runs = select_runs(args.eval_zoo or args.zoo, family, args.eval_seeds, rhos=ZOO_RHOS)
+    train_runs = select_runs(args.zoo, family, args.train_seeds, rhos=args.rhos)
+    eval_runs = select_runs(args.eval_zoo or args.zoo, family, args.eval_seeds, rhos=args.rhos)
     if not train_runs or not eval_runs:
         raise SystemExit(f"{family}: {len(train_runs)} training and {len(eval_runs)} evaluation models found")
     print(f"{family}: k={k}, {len(train_runs)} training models (seeds {sorted(set(args.train_seeds))}), "

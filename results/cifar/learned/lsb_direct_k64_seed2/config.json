@@ -1,0 +1,63 @@
+{
+ "family": "lsb",
+ "zoo": "/mnt/gcs/artifacts/cifar_zoo",
+ "train_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "val_seeds": [
+  16,
+  17,
+  18,
+  19
+ ],
+ "kinds": [
+  "cnn",
+  "mlp",
+  "resnet_linear",
+  "lr",
+  "svm"
+ ],
+ "rhos": [
+  0.6,
+  0.8,
+  0.9,
+  0.95,
+  0.98
+ ],
+ "n_train": 800,
+ "n_val": 400,
+ "best_epoch": 26,
+ "best": {
+  "epoch": 26,
+  "train_loss": 0.7935095071792603,
+  "seconds": 3.6974274219999756,
+  "mapping_acc": 0.665,
+  "reliance_within_rho": 0.8824208716019395,
+  "reliance_spearman": 0.8935870676478079,
+  "score": 0.7737104358009698
+ },
+ "device": "cuda",
+ "variant": "direct",
+ "k": 64,
+ "epochs": 50,
+ "batch_models": 32,
+ "lr": 0.0003,
+ "probe_lr": null,
+ "hidden": 128,
+ "head_layers": 1,
+ "lam": 1.0,
+ "weight_decay": 0.01,
+ "quantise": "ste",
+ "patience": 10,
+ "seed": 2,
+ "latent": 32,
+ "width": 64,
+ "extra_layers": 2
+}

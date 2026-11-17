@@ -1,0 +1,21 @@
+# CIFAR learned probes (user request 2026-11-17: "follow what has been done on MNIST"). Same format as
+# all.txt: family variant k tag [extra learn_probes.py args]. Run on Cloud Run, one run per task:
+#   STAGE=learn       train (dev seeds 0-7), stopping epoch on 16-19, score on 16-19 (validation)
+#   STAGE=learn_test  score once on the CIFAR test zoo, seeds 20-23 (artifacts/cifar_zoo_test2)
+# MNIST's main runs (generator + direct, probe-init seeds 0-2) and the neural-only LSB transfer runs.
+# MNIST's ablations (noquant, k = 16 / 128, probegen) are not repeated here.
+colour generator 64 -
+colour direct    64 -
+lsb    generator 64 -
+lsb    direct    64 -
+colour generator 64 seed1 --seed 1
+colour direct    64 seed1 --seed 1
+lsb    generator 64 seed1 --seed 1
+lsb    direct    64 seed1 --seed 1
+colour generator 64 seed2 --seed 2
+colour direct    64 seed2 --seed 2
+lsb    generator 64 seed2 --seed 2
+lsb    direct    64 seed2 --seed 2
+lsb    generator 64 neural       --kinds cnn mlp resnet_linear
+lsb    generator 64 neural_seed1 --kinds cnn mlp resnet_linear --seed 1
+lsb    generator 64 neural_seed2 --kinds cnn mlp resnet_linear --seed 2

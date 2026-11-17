@@ -1,0 +1,155 @@
+[
+ {
+  "epoch": 0,
+  "train_loss": 1.7534053754806518,
+  "seconds": 4.525387620999993,
+  "mapping_acc": 0.5725,
+  "reliance_within_rho": 0.7782558929033834,
+  "reliance_spearman": 0.8337020802977437,
+  "score": 0.6753779464516917
+ },
+ {
+  "epoch": 1,
+  "train_loss": 1.3097471141815185,
+  "seconds": 3.7955817319999596,
+  "mapping_acc": 0.61,
+  "reliance_within_rho": 0.854347099641244,
+  "reliance_spearman": 0.8942818161395547,
+  "score": 0.732173549820622
+ },
+ {
+  "epoch": 2,
+  "train_loss": 1.1266151881217956,
+  "seconds": 3.7318960160000074,
+  "mapping_acc": 0.625,
+  "reliance_within_rho": 0.8802323741638475,
+  "reliance_spearman": 0.9018583496681661,
+  "score": 0.7526161870819237
+ },
+ {
+  "epoch": 3,
+  "train_loss": 1.0381689882278442,
+  "seconds": 3.6951704269999937,
+  "mapping_acc": 0.62,
+  "reliance_within_rho": 0.8840794156955821,
+  "reliance_spearman": 0.90682020189325,
+  "score": 0.7520397078477911
+ },
+ {
+  "epoch": 4,
+  "train_loss": 0.9712232375144958,
+  "seconds": 3.685957357999996,
+  "mapping_acc": 0.6225,
+  "reliance_within_rho": 0.8913325104075259,
+  "reliance_spearman": 0.9056170402692575,
+  "score": 0.7569162552037629
+ },
+ {
+  "epoch": 5,
+  "train_loss": 0.936232168674469,
+  "seconds": 3.6826994309999463,
+  "mapping_acc": 0.62,
+  "reliance_within_rho": 0.891829796131345,
+  "reliance_spearman": 0.9053193191725255,
+  "score": 0.7559148980656725
+ },
+ {
+  "epoch": 6,
+  "train_loss": 0.918228554725647,
+  "seconds": 3.6877346699999975,
+  "mapping_acc": 0.65,
+  "reliance_within_rho": 0.8941366875693516,
+  "reliance_spearman": 0.9076142736597652,
+  "score": 0.7720683437846758
+ },
+ {
+  "epoch": 7,
+  "train_loss": 0.8856461310386657,
+  "seconds": 3.6802415050000263,
+  "mapping_acc": 0.635,
+  "reliance_within_rho": 0.8764607182991627,
+  "reliance_spearman": 0.8888823897752672,
+  "score": 0.7557303591495814
+ },
+ {
+  "epoch": 8,
+  "train_loss": 0.8799003696441651,
+  "seconds": 3.6974647420000224,
+  "mapping_acc": 0.63,
+  "reliance_within_rho": 0.8923442042320033,
+  "reliance_spearman": 0.9069479088662135,
+  "score": 0.7611721021160016
+ },
+ {
+  "epoch": 9,
+  "train_loss": 0.8707076954841614,
+  "seconds": 3.6877112819999525,
+  "mapping_acc": 0.6325,
+  "reliance_within_rho": 0.8863238553726906,
+  "reliance_spearman": 0.8948594618903408,
+  "score": 0.7594119276863454
+ },
+ {
+  "epoch": 10,
+  "train_loss": 0.8562902307510376,
+  "seconds": 3.6521290040000167,
+  "mapping_acc": 0.6375,
+  "reliance_within_rho": 0.8760261166653518,
+  "reliance_spearman": 0.890994614771757,
+  "score": 0.7567630583326759
+ },
+ {
+  "epoch": 11,
+  "train_loss": 0.8601814651489258,
+  "seconds": 3.637252792999959,
+  "mapping_acc": 0.64,
+  "reliance_within_rho": 0.8724114198898087,
+  "reliance_spearman": 0.8809837372306717,
+  "score": 0.7562057099449044
+ },
+ {
+  "epoch": 12,
+  "train_loss": 0.8524613881111145,
+  "seconds": 3.6437956879999547,
+  "mapping_acc": 0.635,
+  "reliance_within_rho": 0.8630588701425241,
+  "reliance_spearman": 0.8687681076255029,
+  "score": 0.7490294350712621
+ },
+ {
+  "epoch": 13,
+  "train_loss": 0.8434520578384399,
+  "seconds": 3.6576892690000022,
+  "mapping_acc": 0.63,
+  "reliance_within_rho": 0.8632594266925333,
+  "reliance_spearman": 0.8759664144391698,
+  "score": 0.7466297133462667
+ },
+ {
+  "epoch": 14,
+  "train_loss": 0.8263627862930298,
+  "seconds": 3.6940607749999685,
+  "mapping_acc": 0.6625,
+  "reliance_within_rho": 0.878479689564014,
+  "reliance_spearman": 0.8895915589137853,
+  "score": 0.770489844782007
+ },
+ {
+  "epoch": 15,
+  "train_loss": 0.8327181148529053,
+  "seconds": 3.703395023999974,
+  "mapping_acc": 0.6425,
+  "reliance_within_rho": 0.8611188476301892,
+  "reliance_spearman": 0.8651128922648981,
+  "score": 0.7518094238150945
+ },
+ {
+  "epoch": 16,
+  "train_loss": 0.831905574798584,
+  "seconds": 3.691011428999957,
+  "mapping_acc": 0.6325,
+  "reliance_within_rho": 0.8544073977904734,
+  "reliance_spearman": 0.862866654678527,
+  "score": 0.7434536988952367
+ }
+]

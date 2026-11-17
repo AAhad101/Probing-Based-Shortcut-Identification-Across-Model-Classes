@@ -39,6 +39,8 @@ def main() -> None:
     p.add_argument("--train-seeds", type=int, nargs="*", default=list(DEV_SEEDS))
     p.add_argument("--val-seeds", type=int, nargs="*", default=list(TEST_SEEDS))
     p.add_argument("--kinds", nargs="*", default=list(KINDS), help="target kinds (non-differentiable ones are skipped)")
+    p.add_argument("--rhos", type=float, nargs="*", default=list(ZOO_RHOS),
+                   help="rho levels to use (default: the MNIST zoo grid; CIFAR: 0.6 0.8 0.9 0.95 0.98)")
     p.add_argument("--epochs", type=int, default=50)
     p.add_argument("--batch-models", type=int, default=32)
     p.add_argument("--lr", type=float, default=3e-4)
@@ -67,7 +69,7 @@ def main() -> None:
     start = time.perf_counter()
     sets = {}
     for name, seeds in (("train", args.train_seeds), ("val", args.val_seeds)):
-        runs = select_runs(args.zoo, args.family, seeds, kinds=args.kinds, rhos=ZOO_RHOS)
+        runs = select_runs(args.zoo, args.family, seeds, kinds=args.kinds, rhos=args.rhos)
         if args.limit:
             runs = runs[:: max(1, len(runs) // args.limit)][: args.limit]
         models, meta, skipped = load_models(runs, device, store)
@@ -86,7 +88,7 @@ def main() -> None:
     (out / "history.json").write_text(json.dumps(res["history"], indent=1))
     (out / "config.json").write_text(json.dumps(
         {"family": args.family, "zoo": args.zoo, "train_seeds": args.train_seeds, "val_seeds": args.val_seeds,
-         "kinds": args.kinds, "n_train": len(sets["train"][0]), "n_val": len(sets["val"][0]),
+         "kinds": args.kinds, "rhos": args.rhos, "n_train": len(sets["train"][0]), "n_val": len(sets["val"][0]),
          "best_epoch": res["best_epoch"], "best": res["best"], "device": str(device), **res["config"]}, indent=1))
     secs = [h["seconds"] for h in res["history"]]
     print(f"best epoch {res['best_epoch']}: {res['best']}")
