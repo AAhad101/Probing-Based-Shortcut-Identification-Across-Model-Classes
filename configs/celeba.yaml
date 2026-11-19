@@ -21,7 +21,9 @@ target: Smiling
 attributes: [Male, Eyeglasses, Bangs, Black_Hair]
 
 n_train: 6000                         # training images per model (half per class)
-n_val: 1000                           # validation images per model (same rho; early stopping, Platt scaling)
+n_val: 900                            # validation images per model (same rho; early stopping, Platt scaling).
+                                      # 900, not 1000: +Eyeglasses at rho 1.0 needs n_val/2 smiling faces with glasses
+                                      # outside the probe pool, and the val partition has only 490 (stats.md, 2026-11-20)
 probe_pool: 2000                      # val-partition images reserved for probes, never in any val subset
 image_size: 224                       # centre crop 178x178 -> resize
 
