@@ -203,7 +203,10 @@ class MLPHead:
             return torch.log_softmax(logits, 1).numpy()
 
     def state(self) -> dict:
-        s = {f"net.{k}": v.numpy() for k, v in self.net.state_dict().items()}
+        # weight matrices in fp16 (2,880 MLP heads would be ~7.6 GB in fp32); probe log-probs are
+        # computed before saving, so descriptors are exact; a reloaded head differs by ~1e-3
+        s = {f"net.{k}": v.numpy().astype(np.float16 if v.ndim == 2 else np.float32)
+             for k, v in self.net.state_dict().items()}
         s.update({"mean": self.scaler.mean, "scale": self.scaler.scale, "hidden": np.array(self.hidden)})
         return s
 
@@ -213,7 +216,8 @@ class MLPHead:
         h.scaler = _Scaler()
         h.scaler.mean, h.scaler.scale = s["mean"], s["scale"]
         h.net = _MLP(len(s["mean"]), h.hidden)
-        h.net.load_state_dict({k[4:]: torch.as_tensor(v) for k, v in s.items() if k.startswith("net.")})
+        h.net.load_state_dict({k[4:]: torch.as_tensor(np.asarray(v, np.float32)) for k, v in s.items()
+                             if k.startswith("net.")})
         return h
 
 

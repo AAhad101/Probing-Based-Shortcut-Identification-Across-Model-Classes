@@ -157,7 +157,7 @@ def test_heads_fit_predict_and_reload(head):
     features = np.zeros((1200, 8), np.float16)
     features[1000:] = x
     h2 = load_head(head, {k: np.asarray(v) for k, v in h.state().items()}, features)
-    np.testing.assert_allclose(h2.log_proba(x), lp, atol=2e-2 if head == "svm" else 1e-6)
+    np.testing.assert_allclose(h2.log_proba(x), lp, atol={"svm": 2e-2, "mlp": 1e-2}.get(head, 1e-6))
     assert sample_hparams(head, 3) == sample_hparams(head, 3) != sample_hparams(head, 4)
 
 
