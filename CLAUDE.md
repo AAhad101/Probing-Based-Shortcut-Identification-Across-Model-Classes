@@ -35,7 +35,11 @@ Keep this file short: rules and current state only. History goes in the README c
 | `mac` | MacBook (CPU / Apple MPS), sandboxed Claude Code | code, tests, small runs, docs |
 | `cluster` | IIIT Ada (SLURM 26.05): nodes of 4x GTX 1080 Ti or RTX 2080 Ti, 40 CPUs, 128 GB, Ubuntu 22.04 since the Nov 2026 maintenance (the pinned 18.04-era env still works) | zoo training, pilot runs |
 
-The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
+Storage on Ada: home (`/home2/$USER`, 50 GB, backed up) holds the project. Finished artifacts that no
+job needs go to `/share1/$USER/smai_project_archive/` (login node only, quota 25 GB **and 3,000 files**:
+always one tar per folder, plus `SHA256SUMS`) and a copy to `artifacts/ada_archive/` in the Mac checkout.
+Archived 2026-11-20: `pilot`, `pilot_test`, `zoo_test2` (restore: `tar -xf /share1/$USER/smai_project_archive/<name>.tar -C artifacts`).
+Never touch `/share1/$USER/rahul` (not this project). The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
 cache, model weights, features, previews); it is gitignored. Results that other agents
 need go in a small summary file under `results/` (committed) or in the Handoff log.
 
