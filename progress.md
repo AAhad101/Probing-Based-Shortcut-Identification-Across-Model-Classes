@@ -651,3 +651,4 @@ Mac smoke runs only (MNIST, a few seeds; not results):
 - Attribution, small cache from seeds 0-3: on LSB tier 0, `mnist_noisy` carries the most mapping attribution
   (0.35-0.40); shuffling `mnist` destroys within-ρ reliance (drop 0.46-0.66) but barely mapping. That is consistent
   with the earlier per-type results.
+| 2026-11-19 15:08 | 92739 | Explanations: attribution saliency cue_matrix | done | dev seeds | results/explain/*/summary.md |

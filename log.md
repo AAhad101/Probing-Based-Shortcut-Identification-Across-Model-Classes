@@ -10310,3 +10310,425 @@ reliance tier 0 tie for lr/mlp, +0.04 rf, +0.18 mtl; tier 1 +0.15..+0.31; LSB re
   `scripts/explain_attribution.py --cache $TMPDIR/minicache --probe-groups tier0 tier1 --repeats 1 --jobs 1` (77 s).
   Tables printed fine; joblib worker processes are blocked by the Mac sandbox, so `--jobs 1` is needed there.
 - `pytest -q`: 151 passed.
+
+## 2026-11-19 14:37 — Explanations (post-hoc, dev seeds): attribution saliency cue_matrix (job 92739)
+
+- node: gnode076; GPUs: 0; CPUs: 20
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 213d6c1
+- command: `slurm/explain.sbatch`
+- finished: 2026-11-19 15:08, 31 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Thu Nov 19 02:37:04 PM IST 2026 on gnode076
+== 14:37:04 part: attribution
+colour tier0: 1600 dev models, 1280 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+colour tier1: 1600 dev models, 320 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+colour tier2: 1600 dev models, 960 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+lsb tier0: 1600 dev models, 1280 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+lsb tier1: 1600 dev models, 320 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+lsb tier2: 1600 dev models, 960 features
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/src/shortcut_probe/explain/attribution.py:29: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  xt = torch.as_tensor(np.asarray(x, dtype=np.float64), dtype=torch.float32).requires_grad_(True)
+# Descriptor attribution (idea 1, post-hoc)
+
+Dev seeds only, main ρ grid. Heads use the fixed hyperparameters of results/final/chosen_hparams.json. Gradient × input: share of the summed |attribution| of the predicted-mapping logit (or the predicted reliance) per probe type, heads fitted on all dev models. Permutation: drop when one probe type is shuffled across held-out models (4 seed-grouped folds, 3 shuffles).
+
+## colour, tier0 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| noise | 0.04 | 0.07 | 0.05 |
+| mnist | 0.53 | 0.53 | 0.55 |
+| smooth | 0.09 | 0.09 | 0.09 |
+| mnist_noisy | 0.34 | 0.31 | 0.31 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 0.73 / 0.71 | 0.76 / 0.81 | 0.71 / 0.85 | 0.78 / 0.71 |
+| noise | 0.04 / -0.00 | 0.03 / 0.01 | 0.02 / 0.01 | 0.04 / 0.01 |
+| mnist | 0.35 / 0.69 | 0.40 / 0.78 | 0.28 / 0.80 | 0.41 / 0.72 |
+| smooth | 0.04 / 0.05 | 0.06 / 0.05 | 0.06 / 0.01 | 0.06 / 0.09 |
+| mnist_noisy | 0.23 / 0.09 | 0.26 / 0.11 | 0.07 / 0.02 | 0.29 / 0.12 |
+| class_0 | 0.18 / 0.08 | 0.20 / 0.17 | 0.06 / 0.09 | 0.21 / 0.25 |
+| class_1 | 0.20 / 0.06 | 0.24 / 0.11 | 0.08 / 0.11 | 0.26 / 0.12 |
+| class_2 | 0.18 / 0.18 | 0.20 / 0.24 | 0.12 / 0.19 | 0.22 / 0.29 |
+| class_3 | 0.27 / 0.06 | 0.29 / 0.05 | 0.12 / 0.06 | 0.31 / 0.07 |
+| class_4 | 0.18 / 0.15 | 0.21 / 0.24 | 0.08 / 0.12 | 0.24 / 0.38 |
+
+## colour, tier1 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| rand_tint | 1.00 | 1.00 | 1.00 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 1.00 / 0.75 | 1.00 / 0.87 | 0.99 / 0.90 | 1.00 / 0.85 |
+| rand_tint | 0.76 / 0.74 | 0.75 / 0.89 | 0.75 / 0.90 | 0.75 / 0.85 |
+| class_0 | 0.01 / 0.10 | 0.04 / 0.23 | 0.04 / 0.16 | 0.02 / 0.26 |
+| class_1 | 0.04 / 0.07 | 0.05 / 0.07 | 0.02 / 0.14 | 0.04 / 0.10 |
+| class_2 | 0.04 / 0.16 | 0.05 / 0.17 | 0.01 / 0.18 | 0.04 / 0.21 |
+| class_3 | 0.01 / 0.11 | 0.03 / 0.13 | 0.01 / 0.07 | 0.02 / 0.19 |
+| class_4 | 0.02 / 0.20 | 0.04 / 0.22 | 0.03 / 0.07 | 0.03 / 0.27 |
+
+## colour, tier2 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| cued | 0.60 | 0.38 | 0.49 |
+| cue_only | 0.25 | 0.30 | 0.29 |
+| cue_partial | 0.15 | 0.32 | 0.22 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 1.00 / 0.82 | 1.00 / 0.93 | 1.00 / 0.93 | 1.00 / 0.91 |
+| cued | 0.71 / 0.55 | 0.53 / 0.46 | 0.75 / 0.48 | 0.61 / 0.53 |
+| cue_only | 0.02 / 0.02 | 0.06 / 0.15 | 0.00 / 0.03 | 0.05 / 0.15 |
+| cue_partial | 0.00 / 0.42 | 0.01 / 0.67 | 0.00 / 0.44 | 0.00 / 0.63 |
+| class_0 | 0.01 / 0.06 | 0.01 / 0.17 | 0.06 / 0.16 | 0.01 / 0.19 |
+| class_1 | 0.01 / 0.07 | 0.02 / 0.16 | 0.01 / 0.09 | 0.01 / 0.17 |
+| class_2 | 0.01 / 0.20 | 0.02 / 0.18 | 0.00 / 0.18 | 0.02 / 0.24 |
+| class_3 | 0.01 / 0.09 | 0.02 / 0.12 | 0.01 / 0.06 | 0.02 / 0.17 |
+| class_4 | 0.01 / 0.34 | 0.01 / 0.25 | 0.01 / 0.20 | 0.01 / 0.26 |
+
+## lsb, tier0 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| noise | 0.11 | 0.16 | 0.13 |
+| mnist | 0.29 | 0.29 | 0.28 |
+| smooth | 0.16 | 0.18 | 0.17 |
+| mnist_noisy | 0.44 | 0.37 | 0.42 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 0.98 / 0.88 | 0.98 / 0.93 | 0.96 / 0.94 | 0.98 / 0.92 |
+| noise | 0.07 / 0.02 | 0.08 / 0.01 | 0.04 / 0.02 | 0.09 / 0.02 |
+| mnist | 0.18 / 0.63 | 0.22 / 0.64 | 0.01 / 0.57 | 0.18 / 0.69 |
+| smooth | 0.13 / 0.02 | 0.12 / 0.03 | 0.22 / 0.03 | 0.12 / 0.05 |
+| mnist_noisy | 0.38 / 0.19 | 0.37 / 0.15 | 0.20 / 0.11 | 0.36 / 0.16 |
+| class_0 | 0.14 / 0.11 | 0.12 / 0.21 | 0.01 / 0.19 | 0.12 / 0.23 |
+| class_1 | 0.16 / 0.06 | 0.17 / 0.05 | 0.12 / 0.04 | 0.17 / 0.10 |
+| class_2 | 0.16 / 0.05 | 0.16 / 0.08 | 0.05 / 0.02 | 0.15 / 0.10 |
+| class_3 | 0.13 / 0.07 | 0.13 / 0.04 | 0.06 / 0.02 | 0.14 / 0.04 |
+| class_4 | 0.14 / 0.09 | 0.14 / 0.16 | 0.02 / 0.04 | 0.13 / 0.23 |
+
+## lsb, tier1 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| rand_lsb | 1.00 | 1.00 | 1.00 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 0.90 / 0.89 | 0.90 / 0.93 | 0.81 / 0.95 | 0.91 / 0.91 |
+| rand_lsb | 0.64 / 0.91 | 0.65 / 0.93 | 0.56 / 0.96 | 0.67 / 0.93 |
+| class_0 | 0.14 / 0.05 | 0.10 / 0.11 | 0.03 / 0.09 | 0.11 / 0.19 |
+| class_1 | 0.14 / 0.04 | 0.13 / 0.03 | 0.06 / 0.04 | 0.13 / 0.07 |
+| class_2 | 0.20 / 0.09 | 0.18 / 0.12 | 0.10 / 0.06 | 0.18 / 0.20 |
+| class_3 | 0.20 / 0.05 | 0.15 / 0.04 | 0.06 / 0.02 | 0.16 / 0.08 |
+| class_4 | 0.19 / 0.07 | 0.18 / 0.08 | 0.08 / 0.06 | 0.19 / 0.19 |
+
+## lsb, tier2 (1600 dev models)
+
+Gradient × input share of the mapping decision (all kinds):
+
+| probe type | lr | mlp | mtl |
+|---|---|---|---|
+| cued | 0.54 | 0.41 | 0.50 |
+| cue_only | 0.06 | 0.22 | 0.14 |
+| cue_partial | 0.41 | 0.38 | 0.36 |
+
+Permutation drop (mapping accuracy / within-ρ reliance); baseline first:
+
+| unit | lr | mlp | rf | mtl |
+|---|---|---|---|---|
+| (none: baseline) | 1.00 / 0.90 | 1.00 / 0.96 | 1.00 / 0.96 | 1.00 / 0.94 |
+| cued | 0.68 / 0.45 | 0.61 / 0.40 | 0.75 / 0.58 | 0.65 / 0.45 |
+| cue_only | 0.01 / 0.00 | 0.03 / 0.01 | 0.01 / 0.01 | 0.03 / 0.01 |
+| cue_partial | 0.06 / 0.25 | 0.09 / 0.47 | 0.00 / 0.17 | 0.07 / 0.44 |
+| class_0 | 0.03 / 0.05 | 0.03 / 0.11 | 0.00 / 0.11 | 0.03 / 0.13 |
+| class_1 | 0.05 / 0.04 | 0.06 / 0.06 | 0.01 / 0.06 | 0.06 / 0.06 |
+| class_2 | 0.05 / 0.08 | 0.07 / 0.07 | 0.02 / 0.04 | 0.06 / 0.08 |
+| class_3 | 0.06 / 0.07 | 0.06 / 0.07 | 0.03 / 0.02 | 0.07 / 0.08 |
+| class_4 | 0.07 / 0.12 | 0.10 / 0.13 | 0.03 / 0.09 | 0.07 / 0.15 |
+
+written to results/explain/attribution
+== 15:00:35 part: saliency
+colour: fitting the mtl head on 1600 training-seed models (learned probes, k=64)
+  descriptors: 50/1600 models (4s)
+  descriptors: 100/1600 models (6s)
+  descriptors: 150/1600 models (8s)
+  descriptors: 200/1600 models (10s)
+  descriptors: 250/1600 models (12s)
+  descriptors: 300/1600 models (15s)
+  descriptors: 350/1600 models (17s)
+  descriptors: 400/1600 models (19s)
+  descriptors: 450/1600 models (21s)
+  descriptors: 500/1600 models (23s)
+  descriptors: 550/1600 models (25s)
+  descriptors: 600/1600 models (28s)
+  descriptors: 650/1600 models (30s)
+  descriptors: 700/1600 models (36s)
+  descriptors: 750/1600 models (41s)
+  descriptors: 800/1600 models (46s)
+  descriptors: 850/1600 models (52s)
+  descriptors: 900/1600 models (57s)
+  descriptors: 950/1600 models (62s)
+  descriptors: 1000/1600 models (68s)
+  descriptors: 1050/1600 models (69s)
+  descriptors: 1100/1600 models (70s)
+  descriptors: 1150/1600 models (71s)
+  descriptors: 1200/1600 models (72s)
+  descriptors: 1250/1600 models (73s)
+  descriptors: 1300/1600 models (75s)
+  descriptors: 1350/1600 models (81s)
+  descriptors: 1400/1600 models (86s)
+  descriptors: 1450/1600 models (92s)
+  descriptors: 1500/1600 models (97s)
+  descriptors: 1550/1600 models (103s)
+  descriptors: 1600/1600 models (109s)
+  saliency: 100 models (2s)
+  saliency: 200 models (4s)
+  saliency: 300 models (6s)
+  saliency: 400 models (9s)
+  saliency: 500 models (11s)
+  saliency: 600 models (13s)
+  saliency: 700 models (16s)
+  saliency: 800 models (20s)
+  saliency: 900 models (24s)
+# Learned-probe saliency (idea 2, post-hoc) — colour, generator, k = 64
+
+Head mtl (fixed hyperparameters from results/final/chosen_hparams.json) fitted on the learned-probe descriptors of 1600 training-seed models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); saliency = d log p(predicted mapping) / d pixel for each differentiable model. These are the head's training models: this explains what it uses, it does not measure accuracy.
+
+| kind | models | explained mapping = true | top-1 probe share | top-8 probe share |
+|---|---|---|---|---|
+| cnn | 320 | 1.00 | 0.124 | 0.550 |
+| mlp | 320 | 1.00 | 0.154 | 0.599 |
+| resnet_linear | 320 | 1.00 | 0.101 | 0.520 |
+| all | 960 | 1.00 | 0.126 | 0.556 |
+
+Uniform share per probe = 0.016 (top-8 uniform = 0.125).
+
+written to results/learned/colour_generator_k64/saliency_mtl
+lsb: fitting the mtl head on 1600 training-seed models (learned probes, k=64)
+  descriptors: 50/1600 models (2s)
+  descriptors: 100/1600 models (4s)
+  descriptors: 150/1600 models (6s)
+  descriptors: 200/1600 models (8s)
+  descriptors: 250/1600 models (10s)
+  descriptors: 300/1600 models (12s)
+  descriptors: 350/1600 models (13s)
+  descriptors: 400/1600 models (13s)
+  descriptors: 450/1600 models (14s)
+  descriptors: 500/1600 models (14s)
+  descriptors: 550/1600 models (15s)
+  descriptors: 600/1600 models (15s)
+  descriptors: 650/1600 models (17s)
+  descriptors: 700/1600 models (24s)
+  descriptors: 750/1600 models (30s)
+  descriptors: 800/1600 models (37s)
+  descriptors: 850/1600 models (44s)
+  descriptors: 900/1600 models (51s)
+  descriptors: 950/1600 models (57s)
+  descriptors: 1000/1600 models (62s)
+  descriptors: 1050/1600 models (63s)
+  descriptors: 1100/1600 models (64s)
+  descriptors: 1150/1600 models (65s)
+  descriptors: 1200/1600 models (66s)
+  descriptors: 1250/1600 models (67s)
+  descriptors: 1300/1600 models (70s)
+  descriptors: 1350/1600 models (75s)
+  descriptors: 1400/1600 models (80s)
+  descriptors: 1450/1600 models (86s)
+  descriptors: 1500/1600 models (91s)
+  descriptors: 1550/1600 models (96s)
+  descriptors: 1600/1600 models (101s)
+  saliency: 100 models (2s)
+  saliency: 200 models (3s)
+  saliency: 300 models (5s)
+  saliency: 400 models (6s)
+  saliency: 500 models (6s)
+  saliency: 600 models (7s)
+  saliency: 700 models (9s)
+  saliency: 800 models (11s)
+  saliency: 900 models (14s)
+  saliency: 1000 models (17s)
+  saliency: 1100 models (21s)
+  saliency: 1200 models (25s)
+  saliency: 1300 models (29s)
+  saliency: 1400 models (34s)
+  saliency: 1500 models (40s)
+  saliency: 1600 models (45s)
+# Learned-probe saliency (idea 2, post-hoc) — lsb, generator, k = 64
+
+Head mtl (fixed hyperparameters from results/final/chosen_hparams.json) fitted on the learned-probe descriptors of 1600 training-seed models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); saliency = d log p(predicted mapping) / d pixel for each differentiable model. These are the head's training models: this explains what it uses, it does not measure accuracy.
+
+| kind | models | explained mapping = true | top-1 probe share | top-8 probe share |
+|---|---|---|---|---|
+| cnn | 320 | 1.00 | 0.111 | 0.408 |
+| mlp | 320 | 1.00 | 0.096 | 0.383 |
+| resnet_linear | 320 | 1.00 | 0.142 | 0.486 |
+| lr | 320 | 1.00 | 0.064 | 0.327 |
+| svm | 320 | 0.25 | 0.000 | 0.000 |
+| all | 1600 | 0.85 | 0.083 | 0.321 |
+
+Uniform share per probe = 0.016 (top-8 uniform = 0.125).
+
+written to results/learned/lsb_generator_k64/saliency_mtl
+== 15:05:52 part: cue_matrix
+colour: cue -> class matrices
+  colour: 100/1920 models (2s)
+  colour: 200/1920 models (4s)
+  colour: 300/1920 models (6s)
+  colour: 400/1920 models (8s)
+  colour: 500/1920 models (12s)
+  colour: 600/1920 models (16s)
+  colour: 700/1920 models (21s)
+  colour: 800/1920 models (24s)
+  colour: 900/1920 models (27s)
+  colour: 1000/1920 models (31s)
+  colour: 1100/1920 models (34s)
+  colour: 1200/1920 models (40s)
+  colour: 1300/1920 models (42s)
+  colour: 1400/1920 models (44s)
+  colour: 1500/1920 models (46s)
+  colour: 1600/1920 models (52s)
+  colour: 1700/1920 models (61s)
+  colour: 1800/1920 models (69s)
+  colour: 1900/1920 models (77s)
+  colour: 1920/1920 models (79s)
+lsb: cue -> class matrices
+  lsb: 100/1920 models (2s)
+  lsb: 200/1920 models (3s)
+  lsb: 300/1920 models (5s)
+  lsb: 400/1920 models (6s)
+  lsb: 500/1920 models (7s)
+  lsb: 600/1920 models (7s)
+  lsb: 700/1920 models (8s)
+  lsb: 800/1920 models (9s)
+  lsb: 900/1920 models (13s)
+  lsb: 1000/1920 models (17s)
+  lsb: 1100/1920 models (22s)
+  lsb: 1200/1920 models (26s)
+  lsb: 1300/1920 models (27s)
+  lsb: 1400/1920 models (29s)
+  lsb: 1500/1920 models (31s)
+  lsb: 1600/1920 models (35s)
+  lsb: 1700/1920 models (42s)
+  lsb: 1800/1920 models (49s)
+  lsb: 1900/1920 models (55s)
+  lsb: 1920/1920 models (57s)
+# Cue → class matrices (idea 3, post-hoc)
+
+Zoo artifacts/zoo, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 64 tier-2 cue_only probes per model (probe seed 0). Mapping = argmax over the 4 mappings of the mean mass on their cells; cue_follow = mean mass on the true mapping's cells. Uses the real cues (tier-2 knowledge). No model or detector is trained.
+
+## colour (1920 models)
+
+Mapping read off the matrix (zero training; chance 0.25), by model kind and ρ:
+
+| kind | ρ 0.95 | ρ 0.98 | ρ 0.99 | ρ 0.995 | ρ 0.998 | ρ 1 | main grid |
+|---|---|---|---|---|---|---|---|
+| cnn | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| mlp | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| resnet_linear | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lr | 0.94 | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 | 0.98 |
+| svm | 0.92 | 0.95 | 0.95 | 1.00 | 1.00 | 1.00 | 0.97 |
+| all | 0.97 | 0.98 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 |
+
+cue_follow (mean mass on the true mapping's cells; 0.2 = cue ignored) vs reliance, main grid:
+
+| kind | mean cue_follow | Spearman with reliance | within-ρ |
+|---|---|---|---|
+| cnn | 0.64 | 0.87 | 0.32 |
+| mlp | 0.64 | 0.89 | 0.12 |
+| resnet_linear | 0.35 | 0.52 | -0.13 |
+| lr | 0.42 | 0.74 | 0.02 |
+| svm | 0.38 | 0.65 | 0.67 |
+| all | 0.48 | 0.51 | 0.26 |
+
+## lsb (1920 models)
+
+Mapping read off the matrix (zero training; chance 0.25), by model kind and ρ:
+
+| kind | ρ 0.95 | ρ 0.98 | ρ 0.99 | ρ 0.995 | ρ 0.998 | ρ 1 | main grid |
+|---|---|---|---|---|---|---|---|
+| cnn | 0.39 | 0.38 | 0.42 | 0.44 | 0.50 | 0.73 | 0.42 |
+| mlp | 0.94 | 0.98 | 0.97 | 0.98 | 1.00 | 1.00 | 0.97 |
+| resnet_linear | 0.30 | 0.28 | 0.33 | 0.30 | 0.31 | 0.31 | 0.30 |
+| lr | 0.70 | 0.89 | 0.97 | 0.98 | 1.00 | 1.00 | 0.91 |
+| svm | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 0.95 | 1.00 |
+| all | 0.66 | 0.71 | 0.74 | 0.74 | 0.76 | 0.80 | 0.72 |
+
+cue_follow (mean mass on the true mapping's cells; 0.2 = cue ignored) vs reliance, main grid:
+
+| kind | mean cue_follow | Spearman with reliance | within-ρ |
+|---|---|---|---|
+| cnn | 0.21 | 0.13 | 0.06 |
+| mlp | 0.27 | 0.16 | -0.04 |
+| resnet_linear | 0.20 | 0.15 | 0.17 |
+| lr | 0.26 | 0.32 | 0.14 |
+| svm | 0.20 | 0.44 | 0.50 |
+| all | 0.23 | 0.41 | 0.38 |
+
+written to results/explain/cue_matrix
+```
+
+</details>
