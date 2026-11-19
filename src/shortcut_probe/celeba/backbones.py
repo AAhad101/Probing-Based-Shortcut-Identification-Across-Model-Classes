@@ -6,9 +6,13 @@
   tiny      random 2-layer CNN, 32-d (tests only; no download)
 
 Each Backbone takes uint8 [B, H, W, 3] (or float in [0, 255]) and normalises internally with its
-own mean/std. Weights come from TORCH_HOME (torchvision) and HF_HOME (open_clip); download them once
+own mean/std. Weights come from TORCH_HOME (torchvision) and HF_HOME/open_clip (open_clip's own
+default, ~/.cache/clip, is never used); download them once
 on a machine with internet (slurm/celeba/setup_celeba.sh). open_clip is imported only for clip_b32.
 """
+
+import os
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -65,7 +69,9 @@ def _clip_b32(pretrained: bool) -> Backbone:
         import open_clip
     except ImportError as e:  # pragma: no cover - depends on the environment
         raise ImportError("clip_b32 needs open_clip_torch (bash slurm/celeba/setup_celeba.sh installs it)") from e
-    model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai" if pretrained else None)
+    cache = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "open_clip"
+    model, _, _ = open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai" if pretrained else None,
+                                                        cache_dir=str(cache))
     visual = model.visual
     blocks = list(getattr(getattr(visual, "transformer", None), "resblocks", []))
     return Backbone("clip_b32", _ClipVisual(visual), 512, CLIP_MEAN, CLIP_STD, blocks)

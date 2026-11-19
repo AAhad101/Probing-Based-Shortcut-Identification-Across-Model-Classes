@@ -1,5 +1,5 @@
 #!/bin/bash
-# CelebA pilot (CPU, ~1 h): every backbone x head on the wide pilot rho grid, pilot seeds 100+, then
+# CelebA pilot (CPU on u22, no GPU, ~1 h): every backbone x head on the wide pilot rho grid, pilot seeds 100+, then
 # the reliance / worst-group vs rho summary -> results/celeba/pilot/summary.md. Use it to check (and if
 # needed change) rho_grid in configs/celeba.yaml BEFORE the heads zoo. Needs the features.
 #   sbatch slurm/celeba/pilot.sbatch
@@ -9,7 +9,8 @@
 #SBATCH --ntasks=1
 #SBATCH --output=logs/slurm/%x-%j.out
 #SBATCH --mail-type=END,FAIL
-#SBATCH -p u22-cpu
+# CPU only, but on u22 (no --gres): account research cannot use u22-cpu
+#SBATCH -p u22
 #SBATCH --cpus-per-task=40
 #SBATCH --mem-per-cpu=2500
 #SBATCH --time=12:00:00

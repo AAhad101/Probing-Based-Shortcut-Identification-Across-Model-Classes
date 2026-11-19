@@ -276,7 +276,7 @@ of date). As checked on 2026-10-16: GPU partition **`u22`** (default; Ubuntu 22.
 gnode001–092, no time limit), CPU-only partition `u22-cpu`; glibc 2.34 on the login node.
 Our association: account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
 jobs per user, 4-day walltime per job. Nodes have 4 GPUs (GTX 1080 Ti or RTX 2080 Ti per
-the guide), 40 CPUs, 128 GB RAM. GPU jobs use `-p u22`; `summarise.sbatch` uses `u22-cpu`.
+the guide), 40 CPUs, 128 GB RAM. GPU jobs use `-p u22`. Account `research` cannot submit to `u22-cpu` (seen 2026-11-20), so CPU-only jobs also go on `u22`, without `--gres`.
 
 ```bash
 # once, on the login node (internet), from the project root:

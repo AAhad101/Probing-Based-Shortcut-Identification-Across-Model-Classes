@@ -8,7 +8,8 @@
 #SBATCH --job-name=sp-celeba-all
 #SBATCH -A research
 #SBATCH --qos=medium
-#SBATCH -p u22-cpu
+# CPU only, but on u22 (no --gres): account research cannot use u22-cpu
+#SBATCH -p u22
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=1000

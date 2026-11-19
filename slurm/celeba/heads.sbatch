@@ -1,5 +1,5 @@
 #!/bin/bash
-# CelebA head zoo (CPU, ~1-3 h on 40 CPUs): backbones x {lr, svm, mlp} x 8 mappings x (rho_grid + 1.0)
+# CelebA head zoo (CPU on u22, no GPU, ~1-3 h on 40 CPUs): backbones x {lr, svm, mlp} x 8 mappings x (rho_grid + 1.0)
 # x seeds 0-19 = 8,640 models on the cached features -> artifacts/celeba/zoo/<id>/ (heads + probe
 # log-probs + test metrics, no images read). Finished models are skipped: resubmit to resume.
 # Ends with results/celeba/heads/summary.md; exits 1 if any model is missing.
@@ -11,7 +11,8 @@
 #SBATCH --ntasks=1
 #SBATCH --output=logs/slurm/%x-%j.out
 #SBATCH --mail-type=END,FAIL
-#SBATCH -p u22-cpu
+# CPU only, but on u22 (no --gres): account research cannot use u22-cpu
+#SBATCH -p u22
 #SBATCH --cpus-per-task=40
 #SBATCH --mem-per-cpu=2500
 #SBATCH --time=2-00:00:00
