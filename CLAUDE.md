@@ -152,7 +152,8 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   `slurm/explain.sbatch` (PARTS), cloud stage `explain`; rng key 60; 13 new tests. All post-hoc, dev seeds only.
   Smoke runs on the Mac (MNIST seeds 0-1): cue matrix 80 s/seed; saliency shows the LSB-SVM gradient is exactly 0
   and CNN/MLP/LR gradients peak on the always-black border. Slides: cue_only is tier 2 (was wrongly tier 1).
-  Next: user runs `sbatch slurm/explain.sbatch` (MNIST) and the cloud `STAGE=explain` (CIFAR).
+  CIFAR done on Cloud Run (cifar-q5sjj, 36 min): `results/cifar/explain/`, analysis in progress.md.
+  Next: user runs `sbatch slurm/explain.sbatch` (MNIST, Ada).
 - **2026-11-18 · mac** — `talk.tex`: new last section 14 EXPLAINING THE ZOO (6 frames incl. section page): Grad-CAM
   primer + 3 proposed ideas (descriptor attribution, probe-pixel saliency on learned probes, cue→class matrix from
   tier-1 cue_only probes) + comparison table. Proposals only: nothing implemented or run; diagrams are illustrations.

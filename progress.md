@@ -651,3 +651,26 @@ Mac smoke runs only (MNIST, a few seeds; not results):
 - Attribution, small cache from seeds 0-3: on LSB tier 0, `mnist_noisy` carries the most mapping attribution
   (0.35-0.40); shuffling `mnist` destroys within-ρ reliance (drop 0.46-0.66) but barely mapping. That is consistent
   with the earlier per-type results.
+
+### CIFAR explanations (Cloud Run cifar-q5sjj, 2026-11-19, 36 min ≈ $2; dev seeds 0-7, post-hoc)
+
+`results/cifar/explain/{attribution,cue_matrix}/`, `results/cifar/learned/{colour,lsb}_generator_k64/saliency_mtl/`.
+- **Cue matrix:**
+  - Colour: reading the mapping off the matrix (no training) is right for 0.96 of models on the main grid. That is
+    1.00 for mlp/lr, 0.98 cnn, 0.99 svm, and 0.83 resnet (0.50 at ρ 0.6, rising to 1.00).
+  - LSB: 0.61 overall. mlp 0.99 and lr 1.00, cnn 0.59 (rising with ρ), resnet 0.22 and svm 0.25 (chance: the CIFAR
+    LSB SVMs and ResNets have reliance ≈ 0, so there is nothing to read).
+  - cue_follow tracks reliance: Spearman 0.79 colour / 0.85 LSB overall, and 0.70 / 0.82 within ρ. So the matrix is
+    a direct, readable picture of how much each model uses the shortcut (tier-2 knowledge).
+- **Saliency (learned generator probes):**
+  - Top-8 of 64 probes carry 0.29 (colour) / 0.34 (LSB) of |grad|; uniform is 0.125. That is less concentrated than
+    MNIST (~0.5).
+  - Unlike MNIST, the LSB SVMs have a non-zero gradient here. Their reliance is ≈ 0, though.
+- **Attribution, tier 0:**
+  - Colour: `smooth` carries the most mapping attribution (0.38-0.41), and shuffling it costs 0.41-0.51 mapping
+    accuracy. Shuffling `mnist` (CIFAR images) leaves mapping nearly intact but destroys within-ρ reliance
+    (drop ~0.5).
+  - LSB: `mnist` + `mnist_noisy` dominate (≈ 0.8 of attribution). RF instead leans on `smooth`.
+- **Attribution, tier 2:**
+  - Colour: `cued` decides the mapping, while `cue_partial` decides reliance for lr/mlp/mtl (drop 0.71-0.83).
+  - Tier-1 tables have one probe type, so their shuffle drop is just down to chance. They are not informative.

@@ -10310,3 +10310,10 @@ reliance tier 0 tie for lr/mlp, +0.04 rf, +0.18 mtl; tier 1 +0.15..+0.31; LSB re
   `scripts/explain_attribution.py --cache $TMPDIR/minicache --probe-groups tier0 tier1 --repeats 1 --jobs 1` (77 s).
   Tables printed fine; joblib worker processes are blocked by the Mac sandbox, so `--jobs 1` is needed there.
 - `pytest -q`: 151 passed.
+
+## 2026-11-19 · Cloud Run — CIFAR explanations (execution cifar-q5sjj)
+
+Image redeployed (`gcloud beta run jobs deploy cifar --source . ...`), then
+`gcloud run jobs execute cifar --region asia-south2 --tasks 1 --update-env-vars STAGE=explain`.
+Ran 09:35-10:11 UTC (36 min, ≈ $2), succeeded. Outputs copied to `results/cifar/explain/` and
+`results/cifar/learned/{colour,lsb}_generator_k64/saliency_mtl/`; full tables in their summary.md files.
