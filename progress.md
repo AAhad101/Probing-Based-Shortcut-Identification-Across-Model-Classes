@@ -632,6 +632,7 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-11-16 14:59 | 85720 | Test zoo 2 (artifacts/zoo_test2), seeds 20 21 22 23 | done | 960 ok, 0 failed (expect 960) | results/zoo_test2/summary.md |
 | 2026-11-17 01:57 | 86436 | Learned probes, whole node: configs/learned_runs/neural_only.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-17 03:42 | 86458 | Learned probes, FINAL TEST on seeds 20-23 (41 runs) | done | test seeds 20-23 (scored once) | results/learned/SUMMARY_eval_s20-23.md |
+| 2026-11-19 15:08 | 92739 | Explanations: attribution saliency cue_matrix | done | dev seeds | results/explain/*/summary.md |
 
 ## Explanations, Grad-CAM-style (code written 2026-11-19; post-hoc, dev seeds only)
 
