@@ -23,6 +23,7 @@ _Last updated: 2026-10-17_
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
 | Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
 | CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
+| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | 🟡 code + Slurm chain written, smoke-tested on synthetic data (mac, 2026-11-19); not run |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -675,3 +676,28 @@ Mac smoke runs only (MNIST, a few seeds; not results):
 - **Attribution, tier 2:**
   - Colour: `cued` decides the mapping, while `cue_partial` decides reliance for lr/mlp/mtl (drop 0.71-0.83).
   - Tier-1 tables have one probe type, so their shuffle drop is just down to chance. They are not informative.
+
+## CelebA real-shortcut zoo (code written 2026-11-19, mac; not run)
+
+Target Smiling; planted attribute ∈ {Male, Eyeglasses, Bangs, Black_Hair} × direction ± = 8 mappings
+(chance 0.125). Reliance = acc A − acc B on the full official test split (max 0.5).
+
+| Part | Count | Detector use |
+|---|---|---|
+| Head zoo: 3 backbones × lr/svm/mlp × 8 mappings × 6 ρ × seeds 0–19 | 8,640 | 5,760 dev + 1,440 test on the main grid |
+| Fine-tuned ResNet-50: 8 × 6 ρ × seeds 0–7, 16–19 | 576 | 320 dev + 160 test |
+| Pilot: 9 kinds × 8 × 9 ρ × seeds 100–102 | 1,944 | never (sets the ρ grid) |
+
+Verified: 167 unit tests; the whole CLI chain (prepare → features → pilot → heads → finetune → meta
+build/dev/tune/score-test, second score refused) and the CPU sbatch files on synthetic CelebA with a
+tiny backbone. Not verified: GPU sbatch files on Ada (syntax only), real CelebA feasibility of every
+(mapping, ρ) cell (prepare.py checks it and stops if one is short), real timings.
+
+Open / next:
+1. Download CelebA into `artifacts/celeba` on Ada, `bash slurm/celeba/setup_celeba.sh` (reports stats +
+   feasibility).
+2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
+   `results/celeba/pilot/summary.md` (provisional {0.6, 0.75, 0.9, 0.95, 0.98} + 1.0).
+3. `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh` — the meta job scores the CelebA
+   test seeds once (`SCORE_TEST=0` to stop before that).
+

@@ -89,7 +89,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool. Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -101,6 +101,14 @@ Data
 - Detector: descriptors are `predict_log_proba` on fixed probes (`probes/`); every target's
   log-probs must be finite (no log(predict_proba)). CV is leave-one-seed-out; detector
   hyperparameters are tuned only inside training folds.
+
+CelebA (`src/shortcut_probe/celeba/`, `configs/celeba.yaml`) — separate pipeline, none of the MNIST
+invariants on image shape / 5 classes apply. Binary target Smiling, mappings = (attribute, ±) over
+the config's `attributes`, `mapping_id = 2*attr_idx + (0 if + else 1)`; changing `target`,
+`attributes`, `seed`, `n_train`, `n_val` or `probe_pool` invalidates the whole CelebA zoo. Images
+uint8 [224, 224, 3] (centre crop + bilinear), backbones normalise internally. Model subsets are
+regenerated from (mapping, rho, seed), never saved. Seeds 16–19 are the locked CelebA test set as
+on MNIST; meta.py `--score-test` runs once. Data, features and the zoo live in `artifacts/celeba/`.
 
 Models (`src/shortcut_probe/targets/`)
 - Every target implements `targets.interface.Target`: `fit(train, val) -> stats`,
@@ -142,11 +150,21 @@ Code style
   scored once) → `results/final/`, analysis in progress.md. The test seeds are now spent:
   any change to probes/heads/grids made after this must be reported as post-hoc.
 
+- **CelebA (2026-11-19):** code + Slurm chain written and smoke-tested on synthetic data; not run on Ada,
+  CelebA not downloaded there yet. ρ grid in `configs/celeba.yaml` is provisional until the pilot.
+
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-19 · mac** — CelebA real-shortcut zoo written (user: features, heads, fine-tuned subset,
+  meta-classifiers, sbatch + master): `celeba/` package, `scripts/celeba/`, `configs/celeba.yaml`,
+  `slurm/celeba/` (`setup_celeba.sh`, prepare/features/pilot/heads/finetune/meta `.sbatch`,
+  `submit_all.sh`, `all.sbatch`); rng keys 70–74; 167 tests pass. Full CLI chain + the CPU sbatch files
+  ran on synthetic CelebA (tiny backbone); GPU sbatch files only syntax-checked. Zoo: 8,640 head models
+  + 576 fine-tuned + 1,944 pilot. Next: user downloads CelebA to `artifacts/celeba` on Ada, runs
+  `setup_celeba.sh`, then the pilot (`STAGES="prepare features pilot"`) before fixing the ρ grid.
 - **2026-11-19 · mac** — Grad-CAM-style explanations written (user: code all three, we run them): `explain/`
   (heads → torch, attribution, saliency, cue_matrix), `scripts/explain_{attribution,saliency,cue_matrix}.py`,
   `slurm/explain.sbatch` (PARTS), cloud stage `explain`; rng key 60; 13 new tests. All post-hoc, dev seeds only.
