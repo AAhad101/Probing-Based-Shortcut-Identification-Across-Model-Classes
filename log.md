@@ -10736,3 +10736,15 @@ written to results/explain/cue_matrix
 ```
 
 </details>
+
+## 2026-11-20 02:20 — CelebA download + setup (Ada login node, by hand over ssh)
+
+- command: `gdown` (official Drive ids) → `artifacts/celeba/{img_align_celeba.zip (1.44 GB), list_attr_celeba.txt,
+  list_eval_partition.txt}`, then `bash slurm/celeba/setup_celeba.sh`
+- open_clip_torch 2.26.1 installed; weights resnet50-11ad3fa6, vit_b_16-c867db91, CLIP ViT-B-32 (openai); 16 CelebA tests pass
+- feasibility with n_val 1000: one infeasible cell, +Eyeglasses / val / ρ 1.0 (need 500, have 490); after n_val 900
+  `prepare.py --stats-only` exits 0 (+Eyeglasses val: need 450, have 490)
+- proxies (|φ|, train): Male — Wearing_Lipstick 0.79, Heavy_Makeup 0.67, No_Beard 0.52, 5_o_Clock_Shadow 0.42;
+  Eyeglasses — Attractive 0.22, Young 0.22; Bangs — Wearing_Lipstick 0.16, Male 0.16; Black_Hair — Bushy_Eyebrows 0.25,
+  Brown_Hair 0.25. Candidate correlations: Male–Eyeglasses +0.20, Male–Bangs −0.16, Male–Black_Hair +0.11.
+- submitted: 94030 prepare → 94031 features → 94032 pilot (`STAGES="prepare features pilot"`)

@@ -151,14 +151,22 @@ Code style
   scored once) → `results/final/`, analysis in progress.md. The test seeds are now spent:
   any change to probes/heads/grids made after this must be reported as post-hoc.
 
-- **CelebA (2026-11-19):** code + Slurm chain written and smoke-tested on synthetic data; not run on Ada,
-  CelebA not downloaded there yet. ρ grid in `configs/celeba.yaml` is provisional until the pilot.
+- **CelebA (2026-11-20):** CelebA downloaded + set up on Ada (`artifacts/celeba`, weights in `artifacts/torch`,
+  `artifacts/hf/open_clip`); `n_val` 900. Pilot chain submitted (jobs 94030 prepare → 94031 features → 94032
+  pilot). ρ grid in `configs/celeba.yaml` is provisional until the pilot; heads/finetune/meta not submitted.
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-20 · mac → Ada (ssh)** — CelebA on Ada: official files downloaded with gdown (into `.venv`) to
+  `artifacts/celeba`; `setup_celeba.sh` OK (resnet50 / vit_b16 / CLIP weights, 16 tests). Fixes: `n_val` 1000 → 900
+  (+Eyeglasses val cell at ρ 1.0 has 490 images), MLP head weights fp16, open_clip cache → `HF_HOME/open_clip`
+  (it had written to `~/.cache/clip`; file moved into the project), CPU jobs on `u22` with 38 CPUs (`research`
+  is rejected by `u22-cpu`; 40 CPUs never schedulable). uv cache cleaned (5 GB). Submitted 94030 → 94031 → 94032
+  (Slurm estimate: start 2026-11-22, low fair-share). Next: read `results/celeba/pilot/summary.md`, fix the ρ grid,
+  then `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh`.
 - **2026-11-19 · mac** — CelebA real-shortcut zoo written (user: features, heads, fine-tuned subset,
   meta-classifiers, sbatch + master): `celeba/` package, `scripts/celeba/`, `configs/celeba.yaml`,
   `slurm/celeba/` (`setup_celeba.sh`, prepare/features/pilot/heads/finetune/meta `.sbatch`,

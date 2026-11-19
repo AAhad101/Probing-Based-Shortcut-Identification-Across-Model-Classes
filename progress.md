@@ -23,7 +23,7 @@ _Last updated: 2026-10-17_
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
 | Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
 | CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
-| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | 🟡 code + Slurm chain written, smoke-tested on synthetic data (mac, 2026-11-19); not run |
+| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | 🟡 set up on Ada (2026-11-20); pilot chain queued (jobs 94030–94032) |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -693,9 +693,14 @@ build/dev/tune/score-test, second score refused) and the CPU sbatch files on syn
 tiny backbone. Not verified: GPU sbatch files on Ada (syntax only), real CelebA feasibility of every
 (mapping, ρ) cell (prepare.py checks it and stops if one is short), real timings.
 
+Ada setup (2026-11-20): official CelebA (202,599 images) in `artifacts/celeba`, all three backbones load.
+Feasibility at n_val = 1000 failed for +Eyeglasses / val / ρ 1.0 (needs 500 smiling faces with glasses, 490
+exist outside the probe pool) → `n_val` = 900, now every (mapping, split, ρ) cell fits (`results/celeba/data/stats.md`).
+Proxies to keep in mind when reading detector errors: Male ↔ Wearing_Lipstick |φ| 0.79, Heavy_Makeup 0.67, No_Beard
+0.52, so a planted Male correlation also plants these; Eyeglasses, Bangs and Black_Hair have no proxy above 0.25.
+
 Open / next:
-1. Download CelebA into `artifacts/celeba` on Ada, `bash slurm/celeba/setup_celeba.sh` (reports stats +
-   feasibility).
+1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
 2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
    `results/celeba/pilot/summary.md` (provisional {0.6, 0.75, 0.9, 0.95, 0.98} + 1.0).
 3. `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh` — the meta job scores the CelebA
