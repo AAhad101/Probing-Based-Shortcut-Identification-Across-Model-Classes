@@ -158,7 +158,8 @@ Code style
 - **CelebA (2026-11-20):** CelebA downloaded + set up on Ada (`artifacts/celeba`, weights in `artifacts/torch`,
   `artifacts/hf/open_clip`); `n_val` 900. Pilot chain submitted (jobs 94030 prepare → 94031 features → 94032
   pilot, 1,944/1,944, 45 min). ρ grid chosen 2026-11-20 by the MNIST evenness rule: {0.7, 0.9, 0.95, 0.98, 0.99}
-  + 1.0 (`scripts/celeba/choose_rho_grid.py`). heads → finetune → meta submitted (job ids in progress.md).
+  + 1.0 (`scripts/celeba/choose_rho_grid.py`). Submitted 03:23: 94123 heads (running), 94124 finetune (waits:
+  QoS 40 CPUs/user), 94125 meta (after both; scores CelebA test seeds 16-19 once).
 
 ## Handoff log
 
@@ -172,6 +173,10 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   is rejected by `u22-cpu`; 40 CPUs never schedulable). uv cache cleaned (5 GB). Submitted 94030 → 94031 → 94032
   (Slurm estimate: start 2026-11-22, low fair-share). Next: read `results/celeba/pilot/summary.md`, fix the ρ grid,
   then `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh`.
+  Later (03:20): pilot done (94032, 1,944/1,944); grid {0.7, 0.9, 0.95, 0.98, 0.99} by the MNIST rule (user asked
+  for it while asleep); submitted 94123 heads → 94124 finetune → 94125 meta. Fine-tuning has never run on a GPU
+  before: check the first shard logs (`logs/slurm/celeba-ft-94124-shard*.txt`). Archive: `pilot`, `pilot_test`,
+  `zoo_test2` moved to share1 + Mac copy (see Storage note).
 - **2026-11-19 · mac** — CelebA real-shortcut zoo written (user: features, heads, fine-tuned subset,
   meta-classifiers, sbatch + master): `celeba/` package, `scripts/celeba/`, `configs/celeba.yaml`,
   `slurm/celeba/` (`setup_celeba.sh`, prepare/features/pilot/heads/finetune/meta `.sbatch`,

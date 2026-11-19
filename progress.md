@@ -729,6 +729,6 @@ Open / next:
 1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
 2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
    `results/celeba/pilot/summary.md` (provisional {0.6, 0.75, 0.9, 0.95, 0.98} + 1.0).
-3. `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh` — the meta job scores the CelebA
+3. ✅ (2026-11-20 03:23: jobs 94123 heads → 94124 finetune → 94125 meta) `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh` — the meta job scores the CelebA
    test seeds once (`SCORE_TEST=0` to stop before that).
 
