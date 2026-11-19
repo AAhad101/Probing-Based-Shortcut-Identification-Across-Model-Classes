@@ -14,7 +14,7 @@
 #SBATCH --mail-type=END,FAIL
 # CPU only, but on u22 (no --gres): account research cannot use u22-cpu
 #SBATCH -p u22
-#SBATCH --cpus-per-task=40
+#SBATCH --cpus-per-task=38
 #SBATCH --mem-per-cpu=2500
 #SBATCH --time=2-00:00:00
 
