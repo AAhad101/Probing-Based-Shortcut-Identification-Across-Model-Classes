@@ -38,6 +38,8 @@ def main() -> None:
     p.add_argument("--max-epochs", type=int, default=None, help="fine-tune epoch cap override (smoke tests)")
     p.add_argument("--limit", type=int, default=None, help="only the first N specs (smoke tests)")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--allow-cpu", action="store_true",
+                   help="finetune only: allow training on CPU/MPS (smoke tests); by default it refuses (exit 3)")
     args = p.parse_args()
 
     cfg = load_config(args.config)
@@ -62,6 +64,12 @@ def main() -> None:
         from shortcut_probe.celeba.images import ImageSource, find_image_source
         from shortcut_probe.utils.device import default_device
         device = default_device()
+        if device.type != "cuda" and not args.allow_cpu:
+            # default_device silently falls back to CPU when CUDA breaks (e.g. a crashed GPU on the node);
+            # fine-tuning ResNet-50 on CPU would take days, so stop instead.
+            print(f"finetune: device is {device}, not CUDA -- refusing to fine-tune on CPU (--allow-cpu to override)",
+                  file=sys.stderr)
+            sys.exit(3)
         table = load_attr_table(cfg.data_dir)
         ctx = Context(cfg, table)
         source = ImageSource(args.image_source or find_image_source(cfg.data_dir), cfg.image_size)
