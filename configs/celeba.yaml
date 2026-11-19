@@ -27,7 +27,8 @@ n_val: 900                            # validation images per model (same rho; e
 probe_pool: 2000                      # val-partition images reserved for probes, never in any val subset
 image_size: 224                       # centre crop 178x178 -> resize
 
-rho_grid: [0.6, 0.75, 0.9, 0.95, 0.98]   # main grid: CHECK WITH THE PILOT FIRST (scripts/celeba/train_zoo.py --part pilot)
+rho_grid: [0.7, 0.9, 0.95, 0.98, 0.99]   # chosen from the pilot (job 94032) by scripts/celeba/choose_rho_grid.py,
+                                         # MNIST evenness rule (0.965); results/celeba/pilot/rho_grid.md, 2026-11-20
 extra_rhos: [1.0]                        # trained, analysed separately (as on MNIST)
 pilot_rhos: [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0]
 pilot_seeds: [100, 101, 102]

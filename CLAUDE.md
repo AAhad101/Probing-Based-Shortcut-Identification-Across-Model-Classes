@@ -157,7 +157,8 @@ Code style
 
 - **CelebA (2026-11-20):** CelebA downloaded + set up on Ada (`artifacts/celeba`, weights in `artifacts/torch`,
   `artifacts/hf/open_clip`); `n_val` 900. Pilot chain submitted (jobs 94030 prepare → 94031 features → 94032
-  pilot). ρ grid in `configs/celeba.yaml` is provisional until the pilot; heads/finetune/meta not submitted.
+  pilot, 1,944/1,944, 45 min). ρ grid chosen 2026-11-20 by the MNIST evenness rule: {0.7, 0.9, 0.95, 0.98, 0.99}
+  + 1.0 (`scripts/celeba/choose_rho_grid.py`). heads → finetune → meta submitted (job ids in progress.md).
 
 ## Handoff log
 

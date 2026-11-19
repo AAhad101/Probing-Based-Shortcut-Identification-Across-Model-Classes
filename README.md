@@ -392,6 +392,7 @@ MNIST ones (`detector/`), unchanged.
 
 | Part | Models | What | Where it runs |
 |---|---|---|---|
+| (ρ grid) | – | {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0, chosen from the pilot by the MNIST evenness rule (`scripts/celeba/choose_rho_grid.py`) | – |
 | features | – | one pass over 202,599 images → ResNet-50 (2048-d), ViT-B/16 (768-d), CLIP ViT-B/32 (512-d), fp16 ≈ 1.4 GB | 1 GPU, ~15–30 min |
 | pilot | 1,944 | 9 kinds × 8 mappings × ρ {0.5 … 1.0} (9) × seeds 100–102 | 40 CPUs, ~1 h |
 | heads | 8,640 | 3 backbones × {lr, svm, mlp} × 8 mappings × ρ grid (5) + 1.0 × seeds 0–19 | 40 CPUs, ~1–3 h |

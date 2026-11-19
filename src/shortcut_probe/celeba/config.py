@@ -27,7 +27,7 @@ class CelebAConfig:
     n_val: int = 1000
     probe_pool: int = 2000
     image_size: int = 224
-    rho_grid: tuple[float, ...] = (0.6, 0.75, 0.9, 0.95, 0.98)
+    rho_grid: tuple[float, ...] = (0.7, 0.9, 0.95, 0.98, 0.99)
     extra_rhos: tuple[float, ...] = (1.0,)
     pilot_rhos: tuple[float, ...] = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0)
     pilot_seeds: tuple[int, ...] = (100, 101, 102)

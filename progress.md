@@ -699,6 +699,32 @@ exist outside the probe pool) → `n_val` = 900, now every (mapping, split, ρ) 
 Proxies to keep in mind when reading detector errors: Male ↔ Wearing_Lipstick |φ| 0.79, Heavy_Makeup 0.67, No_Beard
 0.52, so a planted Male correlation also plants these; Eyeglasses, Bangs and Black_Hair have no proxy above 0.25.
 
+### CelebA pilot (job 94032, gnode066, 45 min, 1,944/1,944, 2026-11-20; pilot seeds 100-102)
+
+Mean reliance (max 0.5), all 9 backbone × head kinds pooled by planted attribute:
+
+| attribute | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| Male | 0.000 | 0.008 | 0.031 | 0.076 | 0.162 | 0.235 | 0.312 | 0.356 | 0.411 |
+| Eyeglasses | 0.000 | 0.007 | 0.033 | 0.080 | 0.164 | 0.241 | 0.316 | 0.353 | 0.411 |
+| Bangs | 0.000 | 0.005 | 0.020 | 0.050 | 0.102 | 0.147 | 0.189 | 0.205 | 0.236 |
+| Black_Hair | 0.000 | 0.005 | 0.018 | 0.045 | 0.092 | 0.134 | 0.167 | 0.185 | 0.202 |
+
+What this means:
+1. **Every kind uses the planted attribute**, smoothly in ρ: ≈ 0 at 0.5-0.6, rising from 0.7, per-kind mean
+   0.28-0.35 at ρ = 1.0. No flat kind (unlike ResNet on LSB on MNIST).
+2. **Attributes differ:** Male and Eyeglasses reach ≈ 0.41 at ρ 1.0, Bangs / Black_Hair only ≈ 0.2-0.24 (inference, untested: the
+   hair attributes may be less linearly separable in frozen features). So reliance labels depend on
+   the mapping, and the detector cannot read reliance off ρ alone.
+3. **Backbones:** frozen CLIP heads have the best balanced accuracy at low ρ (≈ 0.90 vs ResNet-50 0.74-0.79,
+   ViT 0.81) and fall the most; SVMs on ViT / CLIP rely the most. ResNet-50 features saturate earliest (0.28).
+4. Worst-group accuracy falls from ≈ 0.7-0.88 to ≈ 0.25-0.33 at ρ 1.0: the shortcuts are real.
+
+**ρ grid (decided 2026-11-20, MNIST rule, user asked for it while away):** every 5-value grid from the tested
+ρ < 1.0 scored by the normalised entropy of the pilot reliance values over 8 bins on [0, 0.348]
+(`results/celeba/pilot/rho_grid.md`, on Ada). Winner **{0.7, 0.9, 0.95, 0.98, 0.99}** (0.965); runners-up
+{0.7, 0.8, 0.95, 0.98, 0.99} 0.963 and {0.8, 0.9, 0.95, 0.98, 0.99} 0.962; ρ = 1.0 stays the extra level.
+
 Open / next:
 1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
 2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
