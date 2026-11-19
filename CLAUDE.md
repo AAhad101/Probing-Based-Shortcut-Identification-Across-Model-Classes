@@ -89,7 +89,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -147,6 +147,27 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-19 · mac** — Grad-CAM-style explanations written (user: code all three, we run them): `explain/`
+  (heads → torch, attribution, saliency, cue_matrix), `scripts/explain_{attribution,saliency,cue_matrix}.py`,
+  `slurm/explain.sbatch` (PARTS), cloud stage `explain`; rng key 60; 13 new tests. All post-hoc, dev seeds only.
+  Smoke runs on the Mac (MNIST seeds 0-1): cue matrix 80 s/seed; saliency shows the LSB-SVM gradient is exactly 0
+  and CNN/MLP/LR gradients peak on the always-black border. Slides: cue_only is tier 2 (was wrongly tier 1).
+  Next: user runs `sbatch slurm/explain.sbatch` (MNIST) and the cloud `STAGE=explain` (CIFAR).
+- **2026-11-18 · mac** — `talk.tex`: new last section 14 EXPLAINING THE ZOO (6 frames incl. section page): Grad-CAM
+  primer + 3 proposed ideas (descriptor attribution, probe-pixel saliency on learned probes, cue→class matrix from
+  tier-1 cue_only probes) + comparison table. Proposals only: nothing implemented or run; diagrams are illustrations.
+- **2026-11-17 · mac** — `talk.tex` +13 slides (96 PDF pages): learned probes now have generator / reader
+  architecture diagrams, a seed-role strip (MNIST vs CIFAR) and per-model-class heatmaps; CIFAR has a models + Cloud
+  Run pipeline slide, protocol strip, dev CV table, chosen hparams, test CIs, fixed and learned per-class heatmaps.
+  `final_report.py --dir results/cifar/final` (SP_DATASET=cifar) made CIFAR bootstrap CIs + figures from saved
+  predictions (nothing re-scored); `scripts/learned_by_kind_fig.py` makes the learned per-class heatmaps.
+- **2026-11-17 · mac** — `presentation/talk.tex` brought up to date (70 frames + section pages, compiles with
+  tectonic): section 11 now LEARNED PROBES with results (protocol, 3 sources, probe images, MNIST 20-23 mapping /
+  reliance vs random, SVM blind spot, ProbeGen + reader weight decay, ablations + transfer, conclusions); new section
+  12 CIFAR-10 (setup, pilot ρ grid, zoo, fixed-probe test, why LSB is harder, learned probes, MNIST vs CIFAR);
+  challenges split in two. New figures `presentation/figures/{learned_probes_colour,cifar_*}.png`.
+- **2026-11-17 · mac** — Analysed Ada jobs 86436 (neural-only, 3/3) + 86458 (FINAL test seeds 20-23, 41/41).
+  MNIST seeds 20-23 are now spent; any later learned-probe change is post-hoc. Results in progress.md.
 - **2026-11-17 · mac** — CIFAR test seeds 16-19 scored once (cifar-r4lqp, `results/cifar/final/`). CIFAR learned
   probes, MNIST protocol (user): train dev 0-7, stop on 16-19, test once on a new CIFAR zoo 20-23
   (`artifacts/cifar_zoo_test2`, kept out of cifar_zoo). `--rhos` added to learn_probes / eval_learned (default

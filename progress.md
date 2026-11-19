@@ -587,6 +587,20 @@ retrained with 2 workers; learn_test refused until complete (as designed).
 - Direct fails for colour (0.56-0.63), ≈ random for LSB mapping; LSB direct + RF best reliance (0.93).
 - Transfer (neural-only LSB): overall mapping 0.77 vs 0.86; svm 0.55 vs 0.95, lr 1.00 either way.
 
+## MNIST learned probes, clean test seeds 20-23 (jobs 86436 + 86458, 2026-11-17) — test set spent
+
+Neural-only runs (86436, gnode090, 17 min, 3/3 OK) chained the test (86458, gnode050, 104 min, 41/41
+scored once). `results/learned/SUMMARY_eval_s20-23.md`. Validation results hold on the clean seeds:
+- Colour generator mapping 0.96-0.99 (sd ≤ 0.007) vs random_mix 0.67-0.76, best random type
+  0.73-0.83 (mnist); reliance ρ 0.86-0.92 vs random 0.85-0.91 (small gain or tie).
+- Colour direct fails (mapping 0.61-0.68, reliance 0.35-0.61).
+- LSB generator and direct: mapping 0.85-0.86 vs random 0.95-1.00, reliance 0.81-0.89 vs 0.93-0.97 —
+  worse than random, entirely the LSB-SVM blind spot (svm mapping 0.25; every other kind 0.99-1.00).
+- Paper architecture (post-hoc): paper generator + our reader 0.990; paper generator + 6-layer reader 0.33.
+- Ablations: k 16 / 64 / 128 colour gen 0.963 / 0.988 / 1.000; no quantisation unchanged.
+- Transfer (neural-only LSB): identical (0.847 vs 0.848 mapping, 0.83 vs 0.87 reliance); LSB svm 0.25 either
+  way — on MNIST, training through the raw-pixel classical models adds nothing (unlike CIFAR: svm 0.55 vs 0.95).
+
 ## Run history
 
 Every Ada job appends a row here automatically (newest at the bottom).
@@ -618,3 +632,22 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-11-16 14:59 | 85720 | Test zoo 2 (artifacts/zoo_test2), seeds 20 21 22 23 | done | 960 ok, 0 failed (expect 960) | results/zoo_test2/summary.md |
 | 2026-11-17 01:57 | 86436 | Learned probes, whole node: configs/learned_runs/neural_only.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-17 03:42 | 86458 | Learned probes, FINAL TEST on seeds 20-23 (41 runs) | done | test seeds 20-23 (scored once) | results/learned/SUMMARY_eval_s20-23.md |
+
+## Explanations, Grad-CAM-style (code written 2026-11-19; post-hoc, dev seeds only)
+
+Three scripts, not yet run at full size (`sbatch slurm/explain.sbatch` for MNIST; Cloud Run `STAGE=explain` for CIFAR):
+1. `explain_attribution.py`: which probe types and class outputs the heads use (gradient × input for lr/mlp/mtl,
+   seed-grouped permutation for all 4 heads; tiers 0-2).
+2. `explain_saliency.py`: d log p(mapping) / d pixel on the learned generator probes (head refit on dev models).
+3. `explain_cue_matrix.py`: each model's cue → class matrix from the tier-2 cue_only probes (all kinds, ρ incl. 1.0).
+
+Mac smoke runs only (MNIST, a few seeds; not results):
+- Cue matrix, seed 0 (240 models): colour gives clean near-permutations as ρ rises for CNN/MLP. ResNet/LR rows are
+  dominated by one class at low ρ. The mapping read off the matrix is right for 0.97 of colour models. On LSB only
+  MLP/LR/SVM read right; CNN ≈ chance and ResNet = 0.25 (it never uses LSB).
+- Saliency, seeds 0-1: the head's mapping is carried by a few probes (top-8 of 64 hold ~50 % of |grad|, uniform 12.5 %).
+  CNN/MLP/LR gradients sit on the image border (pixels that are always black in training), so the figure also shows
+  |grad × pixel|. LSB SVM gradient is exactly 0: the same blind spot as in the learned-probe training.
+- Attribution, small cache from seeds 0-3: on LSB tier 0, `mnist_noisy` carries the most mapping attribution
+  (0.35-0.40); shuffling `mnist` destroys within-ρ reliance (drop 0.46-0.66) but barely mapping. That is consistent
+  with the earlier per-type results.

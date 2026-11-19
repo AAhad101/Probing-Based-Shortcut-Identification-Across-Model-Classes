@@ -18,6 +18,8 @@
 #   STAGE=learn        learned probes: task i = line i of $LEARN_RUNS (configs/learned_runs/cifar.txt); train on
 #                      dev seeds 0-7, stopping epoch on 16-19, then score on 16-19 -> results/cifar/learned/<run>/
 #   STAGE=learn_test   score every learned run once on the CIFAR test zoo, seeds 20-23 ($ZOO_TEST2) -> <run>/eval_s20-23
+#   STAGE=explain      post-hoc Grad-CAM-style analyses on dev seeds 0-7 ($PARTS: attribution saliency cue_matrix)
+#                      -> results/cifar/explain/{attribution,cue_matrix}, results/cifar/learned/<run>/saliency_mtl
 #   The test zoo: STAGE=zoo SEEDS="20 21 22 23" ZOO_OUT=$GCS/artifacts/cifar_zoo_test2 (kept out of cifar_zoo,
 #   which detect.py / final_eval.py read).
 # Other env: JOBS (models per GPU at once, 4), CPU_WORKERS (6), KINDS (all five), K (64), GCS (/mnt/gcs), SEEDS (0-7 16-19).
@@ -135,6 +137,27 @@ learn|learn_test)
             --eval-seeds "${TEST2[@]}" --rhos "${GRID[@]}" --hparams "$RES/final/chosen_hparams.json" \
             2>&1 | tee "$out.eval_s20-23.log"
     fi
+    ;;
+explain)
+    read -r -a PARTS <<< "${PARTS:-attribution saliency cue_matrix}"
+    for part in "${PARTS[@]}"; do
+        case "$part" in
+        attribution)
+            OMP_NUM_THREADS=1 python scripts/explain_attribution.py --cache "$CACHE" --hparams "$RES/final/chosen_hparams.json" \
+                --probe-groups tier0 tier1 tier2 --k "$K" --jobs "$CPUS" --out "$RES/explain/attribution" \
+                2>&1 | tee "$RES/explain_attribution.log" ;;
+        saliency)
+            need_gpu
+            for r in colour_generator_k64 lsb_generator_k64; do
+                python scripts/explain_saliency.py --run "$RES/learned/$r" --zoo "$ZOO" --train-seeds "${DEV[@]}" \
+                    --rhos "${GRID[@]}" --hparams "$RES/final/chosen_hparams.json" 2>&1 | tee "$RES/explain_saliency_$r.log"
+            done ;;
+        cue_matrix)
+            python scripts/explain_cue_matrix.py --zoo "$ZOO" --seeds "${DEV[@]}" --rhos "${GRID[@]}" 1.0 \
+                --out "$RES/explain/cue_matrix" 2>&1 | tee "$RES/explain_cue_matrix.log" ;;
+        *) echo "unknown part $part" >&2; exit 2 ;;
+        esac
+    done
     ;;
 *)
     echo "unknown STAGE=$STAGE" >&2; exit 2 ;;

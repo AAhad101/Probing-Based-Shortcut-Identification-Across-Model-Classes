@@ -12,7 +12,7 @@
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
 \graphicspath{{figures/}}
 
 % ---------- cue colours (the real palette from configs/data.yaml) ----------
@@ -160,8 +160,9 @@
 02 & the pipeline      & 08 & descriptor \\
 03 & cues              & 09 & meta-classifiers \\
 04 & mappings and $\rho$ & 10 & results \\
-05 & the model zoo     & 11 & next: learned probes \\
-06 & reliance labels   & 12 & challenges \\
+05 & the model zoo     & 11 & learned probes \\
+06 & reliance labels   & 12 & CIFAR-10 \\
+   &                   & 13 & challenges \\
 \end{tabular}
 \end{tbox}
 \end{column}
@@ -1614,7 +1615,7 @@ LSB    & tier 2 & \textbf{1.00} & \textbf{1.00} & 0.94 & \textbf{0.90} & 0.87 & 
   {learned probes: close the tier-0 gap}
 
 % ============================================================
-\section{NEXT: LEARNED PROBES}
+\section{LEARNED PROBES}
 
 \begin{frame}{What the results say about probes}
 \begin{columns}[T,onlytextwidth]
@@ -1673,8 +1674,8 @@ cue-like probes (tier 1), it beats entropy for colour by \alert{+0.04 to +0.15}.
 \end{tbox}
 \vskip8pt
 \begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> the catch}
-\scriptsize HOG and the one-bit LSB step are not differentiable: learn on the neural
-targets, then test transfer to LR and SVM.
+\scriptsize HOG is not differentiable: the colour LR / SVM are skipped in training, then
+scored to test transfer. The raw-pixel LSB LR / SVM are rewritten in torch.
 \end{tbox}
 \end{column}
 \end{columns}
@@ -1690,9 +1691,9 @@ targets, then test transfer to LR and SVM.
 \node[pb,text width=2.9cm] (zoo) at (3.3,2.3) {\textbf{model zoo}\\4,800 trained targets\\
   {\tiny kind $\times$ cue family $\times$ mapping $\times$ $\rho$ $\times$ seed}};
 \node[pb] (p) at (0,0) {\textbf{learned probes}\\$x = G_\theta(z)$\\$k$ images};
-\node[pb] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$ ResNet\\(differentiable)};
+\node[pb] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$ ResNet\\(+ LSB LR, SVM)};
 \node[pb] (d) at (5.3,0) {\textbf{descriptor}\\log-probs, $k\times5$};
-\node[pdk,text width=2.3cm] (m) at (7.95,0) {\textbf{meta-classifier}\\MLP $\cdot$ MTL\\(differentiable)};
+\node[pdk,text width=2.3cm] (m) at (7.95,0) {\textbf{reader}\\1-layer MLP\\(multi-task)};
 \node[pb,minimum height=0.95cm,text width=2.1cm] (o1) at (10.95,0.65) {\textbf{(i) mapping}\\4-way, chance 0.25};
 \node[pb,minimum height=0.95cm,text width=2.1cm] (o2) at (10.95,-0.65) {\textbf{(ii) reliance}\\acc(A) $-$ acc(B)};
 \node[pb,minimum height=0.95cm] (l) at (7.95,-2.2) {\textbf{loss}\\CE $+\ \lambda\cdot$MSE};
@@ -1707,43 +1708,803 @@ targets, then test transfer to LR and SVM.
 \end{tikzpicture}
 \end{frame}
 
-\begin{frame}{Plan for the final evaluation}
+\begin{frame}{Learned probes: protocol}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.52\textwidth}
-\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> next steps}
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> three groups of seeds}
 \scriptsize
-\begin{enumerate}\setlength{\itemsep}{3pt}
-\item build the probe generator and train it with the MLP / multi-task head on dev seeds
-\item compare with random probes at the \emph{same} probe count $k$
-\item cross-paradigm transfer: learned on neural targets, tested on LR / SVM
-\item held-out cue family: train on colour, test on LSB (and back)
-\item probe-count sweep, $k$ = 8 \dots 128
-\item \alert{fresh test seeds 20--23} (960 new models): seeds 16--19 are spent
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lL{4.2cm}@{}}
+\textbf{0--15} & train the probes (and fit the heads) \\
+\textbf{16--19} & pick the stopping epoch (validation): already spent by the fixed-probe test \\
+\textbf{20--23} & a \textbf{new 960-model zoo}: clean test, scored once \\
+\end{tabular}
+\end{tbox}
+\vskip3pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> one training step}
+\scriptsize
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item 64 probes, rounded to whole grey levels (straight-through gradient)
+\item through 32 frozen models $\to$ log-prob descriptors
+\item 1-hidden-layer reader predicts mapping + reliance; loss CE $+\ \lambda\cdot$MSE
+\item gradient flows back through the frozen models into the probes
 \end{enumerate}
 \end{tbox}
 \end{column}
-\begin{column}{0.44\textwidth}
-\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> expected outcomes}
-\scriptsize
-\begin{itemize}\setlength{\itemsep}{3pt}
-\item colour tier-0 mapping moves from 0.81--0.86 towards 1.00
-\item little room on LSB mapping
-\item reliance beyond confidence (beating entropy): uncertain, the open question
-\end{itemize}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> stopping}
+\scriptsize after every epoch: score $=\frac12$(mapping acc + within-$\rho$ Spearman) on
+seeds 16--19; keep the best epoch; patience 10, at most 50 epochs
 \end{tbox}
-\vskip8pt
-\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> success test}
-\scriptsize learned probes beat random ones on fresh seeds, \emph{and} beat the entropy
-control
+\vskip3pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> which models it trains through}
+\scriptsize CNN, MLP, ResNet; LSB LR / SVM (raw pixels, rewritten in torch). Colour LR / SVM
+use HOG: \alert{not differentiable}, skipped in training but still scored.
+\end{tbox}
+\vskip3pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> 41 runs, all fixed before seeds 20--23}
+\scriptsize 4 main runs $\times$ 3 init seeds $\cdot$ ablations ($k$ = 16 / 128, no rounding)
+$\cdot$ ProbeGen paper architecture $\cdot$ neural-only transfer
 \end{tbox}
 \end{column}
 \end{columns}
 \end{frame}
 
+\begin{frame}{Learned probes: which seeds do what}
+\centering
+\begin{tikzpicture}[scale=0.82,transform shape,sd/.style={minimum width=0.5cm,minimum height=0.5cm,draw=black,font=\tiny,inner sep=0pt},
+  tr/.style={sd,fill=black!15}, va/.style={sd,fill=white,line width=1.6pt},
+  te/.style={sd,fill=black,text=white}, no/.style={sd,draw=black!30,text=black!35,dashed}]
+\node[font=\scriptsize\bfseries,anchor=east] at (-0.5,0) {MNIST};
+\foreach \s in {0,...,15} \node[tr] at (\s*0.55,0) {\s};
+\foreach \s in {16,...,19} \node[va] at (\s*0.55+0.25,0) {\s};
+\foreach \s in {20,...,23} \node[te] at (\s*0.55+0.5,0) {\s};
+\node[font=\scriptsize\bfseries,anchor=east] at (-0.5,-1.0) {CIFAR-10};
+\foreach \s in {0,...,7} \node[tr] at (\s*0.55,-1.0) {\s};
+\foreach \s in {8,...,15} \node[no] at (\s*0.55,-1.0) {\s};
+\foreach \s in {16,...,19} \node[va] at (\s*0.55+0.25,-1.0) {\s};
+\foreach \s in {20,...,23} \node[te] at (\s*0.55+0.5,-1.0) {\s};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt] (-0.25,-1.4) -- (8.5,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center] {\textbf{train}: probes learned through these models,\\heads fitted on them (CIFAR: seeds 8--15 were never trained)};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt] (8.8,-1.4) -- (10.95,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center] {\textbf{validate}: pick the\\stopping epoch};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt] (11.3,-1.4) -- (13.45,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center] {\textbf{test}: a new zoo,\\scored once};
+\end{tikzpicture}
+\vskip12pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> why a new test zoo}
+\scriptsize seeds 16--19 had already been scored once by the fixed probes, and here they choose
+the stopping epoch. A clean test needs models nobody has looked at: 960 new models per dataset
+(seeds 20--23 $\times$ 5 classes $\times$ 2 cues $\times$ 4 mappings $\times$ 6 $\rho$).
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what a run is}
+\scriptsize one probe set trained from scratch: fresh codes, up to 50 epochs, the best epoch on
+16--19 kept. Each setting is repeated with 3 init seeds (0, 1, 2) for error bars:
+\alert{41 runs} on MNIST (incl.\ ablations), \alert{15} on CIFAR.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Three probe sources}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{1.9cm}L{6.4cm}L{4.6cm}@{}}
+\toprule
+\textbf{source} & \textbf{what is learned} & \textbf{test result (colour mapping)} \\
+\midrule
+direct & the $64\times3\times28\times28$ pixels themselves, starting from noise (MNTD, Universal Litmus Patterns) & \alert{fails}: 0.61--0.68, pixels barely leave the noise \\
+generator (ours) & one 32-number code per probe $\to$ shared \emph{linear} generator: FC to $64\times7\times7$, two $3\times3$ transposed convs, two upsampling transposed convs ($7\to14\to28$) & \alert{0.96--0.99} (main method) \\
+probegen & the ProbeGen paper's generator: 5 doubling transposed convs ($1\to32$ px, channels $128\to64\to32\to16\to3$), centre crop to 28 & 0.99 with our reader \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{ibox}
+\scriptsize No activations: the generator is linear, so it can make no image that \emph{direct}
+cannot. What changes is how gradient descent behaves: stacked linear layers favour smooth,
+structured, low-rank probes, which find the cue fast.
+\end{ibox}
+\end{frame}
+
+\begin{frame}{The probe generator, layer by layer}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.55cm,text width=1.4cm,inner sep=2pt},
+  lin/.style={lay,fill=black,text=white}]
+\node[lay,fill=black!12] (z) at (0,0) {\textbf{codes} $z$\\64 $\times$ 32\\learned, one row per probe};
+\node[lin] (fc) at (1.95,0) {\textbf{FC}\\32 $\to$ 3,136\\reshape\\64 $\times$ 7 $\times$ 7};
+\node[lin] (c1) at (3.9,0) {\textbf{ConvT} 3$\times$3\\64 $\to$ 64\\7 $\times$ 7};
+\node[lin] (c2) at (5.85,0) {\textbf{ConvT} 3$\times$3\\64 $\to$ 64\\7 $\times$ 7};
+\node[lin] (c3) at (7.8,0) {\textbf{ConvT} 4$\times$4, s2\\64 $\to$ 32\\14 $\times$ 14};
+\node[lin] (c4) at (9.75,0) {\textbf{ConvT} 4$\times$4, s2\\32 $\to$ 3\\28 $\times$ 28};
+\node[lay] (q) at (11.7,0) {$+0.5$, clip [0,1]\\\textbf{round to /255}\\(straight-through)};
+\foreach \a/\b in {z/fc,fc/c1,c1/c2,c2/c3,c3/c4,c4/q} \draw[arr] (\a) -- (\b);
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=0.7pt] (1.3,-0.95) -- (10.5,-0.95)
+  node[midway,below=6pt,font=\tiny] {shared generator $G_\theta$: \textbf{no activations}, so linear end to end $\cdot$ 211,683 weights};
+\node[font=\tiny,anchor=north] at (0,-0.95) {2,048 numbers};
+\node[font=\tiny,anchor=north] at (11.7,-0.95) {64 uint8 probes};
+\end{tikzpicture}
+\vskip10pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> ProbeGen's own generator (ablation)}
+\scriptsize code as a $1\times1$ map $\to$ 5 ConvT 4$\times$4, s2 (channels
+$32\to128\to64\to32\to16\to3$, size $1\to2\to4\to8\to16\to32$) $\to$ centre crop 28
+$\cdot$ 238,579 weights
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> why round inside training}
+\scriptsize targets take uint8 images: the forward pass rounds to whole grey levels (where the
+LSB cue lives), the backward pass treats rounding as identity
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The reader and one training step}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.3cm,text width=1.6cm,inner sep=2pt},
+  lin/.style={lay,fill=black,text=white},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (p) at (0,0) {\textbf{64 probes}\\$3\times28\times28$};
+\node[lay,text width=1.9cm] (t) at (2.3,0) {\textbf{32 frozen models}\\one batch, drawn\\from training seeds};
+\node[lay] (d) at (4.6,0) {\textbf{descriptor}\\log-probs\\$64\times5 = 320$};
+\node[lin] (bn) at (6.75,0) {\textbf{BatchNorm}\\(no scale/shift)\\320};
+\node[lin] (h) at (8.9,0) {\textbf{Linear + ReLU}\\320 $\to$ 128};
+\node[lin,minimum height=0.85cm] (m) at (11.2,0.75) {\textbf{mapping}\\128 $\to$ 4 logits};
+\node[lin,minimum height=0.85cm] (r) at (11.2,-0.75) {\textbf{reliance}\\128 $\to$ 1};
+\foreach \a/\b in {p/t,t/d,d/bn,bn/h} \draw[arr] (\a) -- (\b);
+\draw[arr] (h.east) -- (m.west); \draw[arr] (h.east) -- (r.west);
+\node[lay,minimum height=0.9cm,text width=3.6cm] (l) at (9.9,-2.3) {\textbf{loss} = cross-entropy(mapping)\\$+\ \lambda\,\cdot$ MSE(standardised reliance), $\lambda{=}1$};
+\draw[arr] (m.east) -- ++(0.35,0) |- (l.east); \draw[arr] (r.south) -- (r.south |- l.north);
+\draw[pgrad] (l.west) -- (0,-2.3) -- node[font=\tiny,left,align=right] {Adam 3e-4\\updates codes,\\generator, reader} (p.south);
+\node[font=\tiny,above] at (4.6,-2.3) {gradient passes through the frozen models (their weights never change)};
+\end{tikzpicture}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> reader}
+\scriptsize 1 hidden layer, 41,733 weights, weight decay $10^{-2}$; \alert{thrown away} after training
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> one epoch}
+\scriptsize every training model once, in batches of 32; then score on the validation seeds
+\end{tbox}
+\end{column}
+\begin{column}{0.31\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> after training}
+\scriptsize probes frozen, then read by the usual 4 heads with the tuned hyperparameters
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the generator learns}
+\centering
+\includegraphics[width=\textwidth]{learned_probes_colour.png}\\[4pt]
+{\scriptsize 12 of the 64 colour probes, before and after training. The generator turns noise into
+\alert{saturated coloured strokes on black}: it found the colour cue without being told the cue
+type (tier-0 knowledge). Direct pixels stay noise.}
+\end{frame}
+
+\begin{frame}{Learned probes, test: mapping (MNIST, seeds 20--23)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{12pt}}ccc@{\hspace{18pt}}ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{colour}} & \multicolumn{3}{c}{\textbf{LSB}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+head & learned & random mix & best random & learned & random mix & best random \\
+\midrule
+linear & \textbf{0.98} & 0.67 & 0.73 & 0.85 & 0.95 & \textbf{1.00} \\
+MLP & \textbf{0.99} & 0.74 & 0.81 & 0.85 & 0.98 & \textbf{1.00} \\
+forest & \textbf{0.96} & 0.71 & 0.77 & 0.86 & 0.96 & \textbf{0.98} \\
+multi-task & \textbf{0.99} & 0.76 & 0.83 & 0.85 & 0.98 & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> colour}
+\scriptsize learned beats every random set by \alert{+0.15 to +0.3}; spread over 3 init seeds
+$\le 0.007$. Tier-0 knowledge, close to tier-1 accuracy.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> LSB}
+\scriptsize learned is \alert{worse} than random: entirely the LSB SVMs (next slides).
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip4pt
+{\tiny random mix = 16 probes of each tier-0 type; best random = the best single tier-0 type; all at $k$ = 64 $\cdot$ chance 0.25}
+\end{frame}
+
+\begin{frame}{Learned probes, test: reliance (MNIST, seeds 20--23)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{12pt}}ccc@{\hspace{18pt}}ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{colour}} & \multicolumn{3}{c}{\textbf{LSB}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+head & learned & random mix & best random & learned & random mix & best random \\
+\midrule
+linear & 0.59 & 0.63 & \textbf{0.64} & 0.74 & 0.87 & \textbf{0.89} \\
+MLP & 0.74 & \textbf{0.74} & 0.70 & 0.82 & 0.91 & \textbf{0.93} \\
+forest & \textbf{0.79} & 0.73 & 0.72 & 0.86 & 0.94 & \textbf{0.96} \\
+multi-task & 0.67 & \textbf{0.68} & 0.67 & 0.83 & 0.91 & \textbf{0.93} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{ibox}
+\scriptsize Reliance is \textbf{not} improved: colour ties random probes (overall Spearman 0.86--0.92
+vs 0.85--0.91), LSB is worse. The generator learns \emph{which} cue a model uses, not better
+\emph{how much} it relies on it.
+\end{ibox}
+\vskip4pt
+{\tiny reliance = within-$\rho$ Spearman, as in the fixed-probe results}
+\end{frame}
+
+\begin{frame}{Learned probes by target model class (MNIST, seeds 20--23)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\centering
+\includegraphics[width=\textwidth]{learned_by_kind_mnist.png}
+\end{column}
+\begin{column}{0.36\textwidth}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \textbf{colour mapping}: learned probes lift \alert{every} class to 0.83--1.00, including
+  the HOG LR / SVM they were \emph{never trained through} (random mix: 0.26--0.69)
+\item \textbf{LSB mapping}: 0.98--1.00 on every class except the \alert{SVM: chance} (0.25--0.32), the blind spot
+\item \textbf{LSB reliance}: CNN ranking falls far below random (0.16--0.51 vs 0.90--0.95);
+  colour reliance stays close to random
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The LSB-SVM blind spot}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+target class & colour mapping & LSB mapping \\
+\midrule
+CNN & 1.00 & 0.99 \\
+MLP & 1.00 & 1.00 \\
+ResNet & 1.00 & 1.00 \\
+LR & 0.94 & 1.00 \\
+SVM & 1.00 & \alert{0.25} \\
+\bottomrule
+\end{tabular}\\[4pt]
+{\tiny learned generator, MLP head, seeds 20--23}
+\vskip8pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> the arithmetic}
+\scriptsize $(4\times1.0 + 0.25)/5 \approx 0.85$: the whole LSB gap
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> why}
+\scriptsize
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item the LSB SVM is an RBF kernel on raw pixels: it responds only \emph{near} its training images
+\item learned probes drift away from real digits
+\item every kernel value $\approx 0$: the SVM outputs its intercept for every probe
+\item no information for the head, no gradient for the generator
+\end{enumerate}
+\end{tbox}
+\vskip6pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> decision}
+\scriptsize kept as a stated limitation. Random \emph{digit} probes stay near the data and
+reach 0.98--1.00. A fix (real image + small learned change) would now be post-hoc.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{ProbeGen's architecture, and why its reader stalls}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+generator & reader & colour mapping & reliance (Spearman) \\
+\midrule
+ours & 1 layer, 128 units & 0.99 & 0.91 \\
+paper's & 1 layer, 128 units & 0.99 & 0.92 \\
+paper's & paper: 6 layers, 256 units & \alert{0.33} & 0.24 \\
+ours & 6 layers, no early stop & 0.41 & 0.24 \\
+ours & 6 layers, no early stop, \textbf{no weight decay} & 0.99 & 0.88 \\
+paper's & 6 layers, no early stop, \textbf{no weight decay} & 0.71 & 0.40 \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{ibox}
+\scriptsize With weight decay $10^{-2}$ the 6-layer reader stays at chance loss for all 50 epochs;
+without it, it starts learning by epoch 3. The cause is our head's weight decay, not patience.
+\textbf{Decision: keep the 1-layer reader} (paper-architecture runs reported as post-hoc).
+\end{ibox}
+\vskip2pt
+{\tiny MNIST, seeds 20--23, MLP head; LSB rows are 0.85 for every setup (SVM blind spot)}
+\end{frame}
+
+\begin{frame}{Ablations and transfer (MNIST, seeds 20--23)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> probe count (colour, MLP head)}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+$k$ & 16 & 64 & 128 \\
+\midrule
+learned & 0.96 & 0.99 & 1.00 \\
+random mix & 0.68 & 0.74 & 0.80 \\
+\end{tabular}\\[3pt]
+16 learned probes beat 128 random ones.
+\end{tbox}
+\vskip6pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> no rounding in training}
+\scriptsize changes nothing (colour 0.990 vs 0.988)
+\end{tbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> transfer to classical models}
+\scriptsize
+\textbf{colour}: LR / SVM use HOG, never trained through, yet learned probes read them:
+mapping \alert{0.94 / 1.00}.\\[4pt]
+\textbf{LSB}: generator trained only through CNN / MLP / ResNet:
+\vskip3pt
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+trained through & LR & SVM & all \\
+\midrule
+all classes & 1.00 & 0.25 & 0.85 \\
+neural only & 1.00 & 0.25 & 0.85 \\
+\end{tabular}\\[3pt]
+On MNIST the classical models add nothing to training.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the learned probes say}
+\begin{enumerate}\small\setlength{\itemsep}{6pt}
+\item \alert{Hypothesis 1 (close the colour tier-0 gap): yes.} Colour mapping 0.96--0.99 on fresh
+  seeds, from 0.73--0.83 with the best random probes, with no knowledge of the cue.
+\item \alert{Hypothesis 2 (reliance beyond random probes): no.} Reliance ties random probes for
+  colour and is worse for LSB.
+\item \alert{Hypothesis 3 (fewer probes): yes.} 16 learned probes beat 128 random ones on colour
+  mapping.
+\item \alert{The failure mode is specific.} Learned probes leave the data, so models that only
+  respond near real images (the LSB RBF SVM) go silent.
+\item The generator matters more than the paper's exact layers; a deep reader needs no weight decay.
+\end{enumerate}
+\end{frame}
+
+\checkpoint{8}{learned probes}
+  {\done{a probe generator trained through the frozen zoo}
+   \done{colour mapping 0.96--0.99 on fresh seeds 20--23 (random: 0.73--0.83)}
+   \done{reliance: no gain over random probes}
+   \done{limit: off-data probes blind the LSB RBF SVM}}
+  {does it hold on natural images? CIFAR-10}
+
+% ============================================================
+\section{CIFAR-10}
+
+\begin{frame}{The same pipeline on CIFAR-10}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> what changes}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item images: grayscale, centre crop $32\to28$, so every invariant holds (uint8 $28\times28\times3$, LSB survives)
+\item 5 paired classes: airplane+automobile, bird+cat, deer+dog, frog+horse, ship+truck
+\item same cues, palette, LSB patterns and 4 mappings
+\item image probes (\texttt{mnist}, \texttt{mnist\_noisy}) draw CIFAR validation images
+\end{itemize}
+\end{tbox}
+\vskip6pt
+\begin{tbox}[top=6pt,bottom=6pt,left=8pt,right=8pt]{> zoo and seeds}
+\scriptsize all 5 model classes $\cdot$ dev seeds 0--7, test 16--19, learned-probe test 20--23
+$\cdot$ \alert{3,840 models} $\cdot$ trained on Cloud Run (RTX PRO 6000), $\approx$\$50
+\end{tbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering
+\includegraphics[height=0.72\textheight]{cifar_colour_class_x_cue.png}\\
+{\tiny colour cue on CIFAR: each class row with each of the 5 cues}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CIFAR: models, and how they were trained}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lL{3.9cm}@{}}
+\toprule
+\textbf{class} & \textbf{same as MNIST, except} \\
+\midrule
+CNN & epoch cap 15 $\to$ \alert{30} \\
+MLP & epoch cap 15 $\to$ \alert{30} \\
+ResNet-18 + linear & --- (frozen ImageNet features) \\
+LR & --- (HOG colour, raw-pixel LSB) \\
+SVM (RBF) & --- (HOG colour, raw-pixel LSB) \\
+\bottomrule
+\end{tabular}\\[4pt]
+{\tiny hyperparameters still come from the seed alone; the cap was raised after the pilot, where
+LSB CNN / MLP hit 15 epochs}
+\vskip8pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> zoo size}
+\scriptsize 12 seeds $\times$ 5 classes $\times$ 2 cues $\times$ 4 mappings $\times$ 6 $\rho$ =
+\alert{2,880} $\cdot$ + 960 for the learned-probe test (seeds 20--23)
+\end{tbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[st/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    text width=2.2cm,minimum height=0.62cm,inner sep=2pt},
+  sk/.style={st,fill=black,text=white}]
+\node[font=\tiny\bfseries,anchor=west] at (-1.3,0.65) {> Cloud Run job, one container};
+\node[st] (a) at (0,0) {check (GPU, data)};
+\node[st] (b) at (0,-0.85) {pilot: choose $\rho$ grid};
+\node[sk] (c) at (0,-1.7) {zoo: 3 GPU tasks};
+\node[st] (d) at (0,-2.55) {descriptors (probes)};
+\node[st] (e) at (0,-3.4) {tune heads (dev 0--7)};
+\node[sk] (f) at (0,-4.25) {test 16--19, once};
+\node[st] (g) at (2.75,-1.7) {test zoo 20--23};
+\node[sk] (h) at (2.75,-2.55) {learn: 15 runs};
+\node[sk] (i) at (2.75,-3.4) {learn\_test, once};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,g/h,h/i} \draw[arr] (\x) -- (\y);
+\draw[arr] (e.east) -- ++(0.3,0) |- node[pos=0.25,right,font=\tiny,inner sep=1pt]{hparams} (h.west);
+\end{tikzpicture}\\[3pt]
+\parbox{0.95\linewidth}{\centering\tiny Docker image: Python 3.12, torch 2.8 (CUDA 12.8) $\cdot$ 1 RTX PRO 6000 + 20 CPUs per task
+$\cdot$ outputs on a mounted storage bucket $\cdot$ total $\approx$ \$50}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Choosing $\rho$ for CIFAR}
+\centering
+\includegraphics[width=0.92\textwidth]{cifar_pilot_reliance_vs_rho.png}\\[2pt]
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\scriptsize
+\begin{itemize}
+\item objects are harder than digits: models take the shortcut much earlier
+\item colour saturates (reliance 0.8) by $\rho$ = 0.98; MNIST's grid would put every model there
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\scriptsize
+\begin{itemize}
+\item grid: \alert{\{0.6, 0.8, 0.9, 0.95, 0.98\} + 1.0}
+\item LSB MLP / CNN hit the 15-epoch cap: \alert{cap raised to 30} on CIFAR
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The CIFAR zoo: 2,880 models}
+\centering
+\includegraphics[width=0.95\textwidth]{cifar_zoo_reliance_vs_rho.png}\\[4pt]
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\scriptsize
+\begin{itemize}
+\item colour: every class spreads from $\approx$0.2 to 0.8 across the grid
+\item LSB LR / MLP rely strongly; LSB CNN depends on the seed (sd up to 0.35)
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\scriptsize
+\begin{itemize}
+\item LSB ResNet \emph{and} LSB SVM \alert{never use LSB} (reliance $\approx$ 0.01)
+\item so more than half the LSB models barely carry the cue
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CIFAR evaluation protocol}
+\centering
+\begin{tikzpicture}[sd/.style={minimum width=0.55cm,minimum height=0.55cm,draw=black,font=\tiny,inner sep=0pt}]
+\foreach \s in {0,...,7} {
+  \ifnum\s=2 \node[sd,line width=1.6pt,fill=white] at (\s*0.65,0) {\s};
+  \else \node[sd,fill=black!15] at (\s*0.65,0) {\s}; \fi}
+\foreach \s in {16,...,19} \node[sd,fill=black,text=white] at (\s*0.65-4.4,0) {\s};
+\node[font=\tiny,anchor=north,align=center] at (2.27,-0.45) {train on 7 seeds (grey) $\cdot$ predict the held-out seed (bold)\\repeat 8$\times$ (leave one seed out)};
+\node[font=\tiny,anchor=north] at (7.0,-0.45) {locked, scored once};
+\end{tikzpicture}
+\vskip10pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> 1. dev experiments}
+\scriptsize tiers 0 / 1 / 2 $\times$ logp / centred / entropy, all 4 heads, outer CV over dev
+seeds 0--7 only (800 models per cue)
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> 2. tune}
+\scriptsize each head re-tuned on CIFAR (MNIST settings not reused): leave-one-seed-out over
+0--7, tier 0 + logp, same grids as MNIST
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> 3. test}
+\scriptsize fit on all 8 dev seeds with those settings, score seeds 16--19 \alert{once}
+(400 models per cue); 95\,\% seed-bootstrap intervals
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip6pt
+{\tiny 8 dev seeds (MNIST: 16): every prediction is still for an architecture never seen in training}
+\end{frame}
+
+\begin{frame}{CIFAR dev cross-validation (seeds 0--7)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\hspace{10pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{\hspace{12pt}}cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{colour mapping}} & \multicolumn{2}{c}{\textbf{colour reliance}} & \multicolumn{2}{c}{\textbf{LSB mapping}} & \multicolumn{2}{c}{\textbf{LSB reliance}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+tier & head & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} \\
+\midrule
+0 & linear & 0.92 & \textcolor{black!55}{.67} & 0.72 & \textcolor{black!55}{.70} & 0.83 & \textcolor{black!55}{.67} & 0.84 & \textcolor{black!55}{.83} \\
+0 & MLP & 0.92 & \textcolor{black!55}{.74} & 0.72 & \textcolor{black!55}{.65} & 0.87 & \textcolor{black!55}{.71} & 0.86 & \textcolor{black!55}{.84} \\
+0 & forest & 0.88 & \textcolor{black!55}{.67} & 0.79 & \textcolor{black!55}{.73} & 0.87 & \textcolor{black!55}{.75} & 0.89 & \textcolor{black!55}{.90} \\
+0 & multi-task & 0.91 & \textcolor{black!55}{.76} & 0.69 & \textcolor{black!55}{.54} & 0.84 & \textcolor{black!55}{.73} & 0.88 & \textcolor{black!55}{.81} \\
+\midrule
+1 & linear & 1.00 & \textcolor{black!55}{.98} & 0.85 & \textcolor{black!55}{.69} & 0.70 & \textcolor{black!55}{.44} & 0.83 & \textcolor{black!55}{.83} \\
+1 & MLP & 1.00 & \textcolor{black!55}{.98} & 0.88 & \textcolor{black!55}{.78} & 0.73 & \textcolor{black!55}{.55} & 0.81 & \textcolor{black!55}{.78} \\
+2 & linear & 1.00 & \textcolor{black!55}{1.00} & 0.88 & \textcolor{black!55}{.83} & 0.85 & \textcolor{black!55}{.68} & 0.87 & \textcolor{black!55}{.86} \\
+2 & MLP & 1.00 & \textcolor{black!55}{1.00} & 0.89 & \textcolor{black!55}{.88} & 0.83 & \textcolor{black!55}{.75} & 0.86 & \textcolor{black!55}{.84} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> mapping}
+\scriptsize logp beats the entropy control by \alert{+0.11 to +0.25} at tier 0 for both cues;
+colour is solved from tier 1, LSB never passes 0.87
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> reliance}
+\scriptsize within-$\rho$ Spearman: logp $\approx$ entropy at tier 0; for colour, cue
+knowledge (tier 1) opens a gap of 0.10--0.16, which mostly closes at tier 2
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip3pt
+{\tiny 800 dev models per cue, main $\rho$ grid $\cdot$ outer CV leave one seed out $\cdot$ forest / multi-task only run at tier 0}
+\end{frame}
+
+\begin{frame}{CIFAR meta-classifier hyperparameters}
+\centering\scriptsize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+\textbf{model} & \textbf{hyperparameter} & \textbf{values swept} & \textbf{colour} & \textbf{LSB} \\
+\midrule
+logistic regression & C (inverse L2) & 11, log-spaced $10^{-3}$--$10^{2}$ & 0.32 & 1 \\
+ridge regression & alpha (L2) & 13, log-spaced $10^{-2}$--$10^{4}$ & 1,000 & 10,000$^\dagger$ \\
+\midrule
+MLP classifier & hidden units & \{64, 128, 256\} & 128 & 256$^\dagger$ \\
+ & alpha (L2) & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 0.1 & 0.01 \\
+MLP regressor & hidden units & \{64, 128, 256\} & 256$^\dagger$ & 128 \\
+ & alpha (L2) & \{$10^{-3}$, $10^{-2}$, 0.1, 1, 10\} & 10$^\dagger$ & 10$^\dagger$ \\
+\midrule
+RF (both tasks) & features per split & \{sqrt, 0.1, 0.3\} & 0.1 & sqrt \\
+ & min samples / leaf & \{1, 5, 20\} & 1 & 1 \\
+\midrule
+multi-task MLP & hidden units & \{64, 128, 256\} & 256$^\dagger$ & 64$^\dagger$ \\
+ & weight decay & \{$10^{-3}$, $10^{-2}$, 0.1\} & $10^{-2}$ & $10^{-2}$ \\
+ & $\lambda$ (reliance loss weight) & \{0.3, 1, 3\} & 0.3$^\dagger$ & 0.3$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{pbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]
+\scriptsize same grids and selection rule as MNIST (leave-one-seed-out, tier 0 + logp, per cue),
+now over CIFAR dev seeds 0--7 $\cdot$ these settings are reused unchanged for the CIFAR learned probes
+$\cdot$ $^\dagger$ choice on the edge of its grid
+\end{pbox}
+\end{frame}
+
+\begin{frame}{CIFAR fixed probes: test (seeds 16--19)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{\hspace{10pt}}cc@{\hspace{10pt}}cc@{\hspace{16pt}}cc@{\hspace{10pt}}cc@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{colour}} & \multicolumn{4}{c}{\textbf{LSB}} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+ & & \multicolumn{2}{c}{mapping} & \multicolumn{2}{c}{reliance} & \multicolumn{2}{c}{mapping} & \multicolumn{2}{c}{reliance} \\
+tier & head & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} & logp & \textcolor{black!55}{entropy} \\
+\midrule
+0 & linear & 0.94 & \textcolor{black!55}{.73} & 0.74 & \textcolor{black!55}{.76} & 0.82 & \textcolor{black!55}{.59} & 0.84 & \textcolor{black!55}{.87} \\
+0 & MLP & 0.95 & \textcolor{black!55}{.83} & 0.73 & \textcolor{black!55}{.72} & 0.82 & \textcolor{black!55}{.65} & 0.88 & \textcolor{black!55}{.87} \\
+0 & forest & 0.90 & \textcolor{black!55}{.76} & 0.84 & \textcolor{black!55}{.80} & 0.79 & \textcolor{black!55}{.66} & 0.91 & \textcolor{black!55}{.89} \\
+0 & multi-task & 0.95 & \textcolor{black!55}{.84} & 0.80 & \textcolor{black!55}{.62} & 0.78 & \textcolor{black!55}{.63} & 0.90 & \textcolor{black!55}{.88} \\
+\midrule
+1 & MLP & 1.00 & \textcolor{black!55}{.99} & 0.89 & \textcolor{black!55}{.70} & 0.63 & \textcolor{black!55}{.47} & 0.82 & \textcolor{black!55}{.81} \\
+2 & MLP & 1.00 & \textcolor{black!55}{1.00} & 0.92 & \textcolor{black!55}{.85} & 0.74 & \textcolor{black!55}{.67} & 0.88 & \textcolor{black!55}{.89} \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{ibox}
+\scriptsize Colour tier-0 mapping is \textbf{higher} than on MNIST (0.90--0.95 vs 0.81--0.86).
+LSB is lower (0.78--0.82 vs 0.97--1.00), and even tier 2 stays at 0.69--0.74. Reliance ties the
+entropy control at tier 0, as on MNIST.
+\end{ibox}
+\vskip2pt
+{\tiny 400 test models per family $\cdot$ reliance = within-$\rho$ Spearman $\cdot$ heads re-tuned on CIFAR dev seeds 0--7}
+\end{frame}
+
+\begin{frame}{CIFAR test with 95\,\% intervals (seeds 16--19)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\centering
+\includegraphics[height=0.86\textheight]{cifar_tiers.png}
+\end{column}
+\begin{column}{0.38\textwidth}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{mapping}: logp beats the entropy control at tier 0 for every head and both cues
+  (paired gap \alert{+0.11 to +0.23}, interval above 0)
+\item \textbf{colour reliance}: tier 0 a tie for linear / MLP, +0.04 forest, +0.18 multi-task;
+  tier 1 \alert{+0.15 to +0.31} for every head
+\item \textbf{LSB reliance}: a tie at tiers 0 and 2; only tier 1 linear (+0.16) and forest (+0.06) clear 0
+\item LSB tier 1 mapping is \emph{lower} than tier 0 (0.60--0.63), as in dev CV
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CIFAR fixed probes by target model class (seeds 16--19)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.86\textheight]{cifar_by_target.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{colour}: every class 0.79--1.00 at tier 0; the hard MNIST case (colour LR,
+  0.45--0.60) is easy here (0.85--0.96)
+\item \textbf{LSB}: MLP and LR 0.96--1.00; CNN 0.68--0.74; \alert{ResNet 0.44--0.57} and SVM
+  0.76--0.91: the classes that barely use LSB
+\item LSB ResNet reliance ranking 0.10--0.18: little to rank, its reliance is
+  $\approx$ 0 everywhere
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Why LSB is harder on CIFAR}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.54\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+true reliance of the model & MNIST & CIFAR \\
+\midrule
+$<$ 0.05 (barely uses LSB) & 22\,\% $\cdot$ 0.99 & \alert{54\,\%} $\cdot$ \alert{0.74} \\
+$\ge$ 0.2 (clearly uses it) & 62\,\% $\cdot$ 0.99 & 43\,\% $\cdot$ 0.95 \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\tiny share of LSB models $\cdot$ mapping accuracy (tier 0, linear head, dev CV)}
+\end{column}
+\begin{column}{0.42\textwidth}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item on models that \emph{use} LSB, the probes read the mapping almost as well as on MNIST
+\item over half the CIFAR LSB models (all ResNets, all SVMs, many CNNs) barely carry the cue
+\item that is why even tier 2 cannot reach 1.00
+\item the limit is the zoo, not the probes
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CIFAR learned probes (seeds 20--23)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{10pt}}ccc@{\hspace{16pt}}ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{mapping}} & \multicolumn{3}{c}{\textbf{reliance (Spearman)}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+family & learned & random mix & best random & learned & random mix & best random \\
+\midrule
+colour & \textbf{0.95--0.98} & 0.70--0.83 & 0.84--0.90 & 0.81--0.89 & 0.79--0.90 & 0.85--0.90 \\
+LSB & \textbf{0.85--0.87} & 0.63--0.76 & 0.71--0.78 & 0.80--0.88 & 0.86--0.89 & 0.86--0.91 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\tiny ranges over the 4 heads $\cdot$ train on dev seeds 0--7, stop on 16--19, test once on a new 960-model zoo, seeds 20--23}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> same as MNIST}
+\scriptsize big mapping gain for colour; no reliance gain; direct pixels fail on colour
+(0.56--0.63)
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> different from MNIST}
+\scriptsize learned probes \alert{win on LSB} (no blind spot: SVM 0.96). Trained on neural
+models only, the SVM drops to \alert{0.55}: here the classical models must be in training.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CIFAR learned probes by target model class (seeds 20--23)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\centering
+\includegraphics[width=\textwidth]{learned_by_kind_cifar.png}
+\end{column}
+\begin{column}{0.36\textwidth}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \textbf{colour mapping}: 0.90--1.00 on every class vs 0.50--1.00 random; HOG LR / SVM gain
+  most, without being trained through
+\item \textbf{LSB mapping}: SVM \alert{0.95--0.97} (random 0.46--0.62), CNN 0.75--0.79 vs
+  0.46--0.79; ResNet stays low (0.50--0.61)
+\item \textbf{LSB reliance}: SVM goes from negative (random) to 0.55--0.92; CNN drops with the
+  MLP / multi-task heads
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{MNIST vs CIFAR-10}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{4.6cm}L{3.9cm}L{3.9cm}@{}}
+\toprule
+ & \textbf{MNIST} & \textbf{CIFAR-10} \\
+\midrule
+fixed tier 0, mapping & colour 0.81--0.86, LSB 0.97--1.00 & colour 0.90--0.95, LSB 0.78--0.82 \\
+fixed tier 0, reliance vs entropy & mostly a tie & mostly a tie \\
+learned vs best random, colour mapping & 0.96--0.99 vs 0.73--0.83 & 0.95--0.98 vs 0.84--0.90 \\
+learned vs best random, LSB mapping & 0.85 vs 0.98--1.00 (blind spot) & \alert{0.85--0.87 vs 0.71--0.78} \\
+learned, reliance & tie (colour), worse (LSB) & tie or slightly worse \\
+LSB SVM, neural-only training & 0.25 $\to$ 0.25 & 0.95 $\to$ 0.55 \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{ibox}
+\scriptsize The main findings hold on natural images: the shortcut \emph{mapping} can be read
+without knowing the cue, learned probes read it better than random ones, and measuring
+\emph{reliance} beyond model confidence remains the open problem.
+\end{ibox}
+\end{frame}
+
+\checkpoint{8}{CIFAR-10}
+  {\done{3,840 CIFAR models across 5 model classes}
+   \done{fixed probes: colour mapping 0.90--0.95, LSB 0.78--0.82}
+   \done{learned probes: mapping gain on both cues}
+   \done{every test set scored once}}
+  {write-up}
+
 % ============================================================
 \section{CHALLENGES}
 
-\begin{frame}{Challenges and how we addressed them}
+\begin{frame}{Challenges and how we addressed them (1)}
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.5}
 \begin{tabular}{@{}L{0.42\textwidth}L{0.54\textwidth}@{}}
@@ -1766,6 +2527,204 @@ SVM has no class probabilities, but the detector needs log-probabilities
   & Softmax of SVM scores with a temperature fitted on validation data \\
 \bottomrule
 \end{tabular}
+\end{frame}
+
+\begin{frame}{Challenges and how we addressed them (2)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{0.42\textwidth}L{0.54\textwidth}@{}}
+\toprule
+\textbf{challenge} & \textbf{what we did} \\
+\midrule
+Ada nodes with a crashed GPU make CUDA fail for the whole node
+  & GPU check at job start; the job resubmits itself with that node excluded \\
+Test seeds 16--19 were spent before learned probes existed
+  & Trained a fresh 960-model zoo (seeds 20--23) per dataset; scored once \\
+The paper's 6-layer reader never started learning
+  & Traced to our weight decay; kept the 1-layer reader \\
+Learned probes blind the LSB RBF SVM on MNIST
+  & Reported as a limitation (fix would be post-hoc) \\
+CIFAR: grayscale conversion differed by 1 grey level with memory layout
+  & Integer ITU-R 601 formula, plus a test \\
+Cloud runs: classical models ran out of memory with 16 workers
+  & 6 workers per task; failed models retrained, no test set touched \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ============================================================
+\checkpoint{8}{challenges}
+  {\done{zoo, probes, meta-classifiers on MNIST and CIFAR-10}
+   \done{fixed and learned probes, every test set scored once}}
+  {explain \emph{why} a model gets its label (future work)}
+
+\section{EXPLAINING THE ZOO}
+
+\begin{frame}{Grad-CAM in one slide}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.25cm,text width=1.75cm,inner sep=2pt},
+  lin/.style={lay,fill=black,text=white},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (x) at (0,0) {\textbf{image} $x$};
+\node[lin] (c) at (2.4,0) {\textbf{conv layers}};
+\node[lin] (a) at (4.8,0) {\textbf{last conv maps}\\$A^1\dots A^K$\\($K\times7\times7$)};
+\node[lin] (h) at (7.2,0) {\textbf{rest of the net}};
+\node[lay] (y) at (9.6,0) {\textbf{class score} $y_c$};
+\foreach \p/\q in {x/c,c/a,a/h,h/y} \draw[arr] (\p) -- (\q);
+\draw[pgrad] (y.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\tiny] {gradient $\partial y_c/\partial A^k$} (a.south);
+\node[lay,text width=4.6cm,minimum height=1.0cm] (w) at (4.8,-2.5) {$\alpha_k$ = mean gradient of map $k$\\heatmap = ReLU($\alpha_1 A^1 + \dots + \alpha_K A^K$)};
+\node[lay,minimum height=1.0cm] (o) at (9.6,-2.5) {upsample to $28\times28$, overlay};
+ \draw[arr] (4.8,-1.4) -- (w.north); \draw[arr] (w) -- (o);
+\end{tikzpicture}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it gives}
+\scriptsize \emph{where} in one image a CNN found the evidence for class $c$: one forward and one
+backward pass, no retraining
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> why not as-is for our zoo}
+\scriptsize CNN / ResNet only (not MLP, LR, SVM); coarse $7\times7$ maps cannot separate a digit
+from the tint on it; \alert{LSB has no ``where''}; one image, not a reliance number
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Idea 1: which probes decide the mapping}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=0.9cm,text width=1.9cm,inner sep=2pt},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (d) at (0,0) {\textbf{descriptor}\\64 probes $\times$ 5 log-probs};
+\node[lay,fill=black,text=white] (m) at (2.9,0) {\textbf{meta-classifier}\\(trained head)};
+\node[lay] (y) at (2.9,-1.6) {\textbf{predicted mapping}\\logit};
+\draw[arr] (d) -- (m); \draw[arr] (m) -- (y);
+\draw[pgrad] (y.west) -| node[pos=0.3,below,font=\tiny] {gradient $\times$ input} (d.south);
+\foreach \i in {0,...,15} \foreach \j in {0,...,4} {
+  \pgfmathsetmacro{\v}{mod(\i*7+\j*3,11)<2 ? 85 : (mod(\i*5+\j,7)<1 ? 45 : 8)}
+  \fill[black!\v] (\i*0.2-1.3,-2.6-\j*0.2) rectangle ++(0.18,0.18);}
+\node[font=\tiny,anchor=north] at (0.3,-3.6) {attribution map, probes $\times$ 5 outputs (16 of 64 probes; illustration, not results)};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> how}
+\scriptsize for one target model, the gradient of the predicted mapping with respect to the 320
+descriptor numbers, times their values (linear head: coefficients; forest: importances)
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it tells us}
+\scriptsize which probe \emph{types} and which class outputs carry the mapping signal; averaged
+over the zoo, per cue and per model class. So far we only know this from accuracy per type.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> cost}
+\scriptsize minutes on a laptop: heads and descriptors exist; run on dev seeds only
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Idea 2: which probe pixels matter (Grad-CAM on the probes)}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.15cm,text width=1.8cm,inner sep=2pt},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (p) at (0,0) {\textbf{learned probe}\\pixels};
+\node[lay] (t) at (2.5,0) {\textbf{one frozen}\\\textbf{zoo model}};
+\node[lay] (d) at (5.0,0) {\textbf{descriptor}};
+\node[lay,fill=black,text=white] (r) at (7.5,0) {\textbf{reader}};
+\node[lay] (y) at (10.0,0) {\textbf{mapping}\\logit};
+\foreach \a/\b in {p/t,t/d,d/r,r/y} \draw[arr] (\a) -- (\b);
+\draw[pgrad] (y.south) -- ++(0,-0.7) -| node[pos=0.25,below,font=\tiny] {$\partial\,$mapping logit $/\ \partial\,$probe pixels} (p.south);
+\end{tikzpicture}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> how}
+\scriptsize the whole chain is differentiable, so a saliency map over each probe, for one target
+model: the Grad-CAM idea with \emph{our probe} as the image and \emph{the mapping} as the class
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> expected}
+\scriptsize colour: the saturated strokes in one channel light up; LSB: scattered single pixels
+(shown on the bit-plane)
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> limits}
+\scriptsize learned probes only; differentiable models only (not the HOG colour LR / SVM);
+needs the trained reader saved, else one retraining run
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Idea 3: each model's shortcut as a cue $\to$ class matrix}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\foreach \side/\name/\x in {0/{low reliance},1/{high reliance},2/{}} {}
+% left: flat
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} \fill[black!22] (\j*0.42,-\i*0.42) rectangle ++(0.4,0.4);
+\node[font=\tiny,anchor=north] at (1.05,-2.0) {$\rho = 0.6$: flat, cue ignored};
+% right: permutation
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} {
+  \pgfmathtruncatemacro{\pj}{mod(\i*2+1,5)}
+  \ifnum\j=\pj \fill[black] (\j*0.42+3.0,-\i*0.42) rectangle ++(0.4,0.4);
+  \else \fill[black!6] (\j*0.42+3.0,-\i*0.42) rectangle ++(0.4,0.4); \fi}
+\node[font=\tiny,anchor=north] at (4.05,-2.0) {$\rho = 1.0$: one cell per row};
+\foreach \c [count=\n from 0] in {cuered,cuegreen,cueyellow,cueblue,cuepurple} {
+  \fill[\c] (-0.45,-\n*0.42) rectangle ++(0.3,0.4);
+  \fill[\c] (2.55,-\n*0.42) rectangle ++(0.3,0.4);}
+\node[font=\tiny,rotate=90] at (-0.75,-0.65) {cue shown};
+\node[font=\tiny] at (1.05,0.65) {predicted class};
+\node[font=\tiny] at (4.05,0.65) {predicted class};
+\end{tikzpicture}\\[4pt]
+{\tiny illustration, not results}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> how}
+\scriptsize feed the model the tier-2 \texttt{cue\_only} probes (the real cue, no digit); average its
+predicted class for each of the 5 cues $\to$ a $5\times5$ matrix
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it shows}
+\scriptsize a model that uses the shortcut gives a near-permutation: its class $\to$ cue mapping,
+readable by eye. A row across $\rho$ shows reliance appearing. Uses the real cues (tier-2 knowledge).
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> cost}
+\scriptsize minutes; every model class, no gradients needed
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Three ways to explain a zoo model}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{2.7cm}L{3.0cm}L{2.9cm}L{2.3cm}L{1.5cm}@{}}
+\toprule
+\textbf{idea} & \textbf{explains} & \textbf{works on} & \textbf{needs} & \textbf{cost} \\
+\midrule
+1 $\cdot$ descriptor attribution & which probes and outputs decide the mapping & all model classes, all 4 heads & trained heads, descriptors & minutes \\
+2 $\cdot$ probe-pixel saliency & which probe pixels matter for one model & differentiable models, learned probes & saved reader & short script \\
+3 $\cdot$ cue $\to$ class matrix & the model's own shortcut, by eye & all model classes & tier-2 \texttt{cue\_only} probes & minutes \\
+\bottomrule
+\end{tabular}
+\vskip12pt
+\begin{ibox}
+\scriptsize Analysis only: no retraining (except possibly the reader for idea 2), run on dev seeds.
+Every test set is spent, so any result here is post-hoc.
+\end{ibox}
 \end{frame}
 
 % ============================================================

@@ -145,6 +145,20 @@ gcloud storage cp -r gs://$BUCKET/results/cifar/learned results/cifar/
 Task i runs line i of `configs/learned_runs/cifar.txt`. `learn_test` refuses unless the test zoo has 960
 models, and never re-scores a run.
 
+## 7c. Explanations (post-hoc, dev seeds 0-7)
+
+Grad-CAM-style analyses: probe attribution of the heads, saliency on the learned probes, cue → class matrices.
+Rebuild the image first (`gcloud beta run jobs deploy cifar ...`, step 3): the scripts are new.
+
+```bash
+gcloud run jobs execute cifar --region $REGION --tasks 1 --update-env-vars STAGE=explain --wait
+# one part only: --update-env-vars "^@^STAGE=explain@PARTS=cue_matrix"
+gcloud storage cp -r gs://$BUCKET/results/cifar/explain results/cifar/
+for r in colour_generator_k64 lsb_generator_k64; do
+  gcloud storage cp -r gs://$BUCKET/results/cifar/learned/$r/saliency_mtl results/cifar/learned/$r/
+done
+```
+
 ## 8. Watching and stopping
 
 ```bash
@@ -165,6 +179,7 @@ gcloud run jobs executions cancel <execution-name> --region $REGION        # sto
 | `dev` | 1 | optional dev CV experiment (`PROBE_GROUPS`) | `results/cifar/detector/<groups>/` |
 | `tune` | 1 | choose head hyperparameters (dev seeds) | `results/cifar/final/chosen_hparams.json` |
 | `test` | 1 | score test seeds 16–19 once (`FORCE=1` to redo) | `results/cifar/final/` |
+| `explain` | 1 | post-hoc explanations on dev seeds (`PARTS`) | `results/cifar/explain/`, `learned/<run>/saliency_mtl` |
 
 Other variables: `KINDS` (all five), `CPU_WORKERS` (lr/svm models at once per task, 6; 16 ran out of memory), `JOBS` (models per GPU at once, 4), `SEEDS` (`0 1 2 3 4 5 6 7 16 17 18 19`), `K` (64).
 

@@ -511,6 +511,13 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-19** — Explanations (post-hoc, dev seeds): `src/shortcut_probe/explain/` and
+  `scripts/explain_attribution.py` (which probes / class outputs the heads use: gradient × input + permutation),
+  `scripts/explain_saliency.py` (Grad-CAM-style saliency on the learned probes), `scripts/explain_cue_matrix.py`
+  (each model's cue → class matrix from the tier-2 cue_only probes); `slurm/explain.sbatch`; cloud stage `explain`.
+- **2026-11-17** — Talk: architecture, protocol and per-model-class slides for learned probes and CIFAR;
+  `scripts/learned_by_kind_fig.py` (learned vs random-mix heatmaps per target class); CIFAR bootstrap CIs and
+  figures in `results/cifar/final/` (from saved predictions, no re-scoring).
 - **2026-11-16** — Learned-probe test on new zoo seeds 20–23: `slurm/zoo_test2.sbatch` (960 models
   into `artifacts/zoo_test2`, whole node, per-GPU check, opt-in resubmit without the bad node, count
   check, zoo summary in `results/zoo_test2/`) and `slurm/eval_test2.sbatch` (scores the 38 runs once

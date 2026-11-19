@@ -10282,3 +10282,31 @@ written results/learned/SUMMARY_eval_s20-23.md
 ```
 
 </details>
+
+## 2026-11-17 · mac · CIFAR report figures + learned per-class heatmaps (no re-scoring)
+
+```
+SP_DATASET=cifar .venv/bin/python scripts/final_report.py --dir results/cifar/final
+colour: 36 settings, 400 test models, 2000 replicates
+lsb: 36 settings, 400 test models, 2000 replicates
+written: results/cifar/final/bootstrap_scores.csv, bootstrap_diffs.csv, figures/*.png
+.venv/bin/python scripts/learned_by_kind_fig.py
+written results/learned/learned_by_kind_eval_s20-23.png
+.venv/bin/python scripts/learned_by_kind_fig.py --root results/cifar/learned --title CIFAR-10
+written results/cifar/learned/learned_by_kind_eval_s20-23.png
+```
+
+CIFAR paired logp - entropy (test 16-19): tier-0 mapping +0.11..+0.23 for every head and cue (CI > 0); colour
+reliance tier 0 tie for lr/mlp, +0.04 rf, +0.18 mtl; tier 1 +0.15..+0.31; LSB reliance a tie except tier-1 lr (+0.16), rf (+0.06).
+
+
+## 2026-11-19 · mac — explanation smoke runs (post-hoc, dev seeds; not results)
+
+- `scripts/explain_cue_matrix.py --seeds 0` (240 models, 80 s, TORCH_HOME=artifacts/torch): colour matrix mapping
+  0.97 overall (svm 0.85), LSB 0.66 (cnn 0.10, resnet 0.25, mlp/svm 1.00, lr 0.95).
+- `scripts/explain_saliency.py --run results/learned/colour_generator_k64 --train-seeds 0 1` (3 min): explained mapping =
+  true 1.00 for cnn/mlp/resnet; top-8 probe share 0.46-0.56. LSB (seed 0): svm gradient 0 (explained 0.30), others 1.00.
+- `scripts/detect.py --runs <seeds 0-3 symlinks> --cache $TMPDIR/minicache --descriptors-only` (29 min), then
+  `scripts/explain_attribution.py --cache $TMPDIR/minicache --probe-groups tier0 tier1 --repeats 1 --jobs 1` (77 s).
+  Tables printed fine; joblib worker processes are blocked by the Mac sandbox, so `--jobs 1` is needed there.
+- `pytest -q`: 151 passed.
