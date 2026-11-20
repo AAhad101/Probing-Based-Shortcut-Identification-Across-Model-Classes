@@ -28,7 +28,7 @@ COLS = ("reliance", "acc_b", "worst_group", "acc_a", "acc_test", "cue_follow")
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default=None)
-    p.add_argument("--part", required=True, choices=["heads", "pilot", "finetune"])
+    p.add_argument("--part", required=True, choices=["heads", "pilot", "finetune", "ood"])
     p.add_argument("--root", default=None)
     p.add_argument("--check", action="store_true", help="exit 1 unless every expected model is finished")
     args = p.parse_args()

@@ -5,6 +5,8 @@ head zoo, or a fine-tune kind (resnet50_ft). Parts:
   heads     cfg.backbones x cfg.heads x mappings x (rho_grid + extra_rhos) x (dev + test seeds)
   finetune  cfg.ft_kinds x mappings x (rho_grid + extra_rhos) x cfg.ft_seeds
   pilot     cfg.backbones x cfg.heads x mappings x pilot_rhos x pilot_seeds
+  ood       cfg.ood_backbones x cfg.heads x mappings x (rho_grid + extra_rhos) x cfg.ood_seeds: backbones
+            the detector never trains on (out-of-zoo test), kept in their own root
 
 Each finished model is a directory <root>/<id>/ with
   metrics.json  spec, hyperparameters, training stats and test metrics (splits.shortcut_metrics,
@@ -30,7 +32,7 @@ from shortcut_probe.celeba.finetune import FT_KINDS
 from shortcut_probe.celeba.heads import HEADS, load_head, make_head, sample_hparams
 from shortcut_probe.celeba.splits import attribute_reliance, get_mapping, pool, sample_indices, shortcut_metrics
 
-PARTS = ("heads", "finetune", "pilot")
+PARTS = ("heads", "finetune", "pilot", "ood")
 
 
 @dataclass(frozen=True)
@@ -57,11 +59,11 @@ class Spec:
         return "ft" if self.is_finetune else self.kind.rsplit("_", 1)[1]
 
 
-def head_kinds(cfg: CelebAConfig) -> list[str]:
+def head_kinds(cfg: CelebAConfig, backbones=None) -> list[str]:
     for h in cfg.heads:
         if h not in HEADS:
             raise ValueError(f"unknown head {h!r}")
-    return [f"{b}_{h}" for b in cfg.backbones for h in cfg.heads]
+    return [f"{b}_{h}" for b in (cfg.backbones if backbones is None else backbones) for h in cfg.heads]
 
 
 def zoo_specs(cfg: CelebAConfig, part: str, seeds=None) -> list[Spec]:
@@ -71,6 +73,8 @@ def zoo_specs(cfg: CelebAConfig, part: str, seeds=None) -> list[Spec]:
         kinds, rhos, default_seeds = list(cfg.ft_kinds), cfg.zoo_rhos, cfg.ft_seeds
     elif part == "pilot":
         kinds, rhos, default_seeds = head_kinds(cfg), cfg.pilot_rhos, cfg.pilot_seeds
+    elif part == "ood":
+        kinds, rhos, default_seeds = head_kinds(cfg, cfg.ood_backbones), cfg.zoo_rhos, cfg.ood_seeds
     else:
         raise ValueError(f"unknown part {part!r}; expected one of {PARTS}")
     seeds = default_seeds if seeds is None else seeds
@@ -78,7 +82,7 @@ def zoo_specs(cfg: CelebAConfig, part: str, seeds=None) -> list[Spec]:
 
 
 def part_root(cfg: CelebAConfig, part: str) -> Path:
-    return cfg.out_dir / {"heads": "zoo", "finetune": "zoo_ft", "pilot": "pilot"}[part]
+    return cfg.out_dir / {"heads": "zoo", "finetune": "zoo_ft", "pilot": "pilot", "ood": "zoo_ood"}[part]
 
 
 def is_done(spec: Spec, root: Path) -> bool:

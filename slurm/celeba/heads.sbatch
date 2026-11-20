@@ -5,6 +5,7 @@
 # Ends with results/celeba/heads/summary.md; exits 1 if any model is missing.
 #   sbatch slurm/celeba/heads.sbatch
 #   KINDS="resnet50_lr clip_b32_svm" sbatch slurm/celeba/heads.sbatch
+#   PART=ood sbatch slurm/celeba/heads.sbatch     # out-of-zoo backbone(s) (needs their features) -> artifacts/celeba/zoo_ood
 #SBATCH --job-name=sp-celeba-heads
 #SBATCH -A research
 #SBATCH --qos=medium
@@ -21,9 +22,11 @@ source slurm/env.sh
 source slurm/celeba/env_celeba.sh
 export OMP_NUM_THREADS=1 SHORTCUT_DEVICE=cpu
 heads() {
-    local args=(--part heads --jobs "${SLURM_CPUS_PER_TASK:-8}")
+    local args=(--part "$PART" --jobs "${SLURM_CPUS_PER_TASK:-8}")
     [ -n "${KINDS:-}" ] && args+=(--kinds $KINDS)
-    "$PY" scripts/celeba/train_zoo.py "${CFG_ARGS[@]}" "${args[@]}"
-    "$PY" scripts/celeba/summarise_zoo.py "${CFG_ARGS[@]}" --part heads --check
+    "$PY" scripts/celeba/train_zoo.py "${CFG_ARGS[@]}" "${args[@]}" || return $?
+    "$PY" scripts/celeba/summarise_zoo.py "${CFG_ARGS[@]}" --part "$PART" --check
 }
-run_logged "CelebA: head zoo (frozen backbones x lr/svm/mlp)" "CelebA head zoo" "results/celeba/heads/summary.md" heads
+PART="${PART:-heads}"
+run_logged "CelebA: head zoo, part $PART (frozen backbones x lr/svm/mlp)" "CelebA head zoo ($PART)" \
+    "results/celeba/$PART/summary.md" heads

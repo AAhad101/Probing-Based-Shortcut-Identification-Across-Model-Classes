@@ -37,6 +37,8 @@ class CelebAConfig:
     heads: tuple[str, ...] = ("lr", "svm", "mlp")
     ft_kinds: tuple[str, ...] = ("resnet50_ft",)
     ft_seeds: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19)
+    ood_backbones: tuple[str, ...] = ("convnext_t",)   # out-of-zoo test: backbones the detector never sees
+    ood_seeds: tuple[int, ...] = (16, 17, 18, 19)
     probe_k: int = 64
     probe_groups: dict = field(default_factory=lambda: {"tier0": ["noise", "smooth", "faces", "faces_noisy"],
                                                          "tier1": ["faces_attr"], "tier2": ["faces_conflict"]})
@@ -48,6 +50,8 @@ class CelebAConfig:
             raise ValueError("dev and test seeds overlap")
         if set(self.pilot_seeds) & (set(self.dev_seeds) | set(self.test_seeds)):
             raise ValueError("pilot seeds must not be zoo seeds")
+        if set(self.ood_backbones) & set(self.backbones):
+            raise ValueError("ood_backbones must not be zoo backbones")
         if self.n_train % 2 or self.n_val % 2:
             raise ValueError("n_train and n_val must be even (half per class)")
 
@@ -89,10 +93,10 @@ def load_config(path: str | Path | None = None) -> CelebAConfig:
     for key in ("rho_grid", "extra_rhos", "pilot_rhos"):
         if key in raw:
             kw[key] = tuple(float(r) for r in raw[key])
-    for key in ("pilot_seeds", "dev_seeds", "test_seeds"):
+    for key in ("pilot_seeds", "dev_seeds", "test_seeds", "ood_seeds"):
         if key in raw:
             kw[key] = tuple(int(s) for s in raw[key])
-    for key in ("backbones", "heads"):
+    for key in ("backbones", "heads", "ood_backbones"):
         if key in raw:
             kw[key] = tuple(raw[key])
     if "kinds" in ft:

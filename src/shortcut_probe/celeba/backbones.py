@@ -3,7 +3,9 @@
   resnet50  torchvision ResNet-50, ImageNet-1k (IMAGENET1K_V2), 2048-d pooled features
   vit_b16   torchvision ViT-B/16, ImageNet-1k (IMAGENET1K_V1), 768-d class token
   clip_b32  OpenAI CLIP ViT-B/32 image encoder (open_clip), 512-d image embedding
-  tiny      random 2-layer CNN, 32-d (tests only; no download)
+  convnext_t torchvision ConvNeXt-Tiny, ImageNet-1k (IMAGENET1K_V1), 768-d pooled features; held out of
+            the main zoo: only the out-of-zoo test part (zoo part "ood") uses it
+  tiny      random 2-layer CNN, 32-d (tests only; no download); tiny2 = same with other weights
 
 Each Backbone takes uint8 [B, H, W, 3] (or float in [0, 255]) and normalises internally with its
 own mean/std. Weights come from TORCH_HOME (torchvision) and HF_HOME/open_clip (open_clip's own
@@ -19,7 +21,7 @@ from torch import nn
 
 IMAGENET_MEAN, IMAGENET_STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 CLIP_MEAN, CLIP_STD = (0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)
-BACKBONES = ("resnet50", "vit_b16", "clip_b32", "tiny")
+BACKBONES = ("resnet50", "vit_b16", "clip_b32", "convnext_t", "tiny", "tiny2")
 
 
 class Backbone(nn.Module):
@@ -55,6 +57,14 @@ def _vit_b16(pretrained: bool) -> Backbone:
     return Backbone("vit_b16", m, 768, IMAGENET_MEAN, IMAGENET_STD, blocks)
 
 
+def _convnext_t(pretrained: bool) -> Backbone:
+    from torchvision.models import ConvNeXt_Tiny_Weights, convnext_tiny
+    m = convnext_tiny(weights=ConvNeXt_Tiny_Weights.IMAGENET1K_V1 if pretrained else None)
+    m.classifier[2] = nn.Identity()  # keep LayerNorm2d + Flatten: 768-d
+    blocks = list(m.features)
+    return Backbone("convnext_t", m, 768, IMAGENET_MEAN, IMAGENET_STD, blocks)
+
+
 class _ClipVisual(nn.Module):
     def __init__(self, visual: nn.Module):
         super().__init__()
@@ -77,16 +87,17 @@ def _clip_b32(pretrained: bool) -> Backbone:
     return Backbone("clip_b32", _ClipVisual(visual), 512, CLIP_MEAN, CLIP_STD, blocks)
 
 
-def _tiny(pretrained: bool) -> Backbone:
-    torch.manual_seed(0)
+def _tiny(pretrained: bool, seed: int = 0, name: str = "tiny") -> Backbone:
+    torch.manual_seed(seed)
     a = nn.Sequential(nn.Conv2d(3, 16, 3, stride=2, padding=1), nn.ReLU())
     b = nn.Sequential(nn.Conv2d(16, 32, 3, stride=2, padding=1), nn.ReLU())
     trunk = nn.Sequential(a, b, nn.AdaptiveAvgPool2d(1), nn.Flatten())
-    return Backbone("tiny", trunk, 32, IMAGENET_MEAN, IMAGENET_STD, [a, b])
+    return Backbone(name, trunk, 32, IMAGENET_MEAN, IMAGENET_STD, [a, b])
 
 
 def build_backbone(name: str, pretrained: bool = True) -> Backbone:
-    builders = {"resnet50": _resnet50, "vit_b16": _vit_b16, "clip_b32": _clip_b32, "tiny": _tiny}
+    builders = {"resnet50": _resnet50, "vit_b16": _vit_b16, "clip_b32": _clip_b32, "convnext_t": _convnext_t,
+                "tiny": _tiny, "tiny2": lambda p: _tiny(p, seed=1, name="tiny2")}
     if name not in builders:
         raise ValueError(f"unknown backbone {name!r}; expected one of {BACKBONES}")
     return builders[name](pretrained).eval()

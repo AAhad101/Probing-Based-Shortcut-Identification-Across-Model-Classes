@@ -3,6 +3,7 @@
     .venv/bin/python scripts/celeba/train_zoo.py --part pilot --jobs 38      # wide rho grid, pilot seeds
     .venv/bin/python scripts/celeba/train_zoo.py --part heads --jobs 38      # backbone x head zoo (CPU)
     CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/celeba/train_zoo.py --part finetune --shard 0 --nshards 4
+    .venv/bin/python scripts/celeba/train_zoo.py --part ood --jobs 38        # unseen backbone(s), out-of-zoo test
     .venv/bin/python scripts/celeba/train_zoo.py --part heads --dry-run      # counts only
 
 Heads train on cached features (needs extract_features.py). Fine-tuning reads images; with
@@ -25,7 +26,7 @@ from shortcut_probe.celeba.zoo import Context, is_done, part_root, run_ft_spec, 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default=None)
-    p.add_argument("--part", required=True, choices=["heads", "pilot", "finetune"])
+    p.add_argument("--part", required=True, choices=["heads", "pilot", "finetune", "ood"])
     p.add_argument("--seeds", type=int, nargs="*", default=None, help="override the part's seeds")
     p.add_argument("--kinds", nargs="*", default=None, help="only these kinds (e.g. clip_b32_svm resnet50_ft)")
     p.add_argument("--root", default=None, help="output root (default: <out_dir>/{zoo,zoo_ft,pilot})")
@@ -58,7 +59,7 @@ def main() -> None:
     if args.dry_run:
         return
 
-    if args.part in ("heads", "pilot"):
+    if args.part in ("heads", "pilot", "ood"):
         failed = run_heads(cfg, specs, root, args.jobs, log=lambda s: print(s, flush=True))
     else:
         from shortcut_probe.celeba.images import ImageSource, find_image_source
