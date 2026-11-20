@@ -47,7 +47,7 @@ relies on it**?
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | CelebA real-shortcut zoo: frozen ResNet-50 / ViT-B/16 / CLIP B/32 + lr/svm/mlp heads, fine-tuned ResNet-50 subset, meta-classifiers (`src/shortcut_probe/celeba/`, `scripts/celeba/`, `slurm/celeba/`) | Member 1 | ✅ done on Ada 2026-11-20: 9,216 models, test seeds 16–19 scored once (mapping 0.99, reliance Spearman 0.91–0.98; `results/celeba/meta/`) |
 | CelebA post-hoc analyses (probe ablation, hold-out transfer, direct audit, bootstrap CIs, confusion, unseen ConvNeXt-T backbone; `scripts/celeba/analysis.py`) | Member 1 | 🟡 code done, Ada jobs to submit |
-| Open-world output: per-class cue readout + cue synthesis by trigger inversion with the learned generator (`src/shortcut_probe/openworld/`, `scripts/invert_cues.py`, `scripts/openworld_readout.py`, `slurm/openworld.sbatch`) | Member 1 | 🟡 code + tests done, matrix readout run locally; inversion + head on Ada |
+| Open-world / class visualisation: cue synthesis (`scripts/invert_cues.py`) and class visualisation as a mapping predictor (`scripts/class_vis_mapping.py`); per-class probe readout abandoned (user, 2026-11-20) | Member 1 | ✅ jobs 94985 + 95477 (post-hoc, dev seeds): class-vis mapping 0.96 colour / 0.91 LSB |
 | Report | both | ⬜ |
 
 ## Open decisions
@@ -552,6 +552,8 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-20** — Class visualisation turned into a mapping predictor (job 95477): colour 0.96, LSB 0.91 mapping accuracy
+  with no meta-classifier (post-hoc, dev seeds). Per-class probe readout (Way 1) abandoned at the user's request.
 - **2026-11-20** — Open-world output (post-hoc, MNIST dev seeds): name the cue each class relies on
   (any of 5^5 answers, or a permutation) instead of one of 4 mappings. Two routes: per-class readout of the
   fixed probes (zero-training cue matrix; class-equivariant head tested leave-one-mapping-out) and cue

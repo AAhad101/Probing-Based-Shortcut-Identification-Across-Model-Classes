@@ -831,3 +831,35 @@ candidate cues afterwards only. Modes: free (tier 0, nothing known) and stamp (t
 known, one pattern per class applied to clean digits). Local smoke run, dev seed 0, ρ 0.998, cnn/mlp:
 colour stamp per-class 0.97 (all 5 right 0.88), colour free 0.65; LSB stamp 1.00 for mlp/lr/svm, LSB free
 0.35. Full run (seeds 0-3, 8 configs) + the leave-one-mapping-out head: `slurm/openworld.sbatch`, not run yet.
+
+## Class visualisation as a mapping predictor (job 95477, 2026-11-20; post-hoc, MNIST dev seeds 0-1)
+
+User decision 2026-11-20: **Way 1 (per-class readout of the fixed probes / per-class head) is abandoned**; cue synthesis is
+kept as an extension of the class-visualisation demo (`scripts/class_visualisation.py`). New: `openworld/class_vis.py`,
+`scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch` → `results/openworld/class_vis/`.
+
+Setup: seeds 0-1 × 4 mappings × ρ {0.95, 0.99, 0.998}, every differentiable model (colour cnn/mlp/resnet 72, LSB +lr/svm
+120). One grey (uncoloured) test digit per class pushed towards each class (200 Adam steps, L2 0.05; robust = + jitter,
+blur, TV 0.003: the demo's settings), cue read off the rounded result, averaged over the 5 starts, decoded.
+
+| family | variant | mapping (chance 0.25) | per-class (0.20) | perm. | all 5 |
+|---|---|---|---|---|---|
+| colour | plain | 0.86 | 0.53 | 0.59 | 0.11 |
+| colour | robust | **0.96** | 0.58 | 0.81 | 0.10 |
+| lsb | plain | **0.91** | 0.74 | 0.83 | 0.56 |
+| lsb | robust | 0.47 | 0.30 | 0.32 | 0.06 |
+
+By kind: colour robust cnn 1.00 / mlp 1.00 / resnet 0.88 mapping; LSB plain mlp, lr, svm 1.00 mapping (per-class 0.97-1.00),
+cnn 1.00 (per-class 0.51), resnet 0.54.
+
+Interpretation:
+- Class visualisation predicts the mapping well with no meta-classifier and no zoo: 0.96 (colour, robust) and 0.91 (LSB,
+  plain). Naming each class's cue on its own is harder (0.53-0.74), so part of the mapping accuracy comes from matching
+  to the 4 known tables.
+- The colour change is a faint tint (mean |change| 0.01 plain, 0.07-0.13 robust); the chroma readout still finds its
+  direction. Robust helps colour (cnn/mlp mapping 1.00).
+- For LSB the robust regularisers destroy the cue (blur mixes pixels, so LSBs become noise): plain is the right setting.
+  Plain ascent flips exactly the bits the model reads: mlp/lr/svm recover all 5 bit-planes.
+- ResNet stays weakest (it barely uses colour and ignores LSB), consistent with every earlier experiment.
+- Needs gradients, so colour lr/svm (HOG) are not covered: white-box comparison, not a replacement for the black-box
+  probe method.

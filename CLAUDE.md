@@ -167,6 +167,11 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-20 · mac → Ada** — User: Way 1 (per-class probe readout / head) abandoned; cue synthesis kept as an extension
+  of the class-vis demo. `openworld/class_vis.py`, `scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch`; job
+  95477 (14 min): colour mapping 0.96 (robust), LSB 0.91 (plain). Results `results/openworld/class_vis/`, analysis in
+  progress.md. Also: openworld job 94985 done (inversion results), CelebA analyses 94888-94891 fetched (not yet written
+  up); `run_logged` now in `slurm/env.sh`. Run GPU work on Ada, not on the user's Mac (user, 2026-11-20).
 - **2026-11-20 · mac** — Open-world output written (user: per-class cue instead of 4 mappings, plus cue
   synthesis with the learned generator): `openworld/` (readout: per-class argmax / Hungarian / closed-world
   decoding, class-equivariant rows; inversion: free (tier 0) and stamp (tier 1, cue type known) trigger
