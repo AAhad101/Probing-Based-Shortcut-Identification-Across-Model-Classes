@@ -46,6 +46,8 @@ relies on it**?
 | Learned probes (ProbeGen + direct-pixel ablation) | Member 2 | 🟡 code written + tested (2026-11-15), not run on the zoo |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
 | CelebA real-shortcut zoo: frozen ResNet-50 / ViT-B/16 / CLIP B/32 + lr/svm/mlp heads, fine-tuned ResNet-50 subset, meta-classifiers (`src/shortcut_probe/celeba/`, `scripts/celeba/`, `slurm/celeba/`) | Member 1 | ✅ done on Ada 2026-11-20: 9,216 models, test seeds 16–19 scored once (mapping 0.99, reliance Spearman 0.91–0.98; `results/celeba/meta/`) |
+| CelebA post-hoc analyses (probe ablation, hold-out transfer, direct audit, bootstrap CIs, confusion, unseen ConvNeXt-T backbone; `scripts/celeba/analysis.py`) | Member 1 | 🟡 code done, Ada jobs to submit |
+| Open-world output: per-class cue readout + cue synthesis by trigger inversion with the learned generator (`src/shortcut_probe/openworld/`, `scripts/invert_cues.py`, `scripts/openworld_readout.py`, `slurm/openworld.sbatch`) | Member 1 | 🟡 code + tests done, matrix readout run locally; inversion + head on Ada |
 | Report | both | ⬜ |
 
 ## Open decisions
@@ -550,6 +552,12 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-20** — Open-world output (post-hoc, MNIST dev seeds): name the cue each class relies on
+  (any of 5^5 answers, or a permutation) instead of one of 4 mappings. Two routes: per-class readout of the
+  fixed probes (zero-training cue matrix; class-equivariant head tested leave-one-mapping-out) and cue
+  synthesis by trigger inversion through the frozen model, using the learned-probe generator as the image
+  prior; the synthesised colour / bit-plane is scored against the candidate cues only afterwards. rng key 80.
+  CelebA post-hoc analyses + `ood` zoo part (ConvNeXt-T heads) added.
 - **2026-11-20** — CelebA run end to end on Ada: pilot (94032), ρ grid {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0,
   heads 8,640 (94123), fine-tuned ResNet-50 576 on GPU (94124), meta + locked test (94125). Results in
   `results/celeba/`, analysis in progress.md. CelebA test seeds 16–19 are spent.

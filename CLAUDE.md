@@ -94,7 +94,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool. Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 80 open-world clean digits (`scripts/invert_cues.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -167,6 +167,15 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-20 · mac** — Open-world output written (user: per-class cue instead of 4 mappings, plus cue
+  synthesis with the learned generator): `openworld/` (readout: per-class argmax / Hungarian / closed-world
+  decoding, class-equivariant rows; inversion: free (tier 0) and stamp (tier 1, cue type known) trigger
+  inversion through frozen zoo models, sources generator (frozen weights, fresh z) / generator_free / direct),
+  `scripts/invert_cues.py`, `scripts/openworld_readout.py` (matrix: zero-training from the cue matrices;
+  head: leave-one-mapping-out per-class head), `slurm/openworld.sbatch`; rng key 80; 185 tests pass. All
+  post-hoc, MNIST dev seeds only. Matrix readout (local): colour per-class 0.90, LSB 0.48. CelebA post-hoc
+  analyses (commit 1814491) also pending submission on Ada; `ood` zoo part = convnext_t heads, seeds 16-19,
+  held out of every detector fit.
 - **2026-11-20 · mac → Ada (ssh)** — CelebA chain finished: fine-tune 94124 (gnode060, 5 h 49 min, 576/576,
   0 errors, CUDA on all 4 shards), meta 94125 (42 min) scored the CelebA test seeds once. Tier-0 mapping
   0.986-0.992 (chance 0.125), reliance Spearman 0.91-0.98 (ρ-only oracle 0.786); entropy control strong here

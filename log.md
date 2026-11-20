@@ -11529,3 +11529,9 @@ Baselines: mapping chance 0.125; ρ-only oracle reliance Spearman 0.786 (the det
 ```
 
 </details>
+
+## 2026-11-20 · mac — open-world matrix readout (zero training)
+
+`uv run python scripts/openworld_readout.py matrix` on the committed `results/explain/cue_matrix/` (dev seeds
+0-15, tier 2). Output: `results/openworld/readout/matrix/summary.md` (colour per-class 0.90 / perm. 0.93 /
+all-5 0.67 / closed mapping 0.99; LSB 0.48 / 0.51 / 0.07 / 0.72). `uv run pytest -q`: 185 passed.

@@ -803,3 +803,31 @@ Open / next:
 4. Optional (post-hoc on spent test seeds unless re-tuned on dev): bootstrap CIs from `predictions.csv`
    (as `final_report.py` for MNIST); per-attribute breakdown; slides.
 
+
+## Open-world output (code written 2026-11-20, mac; post-hoc, MNIST dev seeds only)
+
+Goal (user): name, for every class, the cue it relies on (any of 5^5 per-class answers, or one of 120
+permutations) instead of choosing one of the 4 training mappings. Leave-one-mapping-out is a true
+open-world test here: the 4 mappings are mutually deranged, so each (class, cue) pair belongs to one mapping.
+
+**Zero-training readout from the cue→class matrices** (`scripts/openworld_readout.py matrix`, tier-2
+cue_only probes, 1,600 models per family, main ρ grid; `results/openworld/readout/matrix/summary.md`):
+
+| family | per-class (chance 0.20) | perm. | all 5 classes right | closed-world mapping |
+|---|---|---|---|---|
+| colour | 0.90 | 0.93 | 0.67 | 0.99 |
+| lsb | 0.48 | 0.51 | 0.07 | 0.72 |
+
+Interpretation: for colour the open-world answer is nearly free: the cue_only images already say which
+class each colour drives, and accuracy climbs with ρ (0.80 at ρ 0.95 → 0.97 at 0.998). For LSB it works
+only for models that read the LSB in a cue-only image without a digit (mlp 0.72, lr 0.62); cnn 0.33 and
+resnet_linear 0.26 are near chance, so the 4-way mapping answer (0.72) hides a lot of guessing. The
+closed-world decoder needs much less evidence than naming each class.
+
+**Cue synthesis (trigger inversion)** (`scripts/invert_cues.py`): for each class, optimise inputs through
+the frozen model so it says that class, using the learned-probe generator (weights frozen, fresh latents)
+as the image prior; read the colour (chroma) or bit-plane off the result and compare it with the 5
+candidate cues afterwards only. Modes: free (tier 0, nothing known) and stamp (tier 1: the cue type is
+known, one pattern per class applied to clean digits). Local smoke run, dev seed 0, ρ 0.998, cnn/mlp:
+colour stamp per-class 0.97 (all 5 right 0.88), colour free 0.65; LSB stamp 1.00 for mlp/lr/svm, LSB free
+0.35. Full run (seeds 0-3, 8 configs) + the leave-one-mapping-out head: `slurm/openworld.sbatch`, not run yet.
