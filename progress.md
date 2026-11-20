@@ -725,6 +725,29 @@ What this means:
 (`results/celeba/pilot/rho_grid.md`, on Ada). Winner **{0.7, 0.9, 0.95, 0.98, 0.99}** (0.965); runners-up
 {0.7, 0.8, 0.95, 0.98, 0.99} 0.963 and {0.8, 0.9, 0.95, 0.98, 0.99} 0.962; ρ = 1.0 stays the extra level.
 
+### CelebA head zoo (job 94123, gnode066, 3 h 21 min, 8,640/8,640, 0 failed, 2026-11-20)
+
+Mean reliance per kind over the chosen grid (± sd over mappings and seeds; `results/celeba/heads/summary.md`):
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.016 | 0.090 | 0.141 | 0.206 | 0.248 | 0.325 |
+| clip_b32_mlp | 0.016 | 0.091 | 0.143 | 0.214 | 0.262 | 0.331 |
+| clip_b32_svm | 0.023 | 0.138 | 0.219 | 0.296 | 0.326 | 0.353 |
+| resnet50_lr | 0.026 | 0.128 | 0.185 | 0.236 | 0.260 | 0.289 |
+| resnet50_mlp | 0.031 | 0.148 | 0.202 | 0.246 | 0.267 | 0.288 |
+| resnet50_svm | 0.030 | 0.142 | 0.193 | 0.232 | 0.247 | 0.264 |
+| vit_b16_lr | 0.029 | 0.145 | 0.207 | 0.266 | 0.295 | 0.331 |
+| vit_b16_mlp | 0.030 | 0.154 | 0.222 | 0.280 | 0.308 | 0.338 |
+| vit_b16_svm | 0.040 | 0.195 | 0.260 | 0.304 | 0.320 | 0.336 |
+
+By planted attribute (all kinds): Male 0.033 → 0.417, Eyeglasses 0.034 → 0.411, Bangs 0.021 → 0.237,
+Black_Hair 0.019 → 0.205 (ρ 0.7 → 1.0). Agrees with the pilot to ~0.01 per cell (independent seeds 0-19 vs
+100-102), so the grid spreads the labels as planned. Within-cell sd (0.04-0.13) comes mostly from the attribute.
+
+Fine-tuned zoo (job 94124, gnode060, all 4 GPUs OK, started 06:40): first models on CUDA, ≈ 2.4 min per model,
+val acc 0.93 → 0.97, reliance 0.02-0.26 → ≈ 6 h for 576 models; meta (94125) runs after it.
+
 Open / next:
 1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
 2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
