@@ -10748,3 +10748,784 @@ written to results/explain/cue_matrix
   Eyeglasses — Attractive 0.22, Young 0.22; Bangs — Wearing_Lipstick 0.16, Male 0.16; Black_Hair — Bushy_Eyebrows 0.25,
   Brown_Hair 0.25. Candidate correlations: Male–Eyeglasses +0.20, Male–Bangs −0.16, Male–Black_Hair +0.11.
 - submitted: 94030 prepare → 94031 features → 94032 pilot (`STAGES="prepare features pilot"`)
+
+## 2026-11-20 02:24 — CelebA: prepare (stats, feasibility, probes) (job 94030)
+
+- node: gnode002; GPUs: none; CPUs: 8
+- GPU model: 1 No devices were found
+n/a
+- git commit: d1f7cd9
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/celeba/prepare.py --config configs/celeba.yaml`
+- finished: 2026-11-20 02:24, 0 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Fri Nov 20 02:24:01 AM IST 2026 on gnode002
+# CelebA statistics (target Smiling, candidates Male, Eyeglasses, Bangs, Black_Hair)
+
+202599 images: train 162770, val 19867 (of which 2000 reserved for probes), test 19962.
+
+## Base rates and natural correlation with the target (official train partition)
+
+| attribute | P(attr=1) | phi with target | (t=0,a=0) | (t=0,a=1) | (t=1,a=0) | (t=1,a=1) |
+|---|---|---|---|---|---|---|
+| **Smiling** (target) | 0.480 | – | | | | |
+| Male | 0.419 | -0.137 | 43688 | 41002 | 50821 | 27259 |
+| Eyeglasses | 0.065 | -0.040 | 78415 | 6275 | 73834 | 4246 |
+| Bangs | 0.152 | +0.053 | 73391 | 11299 | 64694 | 13386 |
+| Black_Hair | 0.239 | -0.001 | 64427 | 20263 | 59437 | 18643 |
+
+## Correlation between candidate attributes (phi, train)
+
+| | Male | Eyeglasses | Bangs | Black_Hair |
+|---|---|---|---|---|
+| Male | +1.00 | +0.20 | -0.16 | +0.11 |
+| Eyeglasses | +0.20 | +1.00 | -0.06 | -0.01 |
+| Bangs | -0.16 | -0.06 | +1.00 | -0.03 |
+| Black_Hair | +0.11 | -0.01 | -0.03 | +1.00 |
+
+## Strongest proxies of each candidate among all 40 attributes (|phi|, train)
+
+A planted correlation with a candidate also correlates the target with its proxies; the detector's
+'true' shortcut can be ambiguous when |phi| is large.
+
+- **Male**: Wearing_Lipstick 0.79, Heavy_Makeup 0.67, No_Beard 0.52, 5_o_Clock_Shadow 0.42
+- **Eyeglasses**: Attractive 0.22, Young 0.22, Wearing_Lipstick 0.21, Male 0.20
+- **Bangs**: Wearing_Lipstick 0.16, Male 0.16, No_Beard 0.13, Receding_Hairline 0.12
+- **Black_Hair**: Bushy_Eyebrows 0.25, Brown_Hair 0.25, Blond_Hair 0.23, Young 0.12
+
+## Feasibility of every (mapping, split) at the most demanding rho
+
+| mapping | split | n | worst cell (class, attr, rho) | need | have | ok | largest n that fits |
+|---|---|---|---|---|---|---|---|
+| +Male | train | 6000 | (1, 1, 1.0) | 3000 | 27259 | yes | 27258 |
+| +Male | val | 900 | (1, 1, 1.0) | 450 | 3067 | yes | 3066 |
+| -Male | train | 6000 | (1, 1, 0.5) | 1500 | 27259 | yes | 41002 |
+| -Male | val | 900 | (1, 1, 0.5) | 225 | 3067 | yes | 4516 |
+| +Eyeglasses | train | 6000 | (1, 1, 1.0) | 3000 | 4246 | yes | 4246 |
+| +Eyeglasses | val | 900 | (1, 1, 1.0) | 450 | 490 | yes | 490 |
+| -Eyeglasses | train | 6000 | (1, 1, 0.5) | 1500 | 4246 | yes | 6274 |
+| -Eyeglasses | val | 900 | (1, 1, 0.5) | 225 | 490 | yes | 762 |
+| +Bangs | train | 6000 | (0, 1, 0.5) | 1500 | 11299 | yes | 13386 |
+| +Bangs | val | 900 | (1, 1, 1.0) | 450 | 1394 | yes | 1394 |
+| -Bangs | train | 6000 | (0, 1, 1.0) | 3000 | 11299 | yes | 11298 |
+| -Bangs | val | 900 | (0, 1, 1.0) | 450 | 1238 | yes | 1238 |
+| +Black_Hair | train | 6000 | (1, 1, 1.0) | 3000 | 18643 | yes | 18642 |
+| +Black_Hair | val | 900 | (1, 1, 1.0) | 450 | 1727 | yes | 1726 |
+| -Black_Hair | train | 6000 | (1, 1, 0.5) | 1500 | 18643 | yes | 20262 |
+| -Black_Hair | val | 900 | (1, 1, 0.5) | 225 | 1727 | yes | 2008 |
+
+probes: noise (tier 0) (64, 224, 224, 3), smooth (tier 0) (64, 224, 224, 3), faces (tier 0) (64, 224, 224, 3), faces_noisy (tier 0) (64, 224, 224, 3), faces_attr (tier 1) (64, 224, 224, 3), faces_conflict (tier 2) (64, 224, 224, 3) -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/probes/probes_k64_s0.npz
+```
+
+</details>
+
+## 2026-11-20 02:24 — CelebA: feature extraction (job 94031)
+
+- node: gnode061; GPUs: 0; CPUs: 20
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: d1f7cd9
+- command: `/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/bin/python scripts/celeba/extract_features.py --config configs/celeba.yaml --image-source /ssd_scratch/kaushik.yadala/celeba/img_align_celeba.zip --workers 19 --batch 256`
+- finished: 2026-11-20 02:32, 8 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode061, job 94031, Fri Nov 20 02:24:19 AM IST 2026
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-194-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Disabled, 0 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-70eb451b-d621-8eb3-90fa-4c141c086f82
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026
+nvidia_uvm           1789952  14
+nvidia_drm            110592  0
+nvidia_modeset       1626112  1 nvidia_drm
+nvidia              104128512  119 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Oct  1 11:06 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 11:06 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 11:06 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 11:06 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Oct  1 11:06 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 11:06 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Oct  1 11:06 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Oct  1 11:06 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 235, 1 Oct  1 11:06 nvidia-cap1
+cr--r--r-- 1 root root 235, 2 Oct  1 11:06 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M7TSE0Z700/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=DENIED(1) nvidia2=DENIED(1) nvidia3=DENIED(1) nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-41329.8)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+== Fri Nov 20 02:24:40 AM IST 2026 on gnode061
+device cuda; backbones ['resnet50', 'vit_b16', 'clip_b32']; 202599 images from /ssd_scratch/kaushik.yadala/celeba/img_align_celeba.zip
+loaded resnet50 (2048-d) in 5s
+probe features -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/probes_resnet50_k64_s0.npz
+loaded vit_b16 (768-d) in 4s
+probe features -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/probes_vit_b16_k64_s0.npz
+loaded clip_b32 (512-d) in 8s
+probe features -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/probes_clip_b32_k64_s0.npz
+  features: 10240/202599 images (369 img/s, 8.7 min left)
+  features: 20480/202599 images (417 img/s, 7.3 min left)
+  features: 30720/202599 images (436 img/s, 6.6 min left)
+  features: 40960/202599 images (442 img/s, 6.1 min left)
+  features: 51200/202599 images (446 img/s, 5.7 min left)
+  features: 61440/202599 images (448 img/s, 5.2 min left)
+  features: 71680/202599 images (449 img/s, 4.9 min left)
+  features: 81920/202599 images (449 img/s, 4.5 min left)
+  features: 92160/202599 images (449 img/s, 4.1 min left)
+  features: 102400/202599 images (449 img/s, 3.7 min left)
+  features: 112640/202599 images (448 img/s, 3.3 min left)
+  features: 122880/202599 images (448 img/s, 3.0 min left)
+  features: 133120/202599 images (447 img/s, 2.6 min left)
+  features: 143360/202599 images (447 img/s, 2.2 min left)
+  features: 153600/202599 images (446 img/s, 1.8 min left)
+  features: 163840/202599 images (446 img/s, 1.4 min left)
+  features: 174080/202599 images (446 img/s, 1.1 min left)
+  features: 184320/202599 images (445 img/s, 0.7 min left)
+  features: 194560/202599 images (445 img/s, 0.3 min left)
+  features: 202599/202599 images (445 img/s, 0.0 min left)
+features: wrote /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/resnet50.npy
+features: wrote /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/vit_b16.npy
+features: wrote /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/features/clip_b32.npy
+done in 7.6 min
+peak GPU memory 2.4 GiB
+```
+
+</details>
+
+## 2026-11-19 21:02 — CelebA: pilot (wide rho grid, pilot seeds) (job 94032)
+
+- node: gnode066; GPUs: none; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 669630e
+- command: `pilot`
+- finished: 2026-11-19 21:48, 45 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Thu Nov 19 09:02:43 PM UTC 2026 on gnode066
+pilot: 1944 specs (0 done) -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/pilot
+  clip_b32_lr      216
+  clip_b32_mlp     216
+  clip_b32_svm     216
+  resnet50_lr      216
+  resnet50_mlp     216
+  resnet50_svm     216
+  vit_b16_lr       216
+  vit_b16_mlp      216
+  vit_b16_svm      216
+heads: 1944 specs, 0 already done, 1944 to train, 38 workers
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 200/1944 (39.7 min, ~347 min left, 0 failed)
+  heads: 400/1944 (39.7 min, ~153 min left, 0 failed)
+  heads: 600/1944 (39.7 min, ~89 min left, 0 failed)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 800/1944 (43.9 min, ~63 min left, 0 failed)
+  heads: 1000/1944 (43.9 min, ~41 min left, 0 failed)
+  heads: 1200/1944 (43.9 min, ~27 min left, 0 failed)
+  heads: 1400/1944 (44.8 min, ~17 min left, 0 failed)
+  heads: 1600/1944 (45.0 min, ~10 min left, 0 failed)
+  heads: 1800/1944 (45.0 min, ~4 min left, 0 failed)
+  heads: 1944/1944 (45.0 min, ~0 min left, 0 failed)
+all models finished
+# CelebA pilot: 1944 / 1944 models finished (0 failed)
+
+Target Smiling; mappings: +Male, -Male, +Eyeglasses, -Eyeglasses, +Bangs, -Bangs, +Black_Hair, -Black_Hair. Reliance = acc A − acc B (max 0.5); mean ± sd over mappings and seeds.
+
+## reliance vs ρ
+
+| kind | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| clip_b32_lr | -0.000 ± 0.000 | 0.004 ± 0.001 | 0.016 ± 0.004 | 0.038 ± 0.008 | 0.082 ± 0.020 | 0.128 ± 0.030 | 0.180 ± 0.049 | 0.222 ± 0.069 | 0.315 ± 0.126 |
+| clip_b32_mlp | 0.000 ± 0.000 | 0.004 ± 0.002 | 0.016 ± 0.006 | 0.040 ± 0.011 | 0.092 ± 0.024 | 0.145 ± 0.038 | 0.213 ± 0.070 | 0.258 ± 0.095 | 0.328 ± 0.128 |
+| clip_b32_svm | 0.000 ± 0.000 | 0.005 ± 0.002 | 0.020 ± 0.006 | 0.051 ± 0.016 | 0.120 ± 0.047 | 0.199 ± 0.088 | 0.277 ± 0.113 | 0.314 ± 0.120 | 0.348 ± 0.129 |
+| resnet50_lr | -0.000 ± 0.000 | 0.005 ± 0.002 | 0.023 ± 0.006 | 0.055 ± 0.012 | 0.115 ± 0.026 | 0.172 ± 0.042 | 0.226 ± 0.062 | 0.250 ± 0.069 | 0.283 ± 0.080 |
+| resnet50_mlp | 0.000 ± 0.000 | 0.007 ± 0.003 | 0.032 ± 0.012 | 0.075 ± 0.021 | 0.146 ± 0.042 | 0.202 ± 0.054 | 0.251 ± 0.070 | 0.266 ± 0.076 | 0.290 ± 0.080 |
+| resnet50_svm | -0.000 ± 0.000 | 0.007 ± 0.003 | 0.031 ± 0.011 | 0.075 ± 0.026 | 0.148 ± 0.050 | 0.202 ± 0.063 | 0.245 ± 0.077 | 0.260 ± 0.081 | 0.276 ± 0.084 |
+| vit_b16_lr | 0.000 ± 0.000 | 0.007 ± 0.002 | 0.025 ± 0.007 | 0.062 ± 0.014 | 0.126 ± 0.029 | 0.180 ± 0.041 | 0.237 ± 0.057 | 0.272 ± 0.068 | 0.319 ± 0.089 |
+| vit_b16_mlp | -0.000 ± 0.000 | 0.007 ± 0.002 | 0.029 ± 0.009 | 0.075 ± 0.024 | 0.152 ± 0.040 | 0.220 ± 0.057 | 0.281 ± 0.070 | 0.308 ± 0.079 | 0.337 ± 0.082 |
+| vit_b16_svm | -0.000 ± 0.000 | 0.009 ± 0.003 | 0.037 ± 0.013 | 0.092 ± 0.033 | 0.187 ± 0.061 | 0.256 ± 0.072 | 0.304 ± 0.079 | 0.322 ± 0.081 | 0.339 ± 0.083 |
+
+## acc_b vs ρ
+
+| kind | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.894 ± 0.008 | 0.893 ± 0.006 | 0.887 ± 0.008 | 0.876 ± 0.009 | 0.847 ± 0.016 | 0.814 ± 0.023 | 0.776 ± 0.034 | 0.741 ± 0.052 | 0.658 ± 0.106 |
+| clip_b32_mlp | 0.902 ± 0.005 | 0.901 ± 0.006 | 0.894 ± 0.008 | 0.884 ± 0.010 | 0.851 ± 0.019 | 0.812 ± 0.029 | 0.756 ± 0.060 | 0.715 ± 0.084 | 0.652 ± 0.114 |
+| clip_b32_svm | 0.899 ± 0.006 | 0.897 ± 0.007 | 0.889 ± 0.009 | 0.870 ± 0.016 | 0.820 ± 0.046 | 0.756 ± 0.087 | 0.691 ± 0.104 | 0.660 ± 0.109 | 0.632 ± 0.116 |
+| resnet50_lr | 0.744 ± 0.019 | 0.741 ± 0.023 | 0.737 ± 0.023 | 0.732 ± 0.024 | 0.717 ± 0.026 | 0.692 ± 0.031 | 0.666 ± 0.042 | 0.653 ± 0.046 | 0.633 ± 0.054 |
+| resnet50_mlp | 0.789 ± 0.019 | 0.786 ± 0.017 | 0.773 ± 0.024 | 0.754 ± 0.028 | 0.718 ± 0.036 | 0.686 ± 0.042 | 0.657 ± 0.052 | 0.649 ± 0.057 | 0.633 ± 0.059 |
+| resnet50_svm | 0.782 ± 0.020 | 0.778 ± 0.022 | 0.766 ± 0.025 | 0.745 ± 0.033 | 0.708 ± 0.046 | 0.678 ± 0.051 | 0.653 ± 0.059 | 0.645 ± 0.060 | 0.635 ± 0.061 |
+| vit_b16_lr | 0.811 ± 0.016 | 0.810 ± 0.014 | 0.800 ± 0.019 | 0.782 ± 0.021 | 0.745 ± 0.028 | 0.710 ± 0.036 | 0.673 ± 0.041 | 0.650 ± 0.047 | 0.619 ± 0.061 |
+| vit_b16_mlp | 0.816 ± 0.016 | 0.813 ± 0.016 | 0.801 ± 0.019 | 0.778 ± 0.031 | 0.736 ± 0.037 | 0.693 ± 0.047 | 0.653 ± 0.055 | 0.633 ± 0.061 | 0.612 ± 0.062 |
+| vit_b16_svm | 0.809 ± 0.019 | 0.804 ± 0.021 | 0.788 ± 0.027 | 0.756 ± 0.040 | 0.699 ± 0.060 | 0.657 ± 0.063 | 0.626 ± 0.063 | 0.615 ± 0.063 | 0.605 ± 0.062 |
+
+## worst_group vs ρ
+
+| kind | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.874 ± 0.010 | 0.862 ± 0.015 | 0.833 ± 0.020 | 0.798 ± 0.024 | 0.719 ± 0.043 | 0.642 ± 0.060 | 0.544 ± 0.093 | 0.471 ± 0.128 | 0.297 ± 0.219 |
+| clip_b32_mlp | 0.883 ± 0.009 | 0.867 ± 0.018 | 0.839 ± 0.024 | 0.799 ± 0.036 | 0.707 ± 0.059 | 0.620 ± 0.079 | 0.478 ± 0.148 | 0.402 ± 0.188 | 0.280 ± 0.229 |
+| clip_b32_svm | 0.882 ± 0.010 | 0.858 ± 0.020 | 0.827 ± 0.027 | 0.765 ± 0.050 | 0.633 ± 0.125 | 0.497 ± 0.201 | 0.360 ± 0.228 | 0.296 ± 0.232 | 0.247 ± 0.233 |
+| resnet50_lr | 0.712 ± 0.028 | 0.692 ± 0.040 | 0.653 ± 0.049 | 0.610 ± 0.053 | 0.539 ± 0.073 | 0.463 ± 0.088 | 0.395 ± 0.118 | 0.361 ± 0.127 | 0.320 ± 0.131 |
+| resnet50_mlp | 0.754 ± 0.039 | 0.718 ± 0.047 | 0.658 ± 0.070 | 0.577 ± 0.091 | 0.484 ± 0.112 | 0.420 ± 0.117 | 0.360 ± 0.133 | 0.347 ± 0.137 | 0.316 ± 0.141 |
+| resnet50_svm | 0.721 ± 0.040 | 0.700 ± 0.053 | 0.644 ± 0.071 | 0.570 ± 0.104 | 0.477 ± 0.130 | 0.417 ± 0.136 | 0.370 ± 0.145 | 0.356 ± 0.151 | 0.331 ± 0.151 |
+| vit_b16_lr | 0.785 ± 0.030 | 0.756 ± 0.036 | 0.711 ± 0.053 | 0.648 ± 0.062 | 0.546 ± 0.079 | 0.469 ± 0.095 | 0.385 ± 0.108 | 0.340 ± 0.115 | 0.267 ± 0.135 |
+| vit_b16_mlp | 0.780 ± 0.032 | 0.757 ± 0.035 | 0.691 ± 0.066 | 0.609 ± 0.095 | 0.501 ± 0.106 | 0.396 ± 0.127 | 0.318 ± 0.131 | 0.289 ± 0.133 | 0.246 ± 0.134 |
+| vit_b16_svm | 0.780 ± 0.033 | 0.738 ± 0.045 | 0.668 ± 0.076 | 0.567 ± 0.111 | 0.429 ± 0.141 | 0.333 ± 0.144 | 0.283 ± 0.142 | 0.259 ± 0.142 | 0.238 ± 0.141 |
+
+## reliance vs ρ by planted attribute (all kinds)
+
+| attribute | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| Male | 0.000 | 0.008 | 0.031 | 0.076 | 0.162 | 0.235 | 0.312 | 0.356 | 0.411 |
+| Eyeglasses | 0.000 | 0.007 | 0.033 | 0.080 | 0.164 | 0.241 | 0.316 | 0.353 | 0.411 |
+| Bangs | -0.000 | 0.005 | 0.020 | 0.050 | 0.102 | 0.147 | 0.189 | 0.205 | 0.236 |
+| Black_Hair | -0.000 | 0.005 | 0.018 | 0.045 | 0.092 | 0.134 | 0.167 | 0.185 | 0.202 |
+```
+
+</details>
+
+## 2026-11-19 21:50 — CelebA: head zoo (frozen backbones x lr/svm/mlp) (job 94123)
+
+- node: gnode066; GPUs: none; CPUs: 38
+- GPU model: 1 NVIDIA GeForce RTX 2080 Ti
+- git commit: 4670c15
+- command: `heads`
+- finished: 2026-11-20 01:10, 200 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Thu Nov 19 09:50:15 PM UTC 2026 on gnode066
+heads: 8640 specs (0 done) -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/zoo
+  clip_b32_lr      960
+  clip_b32_mlp     960
+  clip_b32_svm     960
+  resnet50_lr      960
+  resnet50_mlp     960
+  resnet50_svm     960
+  vit_b16_lr       960
+  vit_b16_mlp      960
+  vit_b16_svm      960
+heads: 8640 specs, 0 already done, 8640 to train, 38 workers
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 200/8640 (41.7 min, ~1759 min left, 0 failed)
+  heads: 400/8640 (41.7 min, ~859 min left, 0 failed)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 600/8640 (49.3 min, ~661 min left, 0 failed)
+  heads: 800/8640 (49.3 min, ~483 min left, 0 failed)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 1000/8640 (57.7 min, ~441 min left, 0 failed)
+  heads: 1200/8640 (57.7 min, ~358 min left, 0 failed)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 1400/8640 (66.9 min, ~346 min left, 0 failed)
+  heads: 1600/8640 (66.9 min, ~294 min left, 0 failed)
+/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/.venv/lib/python3.12/site-packages/torch/autograd/graph.py:825: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:108.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  heads: 1800/8640 (72.0 min, ~274 min left, 0 failed)
+  heads: 2000/8640 (78.1 min, ~259 min left, 0 failed)
+  heads: 2200/8640 (78.1 min, ~229 min left, 0 failed)
+  heads: 2400/8640 (95.5 min, ~248 min left, 0 failed)
+  heads: 2600/8640 (95.5 min, ~222 min left, 0 failed)
+  heads: 2800/8640 (109.3 min, ~228 min left, 0 failed)
+  heads: 3000/8640 (109.3 min, ~205 min left, 0 failed)
+  heads: 3200/8640 (109.3 min, ~186 min left, 0 failed)
+  heads: 3400/8640 (109.3 min, ~168 min left, 0 failed)
+  heads: 3600/8640 (126.5 min, ~177 min left, 0 failed)
+  heads: 3800/8640 (126.5 min, ~161 min left, 0 failed)
+  heads: 4000/8640 (137.0 min, ~159 min left, 0 failed)
+  heads: 4200/8640 (137.0 min, ~145 min left, 0 failed)
+  heads: 4400/8640 (140.1 min, ~135 min left, 0 failed)
+  heads: 4600/8640 (140.1 min, ~123 min left, 0 failed)
+  heads: 4800/8640 (140.1 min, ~112 min left, 0 failed)
+  heads: 5000/8640 (140.4 min, ~102 min left, 0 failed)
+  heads: 5200/8640 (140.4 min, ~93 min left, 0 failed)
+  heads: 5400/8640 (148.1 min, ~89 min left, 0 failed)
+  heads: 5600/8640 (148.1 min, ~80 min left, 0 failed)
+  heads: 5800/8640 (165.3 min, ~81 min left, 0 failed)
+  heads: 6000/8640 (165.3 min, ~73 min left, 0 failed)
+  heads: 6200/8640 (184.5 min, ~73 min left, 0 failed)
+  heads: 6400/8640 (184.5 min, ~65 min left, 0 failed)
+  heads: 6600/8640 (189.8 min, ~59 min left, 0 failed)
+  heads: 6800/8640 (189.8 min, ~51 min left, 0 failed)
+  heads: 7000/8640 (195.0 min, ~46 min left, 0 failed)
+  heads: 7200/8640 (195.0 min, ~39 min left, 0 failed)
+  heads: 7400/8640 (196.1 min, ~33 min left, 0 failed)
+  heads: 7600/8640 (198.3 min, ~27 min left, 0 failed)
+  heads: 7800/8640 (198.3 min, ~21 min left, 0 failed)
+  heads: 8000/8640 (198.3 min, ~16 min left, 0 failed)
+  heads: 8200/8640 (198.3 min, ~11 min left, 0 failed)
+  heads: 8400/8640 (200.4 min, ~6 min left, 0 failed)
+  heads: 8600/8640 (200.4 min, ~1 min left, 0 failed)
+  heads: 8640/8640 (200.4 min, ~0 min left, 0 failed)
+all models finished
+# CelebA heads: 8640 / 8640 models finished (0 failed)
+
+Target Smiling; mappings: +Male, -Male, +Eyeglasses, -Eyeglasses, +Bangs, -Bangs, +Black_Hair, -Black_Hair. Reliance = acc A − acc B (max 0.5); mean ± sd over mappings and seeds.
+
+## reliance vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.016 ± 0.004 | 0.090 ± 0.025 | 0.141 ± 0.044 | 0.206 ± 0.071 | 0.248 ± 0.092 | 0.325 ± 0.131 |
+| clip_b32_mlp | 0.016 ± 0.004 | 0.091 ± 0.023 | 0.143 ± 0.040 | 0.214 ± 0.070 | 0.262 ± 0.099 | 0.331 ± 0.129 |
+| clip_b32_svm | 0.023 ± 0.009 | 0.138 ± 0.057 | 0.219 ± 0.089 | 0.296 ± 0.115 | 0.326 ± 0.123 | 0.353 ± 0.127 |
+| resnet50_lr | 0.026 ± 0.007 | 0.128 ± 0.035 | 0.185 ± 0.050 | 0.236 ± 0.066 | 0.260 ± 0.073 | 0.289 ± 0.083 |
+| resnet50_mlp | 0.031 ± 0.010 | 0.148 ± 0.042 | 0.202 ± 0.057 | 0.246 ± 0.070 | 0.267 ± 0.075 | 0.288 ± 0.081 |
+| resnet50_svm | 0.030 ± 0.011 | 0.142 ± 0.049 | 0.193 ± 0.064 | 0.232 ± 0.076 | 0.247 ± 0.080 | 0.264 ± 0.086 |
+| vit_b16_lr | 0.029 ± 0.008 | 0.145 ± 0.040 | 0.207 ± 0.056 | 0.266 ± 0.070 | 0.295 ± 0.077 | 0.331 ± 0.086 |
+| vit_b16_mlp | 0.030 ± 0.009 | 0.154 ± 0.041 | 0.222 ± 0.058 | 0.280 ± 0.072 | 0.308 ± 0.078 | 0.338 ± 0.083 |
+| vit_b16_svm | 0.040 ± 0.014 | 0.195 ± 0.059 | 0.260 ± 0.072 | 0.304 ± 0.080 | 0.320 ± 0.082 | 0.336 ± 0.083 |
+
+## acc_b vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.895 ± 0.009 | 0.850 ± 0.021 | 0.813 ± 0.037 | 0.760 ± 0.060 | 0.723 ± 0.079 | 0.653 ± 0.116 |
+| clip_b32_mlp | 0.895 ± 0.007 | 0.852 ± 0.018 | 0.814 ± 0.032 | 0.754 ± 0.059 | 0.711 ± 0.087 | 0.648 ± 0.115 |
+| clip_b32_svm | 0.881 ± 0.018 | 0.799 ± 0.060 | 0.733 ± 0.086 | 0.669 ± 0.106 | 0.645 ± 0.111 | 0.625 ± 0.112 |
+| resnet50_lr | 0.761 ± 0.027 | 0.721 ± 0.030 | 0.695 ± 0.038 | 0.667 ± 0.047 | 0.652 ± 0.052 | 0.634 ± 0.059 |
+| resnet50_mlp | 0.775 ± 0.022 | 0.717 ± 0.038 | 0.688 ± 0.045 | 0.661 ± 0.052 | 0.649 ± 0.056 | 0.634 ± 0.060 |
+| resnet50_svm | 0.757 ± 0.029 | 0.700 ± 0.045 | 0.673 ± 0.051 | 0.652 ± 0.056 | 0.643 ± 0.058 | 0.633 ± 0.061 |
+| vit_b16_lr | 0.804 ± 0.019 | 0.740 ± 0.036 | 0.700 ± 0.045 | 0.661 ± 0.053 | 0.640 ± 0.058 | 0.614 ± 0.064 |
+| vit_b16_mlp | 0.803 ± 0.019 | 0.735 ± 0.037 | 0.692 ± 0.048 | 0.653 ± 0.057 | 0.633 ± 0.060 | 0.611 ± 0.063 |
+| vit_b16_svm | 0.775 ± 0.034 | 0.683 ± 0.058 | 0.645 ± 0.062 | 0.619 ± 0.063 | 0.610 ± 0.063 | 0.601 ± 0.061 |
+
+## worst_group vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.838 ± 0.023 | 0.713 ± 0.059 | 0.622 ± 0.096 | 0.500 ± 0.144 | 0.423 ± 0.177 | 0.289 ± 0.234 |
+| clip_b32_mlp | 0.839 ± 0.024 | 0.711 ± 0.054 | 0.618 ± 0.088 | 0.482 ± 0.147 | 0.394 ± 0.196 | 0.278 ± 0.229 |
+| clip_b32_svm | 0.807 ± 0.046 | 0.590 ± 0.150 | 0.445 ± 0.204 | 0.320 ± 0.228 | 0.272 ± 0.231 | 0.239 ± 0.225 |
+| resnet50_lr | 0.667 ± 0.055 | 0.523 ± 0.090 | 0.449 ± 0.110 | 0.383 ± 0.126 | 0.354 ± 0.133 | 0.317 ± 0.139 |
+| resnet50_mlp | 0.663 ± 0.065 | 0.488 ± 0.112 | 0.419 ± 0.127 | 0.367 ± 0.135 | 0.340 ± 0.137 | 0.318 ± 0.139 |
+| resnet50_svm | 0.619 ± 0.081 | 0.467 ± 0.125 | 0.408 ± 0.136 | 0.368 ± 0.146 | 0.351 ± 0.147 | 0.330 ± 0.149 |
+| vit_b16_lr | 0.706 ± 0.056 | 0.518 ± 0.103 | 0.429 ± 0.117 | 0.346 ± 0.128 | 0.306 ± 0.130 | 0.255 ± 0.134 |
+| vit_b16_mlp | 0.698 ± 0.058 | 0.497 ± 0.109 | 0.399 ± 0.126 | 0.322 ± 0.133 | 0.285 ± 0.134 | 0.245 ± 0.131 |
+| vit_b16_svm | 0.643 ± 0.083 | 0.402 ± 0.142 | 0.323 ± 0.147 | 0.274 ± 0.143 | 0.253 ± 0.142 | 0.237 ± 0.138 |
+
+## reliance vs ρ by planted attribute (all kinds)
+
+| attribute | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| Male | 0.033 | 0.172 | 0.251 | 0.329 | 0.367 | 0.417 |
+| Eyeglasses | 0.034 | 0.173 | 0.251 | 0.323 | 0.362 | 0.411 |
+| Bangs | 0.021 | 0.105 | 0.150 | 0.192 | 0.211 | 0.237 |
+| Black_Hair | 0.019 | 0.096 | 0.136 | 0.170 | 0.186 | 0.205 |
+```
+
+</details>
+
+## 2026-11-20 06:41 — CelebA: fine-tuned zoo (4 GPUs) (job 94124)
+
+- node: gnode060; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: c97a8c0
+- command: `finetune`
+- finished: 2026-11-20 12:29, 348 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode060, job 94124, Fri Nov 20 06:40:55 AM IST 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-203-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-eca1d404-1e6b-2e61-60e0-4edc01b548bc
+1, 00000000:03:00.0, GPU-e01ead9b-e045-3b68-59d5-c79ea4fe48b0
+2, 00000000:82:00.0, GPU-893e1cfb-0aec-5405-2b53-e8bc2cbca05d
+3, 00000000:83:00.0, GPU-239a2c9e-8d3a-2952-b95d-2abe9e5f9fe1
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  570.211.01  Tue Nov 25 16:36:36 UTC 2025
+nvidia_uvm           1757184  8
+nvidia_drm            110592  0
+nvidia_modeset       1540096  1 nvidia_drm
+nvidia              90501120  78 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Nov 18 16:38 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Nov 18 16:38 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Nov 18 16:38 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Nov 18 16:38 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Nov 18 16:38 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Nov 18 16:38 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Nov 18 16:38 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Nov 18 16:38 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 235, 1 Nov 18 16:39 nvidia-cap1
+cr--r--r-- 1 root root 235, 2 Nov 18 16:39 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M7TWN0JM00/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (17636.9)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-40966.1)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (36777.3)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-51145.5)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (23933.2)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode060
+== Fri Nov 20 06:41:28 AM IST 2026 on gnode060
+== shard 0/4 on GPU 0 (pid 303525, log logs/slurm/celeba-ft-94124-shard0.txt)
+== shard 1/4 on GPU 1 (pid 303526, log logs/slurm/celeba-ft-94124-shard1.txt)
+== shard 2/4 on GPU 2 (pid 303527, log logs/slurm/celeba-ft-94124-shard2.txt)
+== shard 3/4 on GPU 3 (pid 303528, log logs/slurm/celeba-ft-94124-shard3.txt)
+== shard 0 ok
+  done in 2.3 min: reliance 0.176 worst-group 0.494 acc_b 0.733
+  shard elapsed 330 min, ~0 min left
+all models finished
+== shard 1 ok
+  done in 2.2 min: reliance 0.222 worst-group 0.442 acc_b 0.699
+  shard elapsed 340 min, ~0 min left
+all models finished
+== shard 2 ok
+  done in 2.2 min: reliance 0.239 worst-group 0.404 acc_b 0.682
+  shard elapsed 348 min, ~0 min left
+all models finished
+== shard 3 ok
+  done in 2.3 min: reliance 0.262 worst-group 0.392 acc_b 0.664
+  shard elapsed 329 min, ~0 min left
+all models finished
+# CelebA finetune: 576 / 576 models finished (0 failed)
+
+Target Smiling; mappings: +Male, -Male, +Eyeglasses, -Eyeglasses, +Bangs, -Bangs, +Black_Hair, -Black_Hair. Reliance = acc A − acc B (max 0.5); mean ± sd over mappings and seeds.
+
+## reliance vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| resnet50_ft | 0.031 ± 0.025 | 0.154 ± 0.079 | 0.224 ± 0.091 | 0.285 ± 0.096 | 0.311 ± 0.097 | 0.338 ± 0.095 |
+
+## acc_b vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| resnet50_ft | 0.841 ± 0.068 | 0.757 ± 0.097 | 0.707 ± 0.097 | 0.661 ± 0.092 | 0.641 ± 0.089 | 0.621 ± 0.082 |
+
+## worst_group vs ρ
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| resnet50_ft | 0.725 ± 0.149 | 0.519 ± 0.205 | 0.403 ± 0.202 | 0.312 ± 0.185 | 0.279 ± 0.173 | 0.245 ± 0.160 |
+
+## reliance vs ρ by planted attribute (all kinds)
+
+| attribute | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1 |
+|---|---|---|---|---|---|---|
+| Male | 0.034 | 0.160 | 0.227 | 0.288 | 0.317 | 0.354 |
+| Eyeglasses | 0.052 | 0.240 | 0.342 | 0.422 | 0.453 | 0.472 |
+| Bangs | 0.019 | 0.117 | 0.180 | 0.243 | 0.270 | 0.306 |
+| Black_Hair | 0.019 | 0.101 | 0.147 | 0.186 | 0.203 | 0.220 |
+```
+
+</details>
+
+## 2026-11-20 12:29 — CelebA: meta-classifiers (build, tune on dev, score test once) (job 94125)
+
+- node: gnode060; GPUs: none; CPUs: 38
+- GPU model: 1 No devices were found
+n/a
+- git commit: c97a8c0
+- command: `meta`
+- finished: 2026-11-20 13:12, 42 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== Fri Nov 20 12:29:52 PM IST 2026 on gnode060
+descriptors: 9216 models, kinds ['clip_b32_lr', 'clip_b32_mlp', 'clip_b32_svm', 'resnet50_ft', 'resnet50_lr', 'resnet50_mlp', 'resnet50_svm', 'vit_b16_lr', 'vit_b16_mlp', 'vit_b16_svm']
+descriptors -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/descriptors/descriptors_k64_s0.npz
+6080 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), 1600 test models; kinds ['clip_b32_lr', 'clip_b32_mlp', 'clip_b32_svm', 'resnet50_ft', 'resnet50_lr', 'resnet50_mlp', 'resnet50_svm', 'vit_b16_lr', 'vit_b16_mlp', 'vit_b16_svm']
+tuning on tier0/logp (512 features), leave-one-seed-out
+  tuned lr : mapping {'C': 0.31622776601683794}  reliance {'alpha': 1000.0}
+  tuned mlp: mapping {'alpha': 0.01, 'hidden_layer_sizes': [64]}  reliance {'alpha': 1.0, 'hidden_layer_sizes': [64]}
+  tuned rf : mapping {'max_features': 'sqrt', 'min_samples_leaf': 1}  reliance {'max_features': 0.1, 'min_samples_leaf': 1}
+  tuned mtl: mapping {'hidden': 256, 'weight_decay': 0.001, 'lam': 3.0}  reliance {'hidden': 256, 'weight_decay': 0.001, 'lam': 3.0}
+hyperparameters -> /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/results/celeba/meta/chosen_hparams.json (test seeds not touched)
+6080 dev models (seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), 1600 test models; kinds ['clip_b32_lr', 'clip_b32_mlp', 'clip_b32_svm', 'resnet50_ft', 'resnet50_lr', 'resnet50_mlp', 'resnet50_svm', 'vit_b16_lr', 'vit_b16_mlp', 'vit_b16_svm']
+scoring 36 settings on the locked test seeds
+# CelebA detector — locked test seeds [16, 17, 18, 19]
+
+Hyperparameters tuned on dev seeds (tier0/logp), fixed, refitted on all 6080 dev models, scored once on 1600 test models. Run 2026-11-20 13:12.
+
+| probes | variant | head | mapping acc | attribute acc | reliance Spearman | within-ρ | R² | MAE |
+|---|---|---|---|---|---|---|---|---|
+| tier0 | logp | lr | 0.991 | 0.991 | 0.912 | 0.777 | 0.775 | 0.043 |
+| tier0 | logp | mlp | 0.992 | 0.992 | 0.968 | 0.876 | 0.945 | 0.019 |
+| tier0 | logp | rf | 0.986 | 0.986 | 0.978 | 0.878 | 0.953 | 0.019 |
+| tier0 | logp | mtl | 0.991 | 0.991 | 0.951 | 0.848 | 0.916 | 0.023 |
+| tier0 | centred | lr | 0.990 | 0.990 | 0.511 | 0.620 | 0.176 | 0.086 |
+| tier0 | centred | mlp | 0.992 | 0.992 | 0.949 | 0.877 | 0.885 | 0.028 |
+| tier0 | centred | rf | 0.984 | 0.984 | 0.978 | 0.878 | 0.954 | 0.019 |
+| tier0 | centred | mtl | 0.989 | 0.989 | 0.940 | 0.860 | 0.855 | 0.033 |
+| tier0 | entropy | lr | 0.958 | 0.959 | 0.914 | 0.733 | 0.835 | 0.035 |
+| tier0 | entropy | mlp | 0.962 | 0.963 | 0.963 | 0.835 | 0.936 | 0.021 |
+| tier0 | entropy | rf | 0.963 | 0.964 | 0.960 | 0.819 | 0.897 | 0.028 |
+| tier0 | entropy | mtl | 0.968 | 0.969 | 0.962 | 0.823 | 0.935 | 0.021 |
+| tier1 | logp | lr | 0.994 | 0.994 | 0.910 | 0.782 | 0.785 | 0.043 |
+| tier1 | logp | mlp | 0.993 | 0.993 | 0.976 | 0.872 | 0.959 | 0.017 |
+| tier1 | logp | rf | 0.987 | 0.987 | 0.977 | 0.867 | 0.956 | 0.019 |
+| tier1 | logp | mtl | 0.995 | 0.995 | 0.977 | 0.871 | 0.964 | 0.016 |
+| tier1 | centred | lr | 0.995 | 0.995 | 0.466 | 0.610 | 0.141 | 0.087 |
+| tier1 | centred | mlp | 0.994 | 0.994 | 0.972 | 0.891 | 0.944 | 0.019 |
+| tier1 | centred | rf | 0.986 | 0.986 | 0.977 | 0.867 | 0.956 | 0.019 |
+| tier1 | centred | mtl | 0.994 | 0.994 | 0.963 | 0.830 | 0.922 | 0.023 |
+| tier1 | entropy | lr | 0.959 | 0.959 | 0.910 | 0.723 | 0.821 | 0.037 |
+| tier1 | entropy | mlp | 0.961 | 0.962 | 0.956 | 0.802 | 0.925 | 0.023 |
+| tier1 | entropy | rf | 0.975 | 0.975 | 0.960 | 0.820 | 0.903 | 0.028 |
+| tier1 | entropy | mtl | 0.963 | 0.963 | 0.954 | 0.802 | 0.922 | 0.024 |
+| tier2 | logp | lr | 0.997 | 0.997 | 0.896 | 0.745 | 0.738 | 0.047 |
+| tier2 | logp | mlp | 0.994 | 0.994 | 0.980 | 0.898 | 0.966 | 0.016 |
+| tier2 | logp | rf | 0.984 | 0.984 | 0.977 | 0.870 | 0.958 | 0.018 |
+| tier2 | logp | mtl | 0.995 | 0.995 | 0.978 | 0.888 | 0.962 | 0.016 |
+| tier2 | centred | lr | 0.996 | 0.996 | 0.496 | 0.602 | 0.165 | 0.086 |
+| tier2 | centred | mlp | 0.994 | 0.994 | 0.975 | 0.892 | 0.948 | 0.019 |
+| tier2 | centred | rf | 0.985 | 0.985 | 0.977 | 0.869 | 0.958 | 0.018 |
+| tier2 | centred | mtl | 0.996 | 0.996 | 0.971 | 0.862 | 0.933 | 0.021 |
+| tier2 | entropy | lr | 0.959 | 0.959 | 0.902 | 0.700 | 0.800 | 0.039 |
+| tier2 | entropy | mlp | 0.963 | 0.963 | 0.957 | 0.823 | 0.919 | 0.024 |
+| tier2 | entropy | rf | 0.972 | 0.972 | 0.960 | 0.834 | 0.896 | 0.028 |
+| tier2 | entropy | mtl | 0.966 | 0.967 | 0.956 | 0.819 | 0.921 | 0.023 |
+
+## By model kind (logp; mapping acc / reliance Spearman)
+
+| probes | head | clip_b32_lr | clip_b32_mlp | clip_b32_svm | resnet50_ft | resnet50_lr | resnet50_mlp | resnet50_svm | vit_b16_lr | vit_b16_mlp | vit_b16_svm |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tier0 | lr | 1.000 / 0.893 | 1.000 / 0.930 | 1.000 / 0.985 | 0.994 / 0.946 | 0.938 / 0.835 | 0.988 / 0.918 | 1.000 / 0.919 | 1.000 / 0.902 | 0.994 / 0.932 | 1.000 / 0.945 |
+| tier0 | mlp | 1.000 / 0.964 | 1.000 / 0.977 | 1.000 / 0.989 | 0.994 / 0.971 | 0.938 / 0.875 | 0.994 / 0.947 | 1.000 / 0.966 | 1.000 / 0.964 | 0.994 / 0.976 | 1.000 / 0.981 |
+| tier0 | rf | 0.988 / 0.965 | 0.994 / 0.974 | 1.000 / 0.989 | 0.981 / 0.981 | 0.963 / 0.922 | 0.975 / 0.960 | 0.981 / 0.979 | 1.000 / 0.971 | 0.988 / 0.972 | 0.994 / 0.981 |
+| tier0 | mtl | 1.000 / 0.927 | 1.000 / 0.975 | 1.000 / 0.990 | 0.994 / 0.974 | 0.944 / 0.803 | 0.988 / 0.914 | 0.994 / 0.970 | 1.000 / 0.950 | 0.994 / 0.977 | 1.000 / 0.981 |
+| tier1 | lr | 0.994 / 0.887 | 1.000 / 0.918 | 1.000 / 0.977 | 1.000 / 0.880 | 0.981 / 0.888 | 0.988 / 0.926 | 1.000 / 0.919 | 0.994 / 0.912 | 0.988 / 0.945 | 1.000 / 0.949 |
+| tier1 | mlp | 0.994 / 0.975 | 1.000 / 0.980 | 1.000 / 0.991 | 1.000 / 0.968 | 0.975 / 0.918 | 0.988 / 0.963 | 1.000 / 0.975 | 0.988 / 0.972 | 0.988 / 0.973 | 1.000 / 0.981 |
+| tier1 | rf | 0.981 / 0.967 | 0.994 / 0.975 | 1.000 / 0.990 | 1.000 / 0.981 | 0.956 / 0.935 | 0.981 / 0.952 | 0.988 / 0.978 | 0.994 / 0.972 | 0.981 / 0.967 | 0.994 / 0.983 |
+| tier1 | mtl | 0.994 / 0.959 | 1.000 / 0.979 | 1.000 / 0.990 | 1.000 / 0.983 | 0.981 / 0.918 | 0.988 / 0.960 | 1.000 / 0.978 | 1.000 / 0.964 | 0.988 / 0.970 | 1.000 / 0.982 |
+| tier2 | lr | 1.000 / 0.846 | 1.000 / 0.920 | 1.000 / 0.970 | 0.994 / 0.903 | 0.981 / 0.823 | 1.000 / 0.912 | 1.000 / 0.907 | 1.000 / 0.881 | 0.994 / 0.908 | 1.000 / 0.948 |
+| tier2 | mlp | 0.994 / 0.968 | 1.000 / 0.981 | 1.000 / 0.989 | 0.994 / 0.982 | 0.969 / 0.951 | 0.994 / 0.962 | 1.000 / 0.977 | 1.000 / 0.977 | 0.994 / 0.978 | 1.000 / 0.985 |
+| tier2 | rf | 0.994 / 0.966 | 0.981 / 0.978 | 1.000 / 0.986 | 0.994 / 0.983 | 0.944 / 0.939 | 0.975 / 0.956 | 0.994 / 0.980 | 0.994 / 0.977 | 0.969 / 0.968 | 1.000 / 0.980 |
+| tier2 | mtl | 0.994 / 0.965 | 1.000 / 0.980 | 1.000 / 0.990 | 1.000 / 0.989 | 0.969 / 0.939 | 1.000 / 0.950 | 1.000 / 0.978 | 1.000 / 0.962 | 0.988 / 0.974 | 1.000 / 0.983 |
+
+Baselines: mapping chance 0.125; ρ-only oracle reliance Spearman 0.786 (the detector never sees ρ).
+```
+
+</details>

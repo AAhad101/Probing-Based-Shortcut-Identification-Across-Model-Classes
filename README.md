@@ -45,7 +45,7 @@ relies on it**?
 | Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
 | Learned probes (ProbeGen + direct-pixel ablation) | Member 2 | 🟡 code written + tested (2026-11-15), not run on the zoo |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
-| CelebA real-shortcut zoo: frozen ResNet-50 / ViT-B/16 / CLIP B/32 + lr/svm/mlp heads, fine-tuned ResNet-50 subset, meta-classifiers (`src/shortcut_probe/celeba/`, `scripts/celeba/`, `slurm/celeba/`) | Member 1 | 🟡 code written + tested on synthetic data (2026-11-19), not run on Ada |
+| CelebA real-shortcut zoo: frozen ResNet-50 / ViT-B/16 / CLIP B/32 + lr/svm/mlp heads, fine-tuned ResNet-50 subset, meta-classifiers (`src/shortcut_probe/celeba/`, `scripts/celeba/`, `slurm/celeba/`) | Member 1 | ✅ done on Ada 2026-11-20: 9,216 models, test seeds 16–19 scored once (mapping 0.99, reliance Spearman 0.91–0.98; `results/celeba/meta/`) |
 | Report | both | ⬜ |
 
 ## Open decisions
@@ -550,6 +550,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-20** — CelebA run end to end on Ada: pilot (94032), ρ grid {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0,
+  heads 8,640 (94123), fine-tuned ResNet-50 576 on GPU (94124), meta + locked test (94125). Results in
+  `results/celeba/`, analysis in progress.md. CelebA test seeds 16–19 are spent.
 - **2026-11-19** — CelebA real-shortcut zoo (target Smiling, 4 candidate attributes × 2 directions):
   `src/shortcut_probe/celeba/`, `scripts/celeba/`, `configs/celeba.yaml`, `slurm/celeba/` (setup, 6 stage
   jobs, `submit_all.sh` + `all.sbatch` master chain), `tests/test_celeba.py` (16 tests); rng keys 70–74.

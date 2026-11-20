@@ -23,7 +23,7 @@ _Last updated: 2026-10-17_
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
 | Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
 | CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
-| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | 🟡 set up on Ada (2026-11-20); pilot chain queued (jobs 94030–94032) |
+| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | ✅ done 2026-11-20: 9,216 models (jobs 94030–94032, 94123–94125); test seeds 16–19 scored once — mapping 0.99, reliance Spearman 0.91–0.98 |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -634,6 +634,12 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-11-17 01:57 | 86436 | Learned probes, whole node: configs/learned_runs/neural_only.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-17 03:42 | 86458 | Learned probes, FINAL TEST on seeds 20-23 (41 runs) | done | test seeds 20-23 (scored once) | results/learned/SUMMARY_eval_s20-23.md |
 | 2026-11-19 15:08 | 92739 | Explanations: attribution saliency cue_matrix | done | dev seeds | results/explain/*/summary.md |
+| 2026-11-20 02:24 | 94030 | CelebA prepare | done | - | results/celeba/data/stats.md |
+| 2026-11-20 02:32 | 94031 | CelebA features | done | - | artifacts/celeba/features/ |
+| 2026-11-19 21:48 | 94032 | CelebA pilot | done | - | results/celeba/pilot/summary.md |
+| 2026-11-20 01:10 | 94123 | CelebA head zoo | done | - | results/celeba/heads/summary.md |
+| 2026-11-20 12:29 | 94124 | CelebA fine-tuned zoo | done | - | results/celeba/finetune/summary.md |
+| 2026-11-20 13:12 | 94125 | CelebA meta-classifiers | done | - | results/celeba/meta/test/summary.md |
 
 ## Explanations, Grad-CAM-style (code written 2026-11-19; post-hoc, dev seeds only)
 
@@ -745,13 +751,55 @@ By planted attribute (all kinds): Male 0.033 → 0.417, Eyeglasses 0.034 → 0.4
 Black_Hair 0.019 → 0.205 (ρ 0.7 → 1.0). Agrees with the pilot to ~0.01 per cell (independent seeds 0-19 vs
 100-102), so the grid spreads the labels as planned. Within-cell sd (0.04-0.13) comes mostly from the attribute.
 
-Fine-tuned zoo (job 94124, gnode060, all 4 GPUs OK, started 06:40): first models on CUDA, ≈ 2.4 min per model,
-val acc 0.93 → 0.97, reliance 0.02-0.26 → ≈ 6 h for 576 models; meta (94125) runs after it.
+### CelebA fine-tuned zoo (job 94124, gnode060, 5 h 49 min, 576/576, 0 errors, 2026-11-20)
+
+All 4 GPUs passed the start-up check; every shard trained on CUDA (the CPU guard in `train_zoo.py` never fired).
+`resnet50_ft` (± sd; `results/celeba/finetune/summary.md`):
+
+| ρ | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| reliance | 0.031 ± 0.025 | 0.154 ± 0.079 | 0.224 ± 0.091 | 0.285 ± 0.096 | 0.311 ± 0.097 | 0.338 ± 0.095 |
+| acc_b | 0.841 | 0.757 | 0.707 | 0.661 | 0.641 | 0.621 |
+| worst group | 0.725 | 0.519 | 0.403 | 0.312 | 0.279 | 0.245 |
+
+Fine-tuning ends in the same reliance range as the frozen heads (0.26-0.35 at ρ 1.0); the grid spreads it evenly.
+
+### CelebA detector — locked test seeds 16-19 scored once (job 94125, gnode060, 42 min, 2026-11-20)
+
+9,216 models → descriptors; 6,080 dev (seeds 0-15) / 1,600 test models, all 10 kinds. Hyperparameters tuned on
+dev by leave-one-seed-out on tier 0 + logp (MNIST protocol; `results/celeba/meta/chosen_hparams.json`), refitted
+on all dev models, scored once. **CelebA test seeds 16-19 are now spent.** `results/celeba/meta/test/summary.md`:
+
+| probes | head | mapping (logp) | mapping (entropy) | reliance ρ_s (logp) | reliance ρ_s (entropy) | within-ρ (logp) | R² (logp) |
+|---|---|---|---|---|---|---|---|
+| tier0 | lr | 0.991 | 0.958 | 0.912 | 0.914 | 0.777 | 0.775 |
+| tier0 | mlp | 0.992 | 0.962 | 0.968 | 0.963 | 0.876 | 0.945 |
+| tier0 | rf | 0.986 | 0.963 | 0.978 | 0.960 | 0.878 | 0.953 |
+| tier0 | mtl | 0.991 | 0.968 | 0.951 | 0.962 | 0.848 | 0.916 |
+| tier1 | mtl | 0.995 | 0.963 | 0.977 | 0.954 | 0.871 | 0.964 |
+| tier2 | mlp | 0.994 | 0.963 | 0.980 | 0.957 | 0.898 | 0.966 |
+
+Baselines: mapping chance 0.125 (8 mappings); ρ-only oracle reliance Spearman 0.786.
+
+Interpretation:
+- **Mapping (which attribute, which direction) is nearly solved** from tier-0 probes: 0.986-0.992 for every head,
+  0.94-1.00 per model kind (weakest: `resnet50_lr`, 0.94-0.98). Much easier than MNIST colour (0.81-0.86): the
+  probes are real CelebA images that carry the attributes, so the planted attribute shows up directly.
+- **The entropy control is strong here** (mapping 0.96-0.975, reliance 0.90-0.96), unlike MNIST colour. Likely
+  reason (inference): Smiling is visible in the probes, so confidence on probes whose attribute agrees or
+  disagrees with the smile already reveals attribute and direction. logp still wins on mapping by ~0.02-0.03 for
+  every head and tier, and on reliance for the nonlinear heads (rf/mlp ~+0.01-0.02; LR is a tie). No CIs yet.
+- **Reliance** is predicted well beyond ρ: Spearman 0.95-0.98 (nonlinear heads) vs 0.786 for a ρ-only oracle,
+  and 0.85-0.90 within a single ρ. Higher tiers add little (tier 0 rf 0.978 ≈ tier 2 mlp 0.980).
+- **Fine-tuned ResNet-50** models are detected as well as frozen-feature heads (mapping 0.98-1.00, reliance
+  0.95-0.99), although no meta-classifier stage ever looked inside the fine-tuned weights.
+- `centred` + LR collapses for reliance (0.47-0.51): the ridge α = 1000 was tuned on logp and is far too strong
+  for centred features. A consequence of the fixed tuning protocol, not a property of the descriptor.
 
 Open / next:
 1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
-2. `STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh`; choose the ρ grid from
-   `results/celeba/pilot/summary.md` (provisional {0.6, 0.75, 0.9, 0.95, 0.98} + 1.0).
-3. ✅ (2026-11-20 03:23: jobs 94123 heads → 94124 finetune → 94125 meta) `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh` — the meta job scores the CelebA
-   test seeds once (`SCORE_TEST=0` to stop before that).
+2. ✅ Pilot + ρ grid {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0.
+3. ✅ Heads (94123), fine-tune (94124), meta + locked test (94125).
+4. Optional (post-hoc on spent test seeds unless re-tuned on dev): bootstrap CIs from `predictions.csv`
+   (as `final_report.py` for MNIST); per-attribute breakdown; slides.
 

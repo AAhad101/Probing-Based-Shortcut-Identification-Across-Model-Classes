@@ -158,14 +158,21 @@ Code style
 - **CelebA (2026-11-20):** CelebA downloaded + set up on Ada (`artifacts/celeba`, weights in `artifacts/torch`,
   `artifacts/hf/open_clip`); `n_val` 900. Pilot chain submitted (jobs 94030 prepare → 94031 features → 94032
   pilot, 1,944/1,944, 45 min). ρ grid chosen 2026-11-20 by the MNIST evenness rule: {0.7, 0.9, 0.95, 0.98, 0.99}
-  + 1.0 (`scripts/celeba/choose_rho_grid.py`). Submitted 03:23: 94123 heads (running), 94124 finetune (waits:
-  QoS 40 CPUs/user), 94125 meta (after both; scores CelebA test seeds 16-19 once).
+  + 1.0 (`scripts/celeba/choose_rho_grid.py`). **Done**: 94123 heads (8,640), 94124 finetune (576, all on GPU),
+  94125 meta → `results/celeba/meta/` (test mapping 0.99, reliance Spearman 0.91–0.98). **CelebA test seeds
+  16–19 are spent**: any later CelebA probe/head/grid change is post-hoc.
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-20 · mac → Ada (ssh)** — CelebA chain finished: fine-tune 94124 (gnode060, 5 h 49 min, 576/576,
+  0 errors, CUDA on all 4 shards), meta 94125 (42 min) scored the CelebA test seeds once. Tier-0 mapping
+  0.986-0.992 (chance 0.125), reliance Spearman 0.91-0.98 (ρ-only oracle 0.786); entropy control strong here
+  (0.96 mapping), logp ahead by ~0.02-0.03. Analysis in progress.md; results copied to `results/celeba/` on the
+  Mac. Job 94126 `predict_test` belongs to the user's `rahul/` work, not this project: never touch it.
+  Next (optional, user's call): bootstrap CIs from `results/celeba/meta/test/predictions.csv`, slides.
 - **2026-11-20 · mac → Ada (ssh)** — CelebA on Ada: official files downloaded with gdown (into `.venv`) to
   `artifacts/celeba`; `setup_celeba.sh` OK (resnet50 / vit_b16 / CLIP weights, 16 tests). Fixes: `n_val` 1000 → 900
   (+Eyeglasses val cell at ρ 1.0 has 490 images), MLP head weights fp16, open_clip cache → `HF_HOME/open_clip`
