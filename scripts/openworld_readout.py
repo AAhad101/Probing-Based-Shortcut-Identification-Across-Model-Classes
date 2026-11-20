@@ -12,7 +12,10 @@ head:   for each probe tier, a classifier shared by all classes gets only class 
         open-world by leave-one-mapping-out x seed-grouped folds: the held-out mapping's 5 (class, cue)
         pairs never occur in training (the 4 mappings are mutually deranged). Closed-world reference: the
         same folds without removing the mapping. Logistic regression (C tuned by inner seed-grouped CV
-        inside the training fold) and a random forest (300 trees, fixed).
+        inside the training fold), a random forest (300 trees, fixed) and the detector's 1-hidden-layer
+        MLP classifier (detector/mlp_classifier.py grid, tuned the same way). No regressor: the target is a
+        cue id per class; reliance stays per model (the main detector). Rows already in head/models.csv
+        for heads not refitted now are kept, so `head --heads mlp` adds the MLP without refitting lr/rf.
 Main rho grid (1.0 excluded), dev seeds only (detector descriptors as built by detect.py).
 Outputs: results/openworld/readout/{matrix,head}/summary.md (+ csv).
 """
@@ -32,6 +35,7 @@ from sklearn.preprocessing import StandardScaler
 
 from shortcut_probe.data.build import DatasetBuilder
 from shortcut_probe.data.config import PROJECT_ROOT
+from shortcut_probe.detector import mlp_classifier
 from shortcut_probe.openworld.readout import assign_cues, class_rows, column_argmax, mapping_from_cues
 from shortcut_probe.probes import group_kinds, load_descriptors, load_groups
 from shortcut_probe.zoo.zoo import DEV_SEEDS, EXTRA_RHOS
@@ -102,6 +106,8 @@ def make_head(name: str, inner_cv):
         return GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1.0, 10.0]}, cv=inner_cv, n_jobs=1)
     if name == "rf":
         return RandomForestClassifier(n_estimators=300, min_samples_leaf=2, n_jobs=1, random_state=0)
+    if name == "mlp":  # the detector's mapping MLP (1 hidden layer) and its grid, tuned on the inner folds
+        return mlp_classifier.build(seed=0, cv=inner_cv, n_jobs=1)
     raise ValueError(name)
 
 
@@ -167,6 +173,14 @@ def step_head(args) -> None:
                           f"{np.mean([r['class_acc'] for r in results[-n:]]):.3f}", flush=True)
     out = OUT / "head"
     out.mkdir(parents=True, exist_ok=True)
+    if (out / "models.csv").exists():  # keep earlier rows for heads / families not refitted now
+        done = {(r["family"], r["probes"], r["head"]) for r in results}
+        old = [r for r in csv.DictReader(open(out / "models.csv"))
+               if (r["family"], r["probes"], r["head"]) not in done]
+        for r in old:
+            for c in ("rho", "class_acc", "perm_acc", "all5", "mapping"):
+                r[c] = float(r[c])
+        results = old + results
     with open(out / "models.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(results[0]))
         w.writeheader()
@@ -213,7 +227,7 @@ def main() -> None:
     p.add_argument("steps", nargs="+", choices=["matrix", "head", "head_summary"])
     p.add_argument("--families", nargs="*", default=["colour", "lsb"])
     p.add_argument("--groups", nargs="*", default=["tier0", "tier1", "tier2"])
-    p.add_argument("--heads", nargs="*", default=["lr", "rf"], choices=["lr", "rf"])
+    p.add_argument("--heads", nargs="*", default=["lr", "rf", "mlp"], choices=["lr", "rf", "mlp"])
     p.add_argument("--variant", default="logp", choices=["logp", "centred"])
     p.add_argument("--cache", default=str(PROJECT_ROOT / "artifacts" / "detector"))
     p.add_argument("--k", type=int, default=64)

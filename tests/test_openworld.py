@@ -170,3 +170,29 @@ def test_bad_arguments():
         invert(ColourModel(), "colour", C, InvertConfig(mode="stamp"))          # no digits
     with pytest.raises(ValueError):
         build_source(InvertConfig(source="bogus"), C, None)
+
+
+# ------------------------------------------------------------------ class visualisation as a mapping predictor
+
+def test_class_vis_recovers_the_colour_mapping():
+    from shortcut_probe.openworld.class_vis import VisConfig, vis_similarity, visualise_classes
+    imgs, _ = digits(C)
+    starts = np.repeat(imgs[..., None], 3, -1)                     # grey: no chroma to start with
+    out = visualise_classes(ColourModel().eval(), starts, C, VisConfig(steps=60, lr=0.05, l2=0.01))
+    assert out["images"].shape == (C, C, 28, 28, 3) and out["p_uint8"].shape == (C, C)
+    assert out["p_uint8"].min() > 0.5 and out["change"].min() > 0
+    sim = vis_similarity(out, "colour", PALETTE, None)
+    assert sim.shape == (C, C) and (column_argmax(sim) == MAPPING).all()
+
+
+def test_class_vis_robust_and_lsb_run():
+    from shortcut_probe.openworld.class_vis import VisConfig, vis_similarity, visualise_classes
+    rng = np.random.default_rng(5)
+    patterns = rng.integers(0, 2, size=(C, 28, 28, 3)).astype(np.uint8)
+    imgs, _ = digits(2)
+    starts = np.repeat(imgs[..., None], 3, -1)
+    out = visualise_classes(LSBModel(patterns).eval(), starts, C, VisConfig(steps=12, robust=True, tv=0.003))
+    sim = vis_similarity(out, "lsb", PALETTE, patterns)
+    assert sim.shape == (C, C) and ((sim >= 0) & (sim <= 1)).all()
+    with pytest.raises(ValueError):
+        vis_similarity(out, "bogus", PALETTE, patterns)
