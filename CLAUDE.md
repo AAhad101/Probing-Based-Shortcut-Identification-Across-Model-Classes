@@ -175,7 +175,9 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   head: leave-one-mapping-out per-class head), `slurm/openworld.sbatch`; rng key 80; 185 tests pass. All
   post-hoc, MNIST dev seeds only. Matrix readout (local): colour per-class 0.90, LSB 0.48. CelebA post-hoc
   analyses (commit 1814491) also pending submission on Ada; `ood` zoo part = convnext_t heads, seeds 16-19,
-  held out of every detector fit.
+  held out of every detector fit. Submitted on Ada: 94888 convnext features → 94889 ood heads → 94890 ood analysis;
+  94891 CelebA analysis (default steps); 94892 open-world (MNIST). Next: fetch `results/celeba/analysis/`,
+  `results/openworld/`, analyse, update progress.md.
 - **2026-11-20 · mac → Ada (ssh)** — CelebA chain finished: fine-tune 94124 (gnode060, 5 h 49 min, 576/576,
   0 errors, CUDA on all 4 shards), meta 94125 (42 min) scored the CelebA test seeds once. Tier-0 mapping
   0.986-0.992 (chance 0.125), reliance Spearman 0.91-0.98 (ρ-only oracle 0.786); entropy control strong here
