@@ -2,6 +2,7 @@
 
     .venv/bin/python scripts/openworld_readout.py matrix          # zero training, from the saved cue->class matrices
     .venv/bin/python scripts/openworld_readout.py head            # class-equivariant per-class head (needs descriptors)
+    .venv/bin/python scripts/openworld_readout.py head_summary    # rewrite head/summary.md from head/models.csv
 
 matrix: reads results/explain/cue_matrix/matrices_<family>.npz (tier-2 cue_only probes; explain_cue_matrix.py)
         and names, for every class, the cue whose cue-only images it is most often given (column argmax),
@@ -46,9 +47,11 @@ def fmt(v) -> str:
 def table(rows: list[dict], cols: list[tuple[str, str]], group_by=("kind",)) -> list[str]:
     lines = ["| " + " | ".join(group_by) + " | models | " + " | ".join(c[1] for c in cols) + " |",
              "|" + "---|" * (len(group_by) + 1 + len(cols))]
-    keys = sorted({tuple(r[g] for g in group_by) for r in rows}, key=lambda k: tuple(
-        KINDS.index(v) if v in KINDS else (99 if v == "all" else str(v)) for v in k))
-    for key in keys + [tuple("all" for _ in group_by)]:
+    def order(v):  # model kinds in KINDS order, "all" last, anything else alphabetically
+        return (KINDS.index(v), "") if v in KINDS else ((999, "") if v == "all" else (100, str(v)))
+    keys = sorted({tuple(r[g] for g in group_by) for r in rows}, key=lambda k: tuple(order(v) for v in k))
+    total = [tuple("all" for _ in group_by)] if len(group_by) == 1 else []  # pooled row only for one grouping
+    for key in keys + total:
         rs = [r for r in rows if all(key[i] == "all" or r[g] == key[i] for i, g in enumerate(group_by))]
         if rs:
             lines.append("| " + " | ".join(map(str, key)) + f" | {len(rs)} | " +
@@ -116,13 +119,7 @@ def step_head(args) -> None:
     mappings = np.asarray(builder.mappings)
     C, Q = builder.cfg.num_classes, builder.cfg.num_cues
     groups = load_groups("tiers")["groups"]
-    lines = ["# Open-world per-class cue head on fixed probes — dev seeds (post-hoc)", "",
-             "Rows are (model, class) pairs; features = class c's column of the descriptor only (log p(c | probe) on the "
-             "group's fixed probes; the class index is never a feature), target = the cue that drives class c. "
-             f"**open**: leave-one-mapping-out × {args.seed_folds} seed-grouped folds — the held-out mapping's (class, cue) "
-             "pairs never occur in training. **closed**: same seed folds, every mapping in training. per-class chance "
-             "0.20; perm. = best one-cue-per-class assignment of the predicted probabilities; mapping = best of the 4 zoo "
-             "mappings from the same probabilities (closed-world decoding). Main ρ grid, dev seeds 0-15.", ""]
+    lines = head_intro(args)
     results = []
     for family in args.families:
         cache = Path(args.cache) / f"descriptors_{family}_k{args.k}_s0.npz"
@@ -174,21 +171,46 @@ def step_head(args) -> None:
         w = csv.DictWriter(f, fieldnames=list(results[0]))
         w.writeheader()
         w.writerows(results)
+    (out / "config.json").write_text(json.dumps(vars(args), indent=1))
+    write_head_summary(results, args, lines)
+
+
+def head_intro(args) -> list[str]:
+    return ["# Open-world per-class cue head on fixed probes — dev seeds (post-hoc)", "",
+            "Rows are (model, class) pairs; features = class c's column of the descriptor only (log p(c | probe) on the "
+            "group's fixed probes; the class index is never a feature), target = the cue that drives class c. "
+            f"**open**: leave-one-mapping-out × {args.seed_folds} seed-grouped folds — the held-out mapping's (class, cue) "
+            "pairs never occur in training. **closed**: same seed folds, every mapping in training. per-class chance "
+            "0.20; perm. = best one-cue-per-class assignment of the predicted probabilities; mapping = best of the 4 zoo "
+            "mappings from the same probabilities (closed-world decoding). Main ρ grid, dev seeds 0-15.", ""]
+
+
+def step_head_summary(args) -> None:
+    """Rewrite head/summary.md from head/models.csv (no refit)."""
+    rows = list(csv.DictReader(open(OUT / "head" / "models.csv")))
+    for r in rows:
+        for c in ("rho", "class_acc", "perm_acc", "all5", "mapping"):
+            r[c] = float(r[c])
+    write_head_summary(rows, args, head_intro(args))
+
+
+def write_head_summary(results: list[dict], args, lines: list[str]) -> None:
+    out = OUT / "head"
+    families = [f for f in args.families if any(r["family"] == f for r in results)]
     cols = [("class_acc", "per-class"), ("perm_acc", "perm."), ("all5", "all 5"), ("mapping", "mapping")]
-    for family in args.families:
+    for family in families:
         lines += [f"## {family}", ""]
         fr = [r for r in results if r["family"] == family]
         lines += table([{**r, "kind": "all"} for r in fr], cols, group_by=("probes", "head", "setting")) + [""]
         lines += ["By model kind (open):", ""]
         lines += table([r for r in fr if r["setting"] == "open"], cols, group_by=("probes", "head", "kind")) + [""]
     (out / "summary.md").write_text("\n".join(lines) + "\n")
-    (out / "config.json").write_text(json.dumps(vars(args), indent=1))
     print("\n".join(lines))
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("steps", nargs="+", choices=["matrix", "head"])
+    p.add_argument("steps", nargs="+", choices=["matrix", "head", "head_summary"])
     p.add_argument("--families", nargs="*", default=["colour", "lsb"])
     p.add_argument("--groups", nargs="*", default=["tier0", "tier1", "tier2"])
     p.add_argument("--heads", nargs="*", default=["lr", "rf"], choices=["lr", "rf"])
@@ -199,7 +221,7 @@ def main() -> None:
     p.add_argument("--jobs", type=int, default=-1)
     args = p.parse_args()
     for s in args.steps:
-        {"matrix": step_matrix, "head": step_head}[s](args)
+        {"matrix": step_matrix, "head": step_head, "head_summary": step_head_summary}[s](args)
 
 
 if __name__ == "__main__":
