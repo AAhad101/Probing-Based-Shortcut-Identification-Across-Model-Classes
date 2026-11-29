@@ -418,6 +418,10 @@ Stage jobs: `prepare` (stats, feasibility, probes) → `features` → `pilot` an
 (finished models skipped); `meta` refuses to score the test seeds twice (`FORCE=1`).
 By hand: `scripts/celeba/{prepare,extract_features,train_zoo,summarise_zoo,meta}.py`.
 
+Learned probes (post-hoc): `sbatch --exclude=gnode066,gnode069,gnode076 slurm/celeba/learn_probes.sbatch` runs
+`configs/learned_runs/celeba.txt` (4 runs, one per GPU, ~1.5 h): train on head-zoo seeds 0-11, stop on 12-15, score
+16-19 against the fixed probes → `results/celeba/learned/<run>/eval_test/`; probe arrays in `artifacts/celeba/learned/`.
+
 ## Learned probes
 
 Probe images trained jointly with a multi-task head, through the frozen zoo models
@@ -552,6 +556,11 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-30** — CelebA learned probes (post-hoc, user: no new test seeds): `celeba/learned.py` rebuilds the saved head
+  zoo as torch modules and trains probes through the three frozen backbones (each run once per step);
+  `scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`, runs `configs/learned_runs/celeba.txt`; rng key 75.
+  Ada job 107506: faces + learned change (≤ 48/255) mapping 0.996-1.000 on seeds 16-19 vs 0.98-0.99 for fixed probes;
+  generator from scratch 0.93-0.96. Analysis in progress.md.
 - **2026-11-30** — `presentation/talk.tex` brought up to date (132 pages, 16 sections): anchored probes in the learned-probe
   section; new sections CelebA (8 attribute mappings spelled out, planting, zoo, pilot, test with CIs, errors, ablation,
   audit, hold-out + ConvNeXt), Explaining the zoo (results of class visualisation, attribution, saliency, cue matrices,

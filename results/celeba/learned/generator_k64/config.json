@@ -1,0 +1,52 @@
+{
+ "variant": "generator",
+ "k": 64,
+ "epochs": 40,
+ "batch_models": 64,
+ "lr": 0.0003,
+ "probe_lr": null,
+ "hidden": 128,
+ "weight_decay": 0.01,
+ "lam": 1.0,
+ "quantise": "ste",
+ "patience": 8,
+ "seed": 0,
+ "latent": 32,
+ "width": 128,
+ "anchor_eps": 16.0,
+ "chunk": 16,
+ "train_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "val_seeds": [
+  12,
+  13,
+  14,
+  15
+ ],
+ "n_train": 4320,
+ "n_val": 1440,
+ "limit": 0,
+ "best_epoch": 36,
+ "best": {
+  "epoch": 36,
+  "train_loss": 0.3309290654129452,
+  "mapping_acc": 0.9548611111111112,
+  "reliance_within_rho": 0.7588231298221186,
+  "reliance_spearman": 0.9161301288660078,
+  "score": 0.8568421204666149,
+  "seconds": 123.22798840980977
+ },
+ "minutes": 84.06927721593529
+}

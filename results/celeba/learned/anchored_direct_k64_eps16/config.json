@@ -1,0 +1,52 @@
+{
+ "variant": "anchored_direct",
+ "k": 64,
+ "epochs": 40,
+ "batch_models": 64,
+ "lr": 0.0003,
+ "probe_lr": 0.003,
+ "hidden": 128,
+ "weight_decay": 0.01,
+ "lam": 1.0,
+ "quantise": "ste",
+ "patience": 8,
+ "seed": 0,
+ "latent": 32,
+ "width": 128,
+ "anchor_eps": 16.0,
+ "chunk": 16,
+ "train_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "val_seeds": [
+  12,
+  13,
+  14,
+  15
+ ],
+ "n_train": 4320,
+ "n_val": 1440,
+ "limit": 0,
+ "best_epoch": 2,
+ "best": {
+  "epoch": 2,
+  "train_loss": 0.4973187874864649,
+  "mapping_acc": 0.9965277777777778,
+  "reliance_within_rho": 0.9029234387342582,
+  "reliance_spearman": 0.9784971939886384,
+  "score": 0.9497256082560179,
+  "seconds": 125.68399315606803
+ },
+ "minutes": 24.823123158949116
+}

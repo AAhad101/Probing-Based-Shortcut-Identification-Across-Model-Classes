@@ -11693,3 +11693,443 @@ GPU CHECK: OK
 ```
 
 </details>
+
+## 2026-11-30 02:02 — CelebA learned probes: configs/learned_runs/celeba.txt (job 107477)
+
+- node: gnode085; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: 93c0ad2
+- command: `slurm/celeba/learn_probes.sbatch`
+- finished: 2026-11-30 02:04, 1 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode085, job 107477, Mon Nov 30 02:02:31 AM IST 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-194-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 570.211.01, Default, Disabled, 0 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-e1d029ee-952c-73a0-1a3e-d46f0bd74fe1
+1, 00000000:03:00.0, GPU-0ba43e7b-68e3-edee-77a8-a22f82ac4e85
+2, 00000000:82:00.0, GPU-955b6f11-f5c1-af48-b919-777b06e84cbe
+3, 00000000:83:00.0, GPU-be07cf9b-3f3b-cc8f-3945-37a655156baf
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  570.211.01  Tue Nov 25 16:36:36 UTC 2025
+nvidia_uvm           1748992  8
+nvidia_drm            110592  0
+nvidia_modeset       1540096  1 nvidia_drm
+nvidia              90501120  78 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Oct  1 17:37 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 17:37 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 17:37 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 17:37 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Oct  1 17:37 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 17:37 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Oct  1 17:37 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Oct  1 17:37 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 235, 1 Oct  1 17:37 nvidia-cap1
+cr--r--r-- 1 root root 235, 2 Oct  1 17:37 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M8MDYZDA00/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-15205.0)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (38308.4)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (4215.2)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (56015.3)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 12.8
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (23055.7)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode085
+== 4 run(s) to do on 4 GPU(s)
+== 02:02:49 start generator_k64_limit300 on GPU 0 (log logs/slurm/celeba-learn-107477-generator_k64_limit300.txt)
+== 02:02:49 start anchored_direct_k64_eps16_limit300 on GPU 1 (extra: --anchor-eps 16 --probe-lr 3e-3) (log logs/slurm/celeba-learn-107477-anchored_direct_k64_eps16_limit300.txt)
+== 02:02:49 start anchored_direct_k64_eps48_limit300 on GPU 2 (extra: --anchor-eps 48 --probe-lr 3e-3) (log logs/slurm/celeba-learn-107477-anchored_direct_k64_eps48_limit300.txt)
+== 02:02:49 start anchored_generator_k64_eps32_limit300 on GPU 3 (extra: --anchor-eps 32) (log logs/slurm/celeba-learn-107477-anchored_generator_k64_eps32_limit300.txt)
+== 02:04:19 anchored_generator_k64_eps32_limit300 finished on GPU 3, exit 0
+       loaded 100 head models from /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/zoo (seeds [12, 13, 14, 15])
+       setup 57s: 300 train / 100 val models, backbones ['clip_b32', 'resnet50', 'vit_b16']
+       epoch   0  loss 3.1485  val mapping 0.160  within-rho 0.091  (10s)
+     == trained in 1.2 min, best epoch 0: {'epoch': 0, 'train_loss': 3.1484527238210043, 'mapping_acc': 0.16, 'reliance_within_rho': 0.09123460825977989, 'reliance_spearman': 0.3986678667866786, 'score': 0.12561730412988995, 'seconds': 9.774244515225291}
+== 02:04:19 anchored_direct_k64_eps48_limit300 finished on GPU 2, exit 0
+       loaded 100 head models from /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/zoo (seeds [12, 13, 14, 15])
+       setup 55s: 300 train / 100 val models, backbones ['clip_b32', 'resnet50', 'vit_b16']
+       epoch   0  loss 3.1515  val mapping 0.300  within-rho 0.482  (11s)
+     == trained in 1.2 min, best epoch 0: {'epoch': 0, 'train_loss': 3.1514755853017173, 'mapping_acc': 0.3, 'reliance_within_rho': 0.48225734063128056, 'reliance_spearman': 0.6053765376537652, 'score': 0.39112867031564025, 'seconds': 10.837743798270822}
+== 02:04:19 generator_k64_limit300 finished on GPU 0, exit 0
+       loaded 100 head models from /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/zoo (seeds [12, 13, 14, 15])
+       setup 57s: 300 train / 100 val models, backbones ['clip_b32', 'resnet50', 'vit_b16']
+       epoch   0  loss 3.1293  val mapping 0.080  within-rho 0.223  (10s)
+     == trained in 1.2 min, best epoch 0: {'epoch': 0, 'train_loss': 3.129347896575928, 'mapping_acc': 0.08, 'reliance_within_rho': 0.22338739198612673, 'reliance_spearman': 0.2859165916591659, 'score': 0.15169369599306337, 'seconds': 10.19426471926272}
+== 02:04:19 anchored_direct_k64_eps16_limit300 finished on GPU 1, exit 0
+       loaded 100 head models from /home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/celeba/zoo (seeds [12, 13, 14, 15])
+       setup 57s: 300 train / 100 val models, backbones ['clip_b32', 'resnet50', 'vit_b16']
+       epoch   0  loss 3.1656  val mapping 0.240  within-rho 0.118  (10s)
+     == trained in 1.2 min, best epoch 0: {'epoch': 0, 'train_loss': 3.1655625025431315, 'mapping_acc': 0.24, 'reliance_within_rho': 0.11752983947895779, 'reliance_spearman': 0.3121992199219921, 'score': 0.1787649197394789, 'seconds': 10.072951540350914}
+== all runs done; failed: []
+```
+
+</details>
+
+## 2026-11-29 21:59 — CelebA learned probes: configs/learned_runs/celeba.txt (job 107506)
+
+- node: gnode065; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: 93c0ad2
+- command: `slurm/celeba/learn_probes.sbatch`
+- finished: 2026-11-29 23:30, 91 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode065, job 107506, Sun Nov 29 09:59:38 PM UTC 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-194-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Enabled, 1 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Enabled, 1 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Enabled, 1 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Enabled, 1 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-6d02d399-f5be-6f30-3e4c-e506f55b522e
+1, 00000000:03:00.0, GPU-f19333d0-cb3d-d29f-0a06-949187159985
+2, 00000000:82:00.0, GPU-e3f6528f-44a4-1cc9-f185-3c89b6935c81
+3, 00000000:83:00.0, GPU-bf89e450-7dac-6425-5f66-3ce63f009c27
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026
+nvidia_uvm           1785856  8
+nvidia_drm            110592  0
+nvidia_modeset       1626112  5 nvidia_drm
+nvidia              104128512  97 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Oct  1 05:44 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 05:44 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 05:44 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 05:44 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Oct  1 05:44 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 05:44 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Oct  1 05:44 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Oct  1 05:44 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 236, 1 Oct  1 05:46 nvidia-cap1
+cr--r--r-- 1 root root 236, 2 Oct  1 05:46 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M8MGARP600/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-13007.8)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-16827.6)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (8203.8)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (28087.9)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-28575.5)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode065
+== 4 run(s) to do on 4 GPU(s)
+== 21:59:56 start generator_k64 on GPU 0 (log logs/slurm/celeba-learn-107506-generator_k64.txt)
+== 21:59:56 start anchored_direct_k64_eps16 on GPU 1 (extra: --anchor-eps 16 --probe-lr 3e-3) (log logs/slurm/celeba-learn-107506-anchored_direct_k64_eps16.txt)
+== 21:59:56 start anchored_direct_k64_eps48 on GPU 2 (extra: --anchor-eps 48 --probe-lr 3e-3) (log logs/slurm/celeba-learn-107506-anchored_direct_k64_eps48.txt)
+== 21:59:56 start anchored_generator_k64_eps32 on GPU 3 (extra: --anchor-eps 32) (log logs/slurm/celeba-learn-107506-anchored_generator_k64_eps32.txt)
+== 22:32:56 anchored_direct_k64_eps16 finished on GPU 1, exit 0
+     | learned | 0.981 / 0.972 | 0.994 / 0.979 | 1.000 / 0.991 | 0.994 / 0.953 | 1.000 / 0.968 | 1.000 / 0.976 | 1.000 / 0.970 | 0.988 / 0.975 | 1.000 / 0.986 |
+     | learned_init | 0.994 / 0.970 | 0.988 / 0.976 | 1.000 / 0.991 | 0.950 / 0.933 | 0.988 / 0.967 | 0.994 / 0.980 | 1.000 / 0.966 | 0.988 / 0.974 | 1.000 / 0.985 |
+     | faces | 0.994 / 0.969 | 0.988 / 0.976 | 1.000 / 0.991 | 0.944 / 0.932 | 0.988 / 0.969 | 0.994 / 0.980 | 1.000 / 0.967 | 0.988 / 0.975 | 0.994 / 0.985 |
+     | tier0 | 1.000 / 0.964 | 1.000 / 0.981 | 1.000 / 0.990 | 0.931 / 0.926 | 0.994 / 0.967 | 0.988 / 0.973 | 1.000 / 0.968 | 0.994 / 0.979 | 1.000 / 0.982 |
+== 22:33:56 anchored_direct_k64_eps48 finished on GPU 2, exit 0
+     | learned | 1.000 / 0.973 | 1.000 / 0.982 | 1.000 / 0.993 | 1.000 / 0.965 | 1.000 / 0.979 | 1.000 / 0.981 | 1.000 / 0.966 | 1.000 / 0.976 | 1.000 / 0.990 |
+     | learned_init | 0.994 / 0.970 | 0.988 / 0.976 | 1.000 / 0.991 | 0.950 / 0.933 | 0.988 / 0.967 | 0.994 / 0.980 | 1.000 / 0.966 | 0.988 / 0.974 | 1.000 / 0.985 |
+     | faces | 0.994 / 0.969 | 0.988 / 0.976 | 1.000 / 0.991 | 0.944 / 0.932 | 0.988 / 0.969 | 0.994 / 0.980 | 1.000 / 0.967 | 0.988 / 0.975 | 0.994 / 0.985 |
+     | tier0 | 1.000 / 0.964 | 1.000 / 0.981 | 1.000 / 0.990 | 0.931 / 0.926 | 0.994 / 0.967 | 0.988 / 0.973 | 1.000 / 0.968 | 0.994 / 0.979 | 1.000 / 0.982 |
+== 23:14:27 anchored_generator_k64_eps32 finished on GPU 3, exit 0
+     | learned | 1.000 / 0.970 | 1.000 / 0.983 | 1.000 / 0.991 | 0.988 / 0.961 | 1.000 / 0.978 | 1.000 / 0.984 | 1.000 / 0.979 | 0.988 / 0.980 | 1.000 / 0.988 |
+     | learned_init | 0.975 / 0.945 | 0.994 / 0.977 | 0.994 / 0.992 | 0.944 / 0.939 | 0.988 / 0.969 | 0.994 / 0.978 | 1.000 / 0.959 | 0.981 / 0.977 | 1.000 / 0.986 |
+     | faces | 0.994 / 0.969 | 0.988 / 0.976 | 1.000 / 0.991 | 0.944 / 0.932 | 0.988 / 0.969 | 0.994 / 0.980 | 1.000 / 0.967 | 0.988 / 0.975 | 0.994 / 0.985 |
+     | tier0 | 1.000 / 0.964 | 1.000 / 0.981 | 1.000 / 0.990 | 0.931 / 0.926 | 0.994 / 0.967 | 0.988 / 0.973 | 1.000 / 0.968 | 0.994 / 0.979 | 1.000 / 0.982 |
+== 23:30:57 generator_k64 finished on GPU 0, exit 0
+     | learned | 0.963 / 0.890 | 0.994 / 0.968 | 0.994 / 0.980 | 0.875 / 0.751 | 0.963 / 0.927 | 0.919 / 0.942 | 0.944 / 0.908 | 0.975 / 0.944 | 0.981 / 0.973 |
+     | learned_init | 0.163 / 0.111 | 0.225 / 0.322 | 0.237 / 0.308 | 0.306 / 0.375 | 0.344 / 0.330 | 0.119 / -0.154 | 0.300 / 0.250 | 0.331 / 0.414 | 0.263 / 0.188 |
+     | faces | 0.994 / 0.969 | 0.988 / 0.976 | 1.000 / 0.991 | 0.944 / 0.932 | 0.988 / 0.969 | 0.994 / 0.980 | 1.000 / 0.967 | 0.988 / 0.975 | 0.994 / 0.985 |
+     | tier0 | 1.000 / 0.964 | 1.000 / 0.981 | 1.000 / 0.990 | 0.931 / 0.926 | 0.994 / 0.967 | 0.988 / 0.973 | 1.000 / 0.968 | 0.994 / 0.979 | 1.000 / 0.982 |
+== all runs done; failed: []
+== results/celeba/learned/anchored_direct_k64_eps16/eval_test/summary.md
+# CelebA learned probes `anchored_direct_k64_eps16` — seeds [16, 17, 18, 19] (post-hoc)
+
+Detector heads fitted on 5760 dev head models (seeds 0-15), scored on 1440 models of seeds 16-19 with the CelebA chosen hyperparameters. learned_init = the probes before training; faces / tier0 = fixed probes. Mapping chance 0.125. Run 2026-11-29 22:32.
+
+| probes | variant | head | mapping acc | reliance Spearman | within-ρ |
+|---|---|---|---|---|---|
+| learned | logp | lr | 0.996 | 0.945 | 0.804 |
+| learned | logp | mlp | 0.994 | 0.984 | 0.900 |
+| learned | logp | rf | 0.990 | 0.981 | 0.887 |
+| learned | logp | mtl | 0.995 | 0.981 | 0.900 |
+| learned | entropy | lr | 0.978 | 0.925 | 0.718 |
+| learned | entropy | mlp | 0.982 | 0.967 | 0.847 |
+| learned | entropy | rf | 0.990 | 0.965 | 0.806 |
+| learned | entropy | mtl | 0.981 | 0.963 | 0.817 |
+| learned_init | logp | lr | 0.988 | 0.916 | 0.761 |
+| learned_init | logp | mlp | 0.987 | 0.979 | 0.890 |
+| learned_init | logp | rf | 0.980 | 0.977 | 0.869 |
+| learned_init | logp | mtl | 0.989 | 0.979 | 0.874 |
+| learned_init | entropy | lr | 0.944 | 0.912 | 0.708 |
+| learned_init | entropy | mlp | 0.955 | 0.962 | 0.808 |
+| learned_init | entropy | rf | 0.965 | 0.963 | 0.824 |
+| learned_init | entropy | mtl | 0.953 | 0.958 | 0.798 |
+| faces | logp | lr | 0.988 | 0.916 | 0.761 |
+| faces | logp | mlp | 0.987 | 0.978 | 0.877 |
+| faces | logp | rf | 0.979 | 0.977 | 0.872 |
+| faces | logp | mtl | 0.988 | 0.979 | 0.876 |
+| faces | entropy | lr | 0.944 | 0.912 | 0.708 |
+| faces | entropy | mlp | 0.953 | 0.962 | 0.811 |
+| faces | entropy | rf | 0.966 | 0.963 | 0.823 |
+| faces | entropy | mtl | 0.955 | 0.957 | 0.800 |
+| tier0 | logp | lr | 0.990 | 0.918 | 0.765 |
+| tier0 | logp | mlp | 0.991 | 0.967 | 0.854 |
+| tier0 | logp | rf | 0.987 | 0.978 | 0.870 |
+| tier0 | logp | mtl | 0.990 | 0.977 | 0.883 |
+| tier0 | entropy | lr | 0.954 | 0.919 | 0.732 |
+| tier0 | entropy | mlp | 0.960 | 0.963 | 0.818 |
+| tier0 | entropy | rf | 0.964 | 0.960 | 0.811 |
+| tier0 | entropy | mtl | 0.963 | 0.959 | 0.795 |
+
+## By model kind (logp, mtl head; mapping acc / reliance Spearman)
+== results/celeba/learned/anchored_direct_k64_eps48/eval_test/summary.md
+# CelebA learned probes `anchored_direct_k64_eps48` — seeds [16, 17, 18, 19] (post-hoc)
+
+Detector heads fitted on 5760 dev head models (seeds 0-15), scored on 1440 models of seeds 16-19 with the CelebA chosen hyperparameters. learned_init = the probes before training; faces / tier0 = fixed probes. Mapping chance 0.125. Run 2026-11-29 22:33.
+
+| probes | variant | head | mapping acc | reliance Spearman | within-ρ |
+|---|---|---|---|---|---|
+| learned | logp | lr | 1.000 | 0.945 | 0.802 |
+| learned | logp | mlp | 0.999 | 0.985 | 0.901 |
+| learned | logp | rf | 0.996 | 0.980 | 0.882 |
+| learned | logp | mtl | 1.000 | 0.984 | 0.896 |
+| learned | entropy | lr | 0.976 | 0.929 | 0.732 |
+| learned | entropy | mlp | 0.978 | 0.968 | 0.845 |
+| learned | entropy | rf | 0.981 | 0.967 | 0.823 |
+| learned | entropy | mtl | 0.981 | 0.970 | 0.822 |
+| learned_init | logp | lr | 0.988 | 0.916 | 0.761 |
+| learned_init | logp | mlp | 0.987 | 0.979 | 0.890 |
+| learned_init | logp | rf | 0.980 | 0.977 | 0.869 |
+| learned_init | logp | mtl | 0.989 | 0.979 | 0.874 |
+| learned_init | entropy | lr | 0.944 | 0.912 | 0.708 |
+| learned_init | entropy | mlp | 0.955 | 0.962 | 0.808 |
+| learned_init | entropy | rf | 0.965 | 0.963 | 0.824 |
+| learned_init | entropy | mtl | 0.953 | 0.958 | 0.798 |
+| faces | logp | lr | 0.988 | 0.916 | 0.761 |
+| faces | logp | mlp | 0.987 | 0.978 | 0.877 |
+| faces | logp | rf | 0.979 | 0.977 | 0.872 |
+| faces | logp | mtl | 0.988 | 0.979 | 0.876 |
+| faces | entropy | lr | 0.944 | 0.912 | 0.708 |
+| faces | entropy | mlp | 0.953 | 0.962 | 0.811 |
+| faces | entropy | rf | 0.966 | 0.963 | 0.823 |
+| faces | entropy | mtl | 0.955 | 0.957 | 0.800 |
+| tier0 | logp | lr | 0.990 | 0.918 | 0.765 |
+| tier0 | logp | mlp | 0.991 | 0.967 | 0.854 |
+| tier0 | logp | rf | 0.987 | 0.978 | 0.870 |
+| tier0 | logp | mtl | 0.990 | 0.977 | 0.883 |
+| tier0 | entropy | lr | 0.954 | 0.919 | 0.732 |
+| tier0 | entropy | mlp | 0.960 | 0.963 | 0.818 |
+| tier0 | entropy | rf | 0.964 | 0.960 | 0.811 |
+| tier0 | entropy | mtl | 0.963 | 0.959 | 0.795 |
+
+## By model kind (logp, mtl head; mapping acc / reliance Spearman)
+== results/celeba/learned/anchored_generator_k64_eps32/eval_test/summary.md
+# CelebA learned probes `anchored_generator_k64_eps32` — seeds [16, 17, 18, 19] (post-hoc)
+
+Detector heads fitted on 5760 dev head models (seeds 0-15), scored on 1440 models of seeds 16-19 with the CelebA chosen hyperparameters. learned_init = the probes before training; faces / tier0 = fixed probes. Mapping chance 0.125. Run 2026-11-29 23:14.
+
+| probes | variant | head | mapping acc | reliance Spearman | within-ρ |
+|---|---|---|---|---|---|
+| learned | logp | lr | 0.997 | 0.939 | 0.785 |
+| learned | logp | mlp | 0.995 | 0.985 | 0.893 |
+| learned | logp | rf | 0.990 | 0.982 | 0.884 |
+| learned | logp | mtl | 0.997 | 0.985 | 0.891 |
+| learned | entropy | lr | 0.977 | 0.938 | 0.717 |
+| learned | entropy | mlp | 0.982 | 0.971 | 0.829 |
+| learned | entropy | rf | 0.990 | 0.967 | 0.811 |
+| learned | entropy | mtl | 0.979 | 0.967 | 0.815 |
+| learned_init | logp | lr | 0.985 | 0.904 | 0.747 |
+| learned_init | logp | mlp | 0.982 | 0.977 | 0.848 |
+| learned_init | logp | rf | 0.975 | 0.977 | 0.860 |
+| learned_init | logp | mtl | 0.985 | 0.976 | 0.883 |
+| learned_init | entropy | lr | 0.941 | 0.908 | 0.690 |
+| learned_init | entropy | mlp | 0.944 | 0.962 | 0.795 |
+| learned_init | entropy | rf | 0.960 | 0.963 | 0.805 |
+| learned_init | entropy | mtl | 0.942 | 0.956 | 0.765 |
+| faces | logp | lr | 0.988 | 0.916 | 0.761 |
+| faces | logp | mlp | 0.987 | 0.978 | 0.877 |
+| faces | logp | rf | 0.979 | 0.977 | 0.872 |
+| faces | logp | mtl | 0.988 | 0.979 | 0.876 |
+| faces | entropy | lr | 0.944 | 0.912 | 0.708 |
+| faces | entropy | mlp | 0.953 | 0.962 | 0.811 |
+| faces | entropy | rf | 0.966 | 0.963 | 0.823 |
+| faces | entropy | mtl | 0.955 | 0.957 | 0.800 |
+| tier0 | logp | lr | 0.990 | 0.918 | 0.765 |
+| tier0 | logp | mlp | 0.991 | 0.967 | 0.854 |
+| tier0 | logp | rf | 0.987 | 0.978 | 0.870 |
+| tier0 | logp | mtl | 0.990 | 0.977 | 0.883 |
+| tier0 | entropy | lr | 0.954 | 0.919 | 0.732 |
+| tier0 | entropy | mlp | 0.960 | 0.963 | 0.818 |
+| tier0 | entropy | rf | 0.964 | 0.960 | 0.811 |
+| tier0 | entropy | mtl | 0.963 | 0.959 | 0.795 |
+
+## By model kind (logp, mtl head; mapping acc / reliance Spearman)
+== results/celeba/learned/generator_k64/eval_test/summary.md
+# CelebA learned probes `generator_k64` — seeds [16, 17, 18, 19] (post-hoc)
+
+Detector heads fitted on 5760 dev head models (seeds 0-15), scored on 1440 models of seeds 16-19 with the CelebA chosen hyperparameters. learned_init = the probes before training; faces / tier0 = fixed probes. Mapping chance 0.125. Run 2026-11-29 23:30.
+
+| probes | variant | head | mapping acc | reliance Spearman | within-ρ |
+|---|---|---|---|---|---|
+| learned | logp | lr | 0.956 | 0.821 | 0.671 |
+| learned | logp | mlp | 0.960 | 0.940 | 0.785 |
+| learned | logp | rf | 0.928 | 0.927 | 0.768 |
+| learned | logp | mtl | 0.956 | 0.936 | 0.802 |
+| learned | entropy | lr | 0.822 | 0.694 | 0.500 |
+| learned | entropy | mlp | 0.872 | 0.877 | 0.680 |
+| learned | entropy | rf | 0.892 | 0.877 | 0.733 |
+| learned | entropy | mtl | 0.882 | 0.861 | 0.659 |
+| learned_init | logp | lr | 0.306 | 0.130 | 0.219 |
+| learned_init | logp | mlp | 0.311 | 0.198 | 0.250 |
+| learned_init | logp | rf | 0.322 | 0.306 | 0.284 |
+| learned_init | logp | mtl | 0.254 | 0.292 | 0.326 |
+| learned_init | entropy | lr | 0.279 | 0.134 | 0.227 |
+| learned_init | entropy | mlp | 0.343 | 0.265 | 0.329 |
+| learned_init | entropy | rf | 0.299 | 0.288 | 0.284 |
+| learned_init | entropy | mtl | 0.258 | 0.297 | 0.338 |
+| faces | logp | lr | 0.988 | 0.916 | 0.761 |
+| faces | logp | mlp | 0.987 | 0.978 | 0.877 |
+| faces | logp | rf | 0.979 | 0.977 | 0.872 |
+| faces | logp | mtl | 0.988 | 0.979 | 0.876 |
+| faces | entropy | lr | 0.944 | 0.912 | 0.708 |
+| faces | entropy | mlp | 0.953 | 0.962 | 0.811 |
+| faces | entropy | rf | 0.966 | 0.963 | 0.823 |
+| faces | entropy | mtl | 0.955 | 0.957 | 0.800 |
+| tier0 | logp | lr | 0.990 | 0.918 | 0.765 |
+| tier0 | logp | mlp | 0.991 | 0.967 | 0.854 |
+| tier0 | logp | rf | 0.987 | 0.978 | 0.870 |
+| tier0 | logp | mtl | 0.990 | 0.977 | 0.883 |
+| tier0 | entropy | lr | 0.954 | 0.919 | 0.732 |
+| tier0 | entropy | mlp | 0.960 | 0.963 | 0.818 |
+| tier0 | entropy | rf | 0.964 | 0.960 | 0.811 |
+| tier0 | entropy | mtl | 0.963 | 0.959 | 0.795 |
+
+## By model kind (logp, mtl head; mapping acc / reliance Spearman)
+```
+
+</details>

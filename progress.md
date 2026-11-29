@@ -24,7 +24,7 @@ _Last updated: 2026-10-17_
 | Learned probes (generator + direct ablation) | ✅ done (test seeds 20-23 scored, spent); post-hoc anchored probes (2026-11-29) fix the LSB-SVM blind spot: SVM mapping 0.24 → 1.00 on val seeds |
 | CIFAR-10 zoo + meta-classifier + learned probes (Cloud Run) | ✅ 2,880 models; test 16-19 and learned-probe test 20-23 scored once |
 | Explanations (attribution, saliency, cue matrix; class-visualisation demo) | ✅ MNIST (job 92739) + CIFAR (cifar-q5sjj), post-hoc |
-| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | ✅ done 2026-11-20: 9,216 models (jobs 94030–94032, 94123–94125); test seeds 16–19 scored once — mapping 0.99, reliance Spearman 0.91–0.98 |
+| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | ✅ done 2026-11-20: 9,216 models (jobs 94030–94032, 94123–94125); test seeds 16–19 scored once — mapping 0.99, reliance Spearman 0.91–0.98; post-hoc learned probes (job 107506): faces + learned change 0.996–1.000 mapping |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -919,4 +919,51 @@ Interpretation:
   sets. MNIST test seeds 20-23 are spent; scoring there would be a clean, post-hoc check.
 
 
+## CelebA learned probes (job 107506, gnode065, 1 h 31 min, 2026-11-30; post-hoc, scored on spent seeds 16-19)
+
+User (2026-11-30): no new CelebA test seeds; train on dev seeds, score on 16-19. Code: `celeba/learned.py`,
+`scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`, runs `configs/learned_runs/celeba.txt`; rng key 75.
+Timing pilot 107477 (1 epoch, 300 models, 2 min): ~2 s per step through all 3 backbones on a 2080 Ti.
+
+How: the saved head models (lr / svm / mlp on frozen ResNet-50, ViT-B/16, CLIP features) are rebuilt as torch modules
+(match the saved probe outputs to 2e-3). One step: 64 probes go through each backbone once, the 64 sampled heads give
+the descriptors, the joint multi-task head's loss is back-propagated to the features, then through each backbone (chunks
+of 16 probes) into the probes. Train on the head zoo's seeds 0-11 (4,320 models, main ρ grid), stop on dev seeds 12-15
+(1,440; patience 8, at most 40 epochs). Fine-tuned ResNet-50s are not included (their weights were never kept).
+Evaluation as the CelebA meta job: exported uint8 probes embedded with fp16 autocast and fed to every saved head
+(numpy); the 4 detector heads with the CelebA chosen hyperparameters are fitted on dev seeds 0-15 (5,760 head models)
+and score seeds 16-19 (1,440). Same comparison set as the fixed probes, so the numbers are directly comparable.
+Anchors of the anchored variants = the 64 fixed tier-0 `faces` probes.
+
+Seeds 16-19, full descriptor (logp), range over the 4 detector heads (lr / mlp / rf / mtl):
+
+| probes (64 each unless noted) | best epoch | mapping (chance 0.125) | reliance Spearman | within-ρ |
+|---|---|---|---|---|
+| faces + learned pixels, ≤ 16/255 | 2 | 0.990-0.996 | 0.945-0.984 | 0.80-0.90 |
+| faces + learned pixels, ≤ 48/255 | 2 | **0.996-1.000** | 0.945-0.985 | 0.80-0.90 |
+| faces + generator change, ≤ 32/255 | 22 | 0.990-0.997 | 0.939-0.985 | 0.79-0.89 |
+| generator from scratch | 36 | 0.928-0.960 | 0.821-0.940 | 0.67-0.80 |
+| fixed `faces` (= start of the anchored runs) | – | 0.979-0.988 | 0.916-0.979 | 0.76-0.88 |
+| fixed tier 0 (4 types, 256 probes) | – | 0.987-0.991 | 0.918-0.978 | 0.77-0.88 |
+| generator before training | – | 0.25-0.32 | 0.13-0.31 | 0.22-0.33 |
+
+How far the anchored probes moved (out of 255): mean |change| 0.55 / 1.47 / 3.57, max 6 / 13 / 26 for ε 16 / 48 /
+32-generator, so none used its full budget; the change is invisible at ×4 (probe sheets `results/celeba/learned/*/probes.png`).
+Generator probes are low-contrast near-flat colour fields (pixel range 56-202).
+
+Interpretation:
+- **Anchored learned probes are the best CelebA probe set so far**, but the margin is small because fixed faces already
+  reach 0.98-0.99 mapping. ε 48: mapping 0.996-1.000 vs 0.979-0.988 for the same faces unchanged, with 64 probes instead of
+  tier 0's 256. Reliance gains are clearest for the linear detector (0.945 vs 0.916) and ≈ +0.005 for the others.
+- The useful change is tiny (≤ 13/255 for direct pixels) and is found within 3 epochs: the faces already sit where the
+  models disagree, and a small nudge sharpens how each model's smile score depends on the planted attribute.
+- **The generator from scratch learns a lot** (mapping 0.25-0.32 → 0.93-0.96) but stays below real faces, as on MNIST
+  colour before anchoring: flat colour fields cannot show glasses, fringes or gender. Real-image anchors matter.
+- The entropy control on the learned anchored probes is 0.977-0.990 mapping, 0.938-0.971 reliance (vs logp 0.990-0.997 /
+  0.939-0.985): the full descriptor still wins, mostly on mapping and within-ρ reliance.
+- Caveats: seeds 16-19 were already spent on the fixed probes (job 94125) and dev seeds 12-15 chose the epoch, so this is
+  a post-hoc comparison; no CIs yet; head zoo only (no fine-tuned models).
+
 | 2026-11-29 23:41 | 107368 | Learned probes, whole node: configs/learned_runs/anchored.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
+| 2026-11-30 02:04 | 107477 | CelebA learned probes: configs/learned_runs/celeba.txt | done | test seeds 16-19 (post-hoc) | results/celeba/learned/*/eval_test/summary.md |
+| 2026-11-29 23:30 | 107506 | CelebA learned probes: configs/learned_runs/celeba.txt | done | test seeds 16-19 (post-hoc) | results/celeba/learned/*/eval_test/summary.md |

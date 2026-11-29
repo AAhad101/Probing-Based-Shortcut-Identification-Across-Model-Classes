@@ -160,13 +160,21 @@ Code style
   pilot, 1,944/1,944, 45 min). ρ grid chosen 2026-11-20 by the MNIST evenness rule: {0.7, 0.9, 0.95, 0.98, 0.99}
   + 1.0 (`scripts/celeba/choose_rho_grid.py`). **Done**: 94123 heads (8,640), 94124 finetune (576, all on GPU),
   94125 meta → `results/celeba/meta/` (test mapping 0.99, reliance Spearman 0.91–0.98). **CelebA test seeds
-  16–19 are spent**: any later CelebA probe/head/grid change is post-hoc.
+  16–19 are spent**: any later CelebA probe/head/grid change is post-hoc. Learned probes (post-hoc, job 107506) in
+  `results/celeba/learned/`.
 
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-30 · mac → Ada** — CelebA learned probes (user: train on dev seeds, score on the spent seeds 16-19, no new
+  test seeds): `celeba/learned.py` (TorchHead = saved lr/svm/mlp heads as torch, FaceGenerator / AnchoredFaces at 224,
+  one backbone pass per step), `scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`,
+  `configs/learned_runs/celeba.txt`; rng key 75; 199 tests pass. Train head-zoo seeds 0-11, stop on 12-15. Jobs 107477
+  (pilot) + 107506 (1 h 31 min, 4/4 OK): anchored on faces ≤ 48/255 → mapping 0.996-1.000 (fixed 0.98-0.99), generator
+  from scratch 0.93-0.96. Analysis in progress.md. Also: CIFAR artifacts copied from the GCS bucket to the user's
+  `artifacts/` (cifar_zoo 2,880, cifar_zoo_test2 960, cifar_pilot, cifar_detector).
 - **2026-11-30 · mac** — `talk.tex` updated to 132 pages / 16 sections (user: everything not yet in the deck, CelebA
   with its mappings, Grad-CAM-style work): anchored-probe slides (section 11), sections 13 CelebA, 14 Explaining the zoo
   (now results, not proposals), 15 Open world, 16 Challenges (+ CelebA rows) and a one-table summary. New figures via
