@@ -11542,3 +11542,146 @@ all-5 0.67 / closed mapping 0.99; LSB 0.48 / 0.51 / 0.07 / 0.72). `uv run pytest
 seeds 0 1, ρ 0.95 0.99 0.998, variants plain + robust). 240 models (colour lr/svm skipped: not differentiable).
 Output `results/openworld/class_vis/` (summary.md, models.csv, examples_*.png). Main numbers: colour mapping 0.86 plain /
 0.96 robust; LSB 0.91 plain / 0.47 robust. (A local run started earlier was stopped at the user's request: Ada only.)
+
+## 2026-11-29 23:18 — Learned probes, whole node: configs/learned_runs/anchored.txt (job 107368)
+
+- node: gnode078; GPUs: 0,1,2,3; CPUs: 38
+- GPU model: 4 NVIDIA GeForce RTX 2080 Ti
+- git commit: 292f7ba
+- command: `slurm/learn_probes_node.sbatch`
+- finished: 2026-11-29 23:41, 22 min, exit status 0
+
+<details><summary>full output</summary>
+
+```
+== GPU diagnostics: gnode078, job 107368, Sun Nov 29 11:18:59 PM IST 2026
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=unset GPU_DEVICE_ORDINAL=unset
+-- system: Ubuntu 22.04.5 LTS, kernel 5.15.0-194-generic, glibc 2.35, slurm 26.05.3
+-- nvidia-smi
+index, name, driver_version, compute_mode, persistence_mode, memory.used [MiB], memory.total [MiB]
+0, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Disabled, 0 MiB, 11264 MiB
+1, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Disabled, 0 MiB, 11264 MiB
+2, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Disabled, 0 MiB, 11264 MiB
+3, NVIDIA GeForce RTX 2080 Ti, 580.178.04, Default, Disabled, 0 MiB, 11264 MiB
+0, 00000000:02:00.0, GPU-d9e6fdf6-3a90-32c8-db28-fa9a034505a1
+1, 00000000:03:00.0, GPU-9f1f1941-7ce0-d3d3-a4c6-dd3c6adb8f54
+2, 00000000:82:00.0, GPU-27a34b63-44a4-b974-e203-134a8d66249d
+3, 00000000:83:00.0, GPU-80b01bc3-a9ca-7e17-892d-1265180c41af
+gpu_uuid, pid, used_gpu_memory [MiB]
+-- driver
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026
+nvidia_uvm           1789952  8
+nvidia_drm            110592  0
+nvidia_modeset       1626112  1 nvidia_drm
+nvidia              104128512  80 nvidia_uvm,nvidia_modeset
+-- device files
+crw-rw-rw- 1 root root 195,   0 Oct  1 11:14 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Oct  1 11:14 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Oct  1 11:14 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Oct  1 11:14 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Oct  1 11:14 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Oct  1 11:14 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Oct  1 11:14 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Oct  1 11:14 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 235, 1 Oct  1 11:14 nvidia-cap1
+cr--r--r-- 1 root root 235, 2 Oct  1 11:14 nvidia-cap2
+-- limits (address-space / memory limits can break CUDA init)
+ulimit -v (virtual memory): unlimited   ulimit -l (locked): unlimited   ulimit -n: 131072
+-- cgroup
+0::/system.slice/slurmstepd.scope/s3Z9M8M6TDFR00/step_batch/user/task_0
+-- environment
+CUDA_VISIBLE_DEVICES=0,1,2,3
+TORCH_HOME=/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/torch
+OMP_NUM_THREADS=2
+-- python / torch
+CUDA_VISIBLE_DEVICES=0,1,2,3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 4 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:02:00.0
+  CUDA device 1 = PCI 0000:03:00.0
+  CUDA device 2 = PCI 0000:82:00.0
+  CUDA device 3 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 4 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5), NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-40518.5)
+GPU CHECK: OK
+== end of GPU diagnostics (status 0)
+(whole-job check status 0 -- the per-GPU tests below decide which GPUs are used)
+== GPU test: CUDA_VISIBLE_DEVICES=0
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:02:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (5571.6)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=1
+CUDA_VISIBLE_DEVICES=1 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:03:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-20689.3)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=2
+CUDA_VISIBLE_DEVICES=2 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:82:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (53357.7)
+GPU CHECK: OK
+== GPU test: CUDA_VISIBLE_DEVICES=3
+CUDA_VISIBLE_DEVICES=3 SLURM_JOB_GPUS=0,1,2,3
+open() test: nvidia-modeset=ok nvidia-uvm=ok nvidia-uvm-tools=ok nvidia0=ok nvidia1=ok nvidia2=ok nvidia3=ok nvidiactl=ok
+cuInit(0) = 0 (CUDA_SUCCESS)
+driver API: 1 device(s), CUDA driver version 13.0
+  CUDA device 0 = PCI 0000:83:00.0
+torch 2.5.1+cu118 built for CUDA 11.8
+torch sees 1 device(s): NVIDIA GeForce RTX 2080 Ti (7, 5)
+matmul on cuda ok (-22095.2)
+GPU CHECK: OK
+== working GPUs: [0 1 2 3] of [0 1 2 3] on gnode078
+== 4 run(s) to do on 4 GPU(s)
+== 23:19:20 start lsb_anchored_direct_k64_eps2 on GPU 0 -> results/learned/lsb_anchored_direct_k64_eps2 (extra: --anchor-eps 2 --probe-lr 1e-2) (log logs/slurm/learn-107368-lsb_anchored_direct_k64_eps2.txt)
+== 23:19:20 start lsb_anchored_generator_k64_eps2 on GPU 1 -> results/learned/lsb_anchored_generator_k64_eps2 (extra: --anchor-eps 2) (log logs/slurm/learn-107368-lsb_anchored_generator_k64_eps2.txt)
+== 23:19:20 start lsb_anchored_direct_k64_eps8digit on GPU 2 -> results/learned/lsb_anchored_direct_k64_eps8digit (extra: --anchor-eps 8 --anchor-mask digit --probe-lr 1e-2) (log logs/slurm/learn-107368-lsb_anchored_direct_k64_eps8digit.txt)
+== 23:19:20 start lsb_anchored_generator_k64_eps8digit on GPU 3 -> results/learned/lsb_anchored_generator_k64_eps8digit (extra: --anchor-eps 8 --anchor-mask digit) (log logs/slurm/learn-107368-lsb_anchored_generator_k64_eps8digit.txt)
+== 23:39:00 lsb_anchored_generator_k64_eps8digit finished on GPU 3, exit 0
+   last lines of logs/slurm/learn-107368-lsb_anchored_generator_k64_eps8digit.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_anchored_generator_k64_eps8digit/eval_s16-19
+== 23:39:00 lsb_anchored_direct_k64_eps8digit finished on GPU 2, exit 0
+   last lines of logs/slurm/learn-107368-lsb_anchored_direct_k64_eps8digit.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_anchored_direct_k64_eps8digit/eval_s16-19
+== 23:39:00 lsb_anchored_direct_k64_eps2 finished on GPU 0, exit 0
+   last lines of logs/slurm/learn-107368-lsb_anchored_direct_k64_eps2.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_anchored_direct_k64_eps2/eval_s16-19
+== 23:41:00 lsb_anchored_generator_k64_eps2 finished on GPU 1, exit 0
+   last lines of logs/slurm/learn-107368-lsb_anchored_generator_k64_eps2.txt:
+     | random_mnist_noisy | rf | 0.938 / 0.920 | 1.000 / 0.783 | 1.000 / 0.869 | 1.000 / 0.623 | 0.988 / 0.941 |
+     | random_mnist_noisy | mtl | 0.975 / 0.920 | 1.000 / 0.848 | 1.000 / 0.831 | 1.000 / 0.486 | 1.000 / 0.919 |
+     
+     written to results/learned/lsb_anchored_generator_k64_eps2/eval_s16-19
+== all runs done; failed: []
+```
+
+</details>

@@ -21,7 +21,7 @@ _Last updated: 2026-10-17_
 | Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
 | Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
-| Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
+| Learned probes (generator + direct ablation) | ✅ done (test seeds 20-23 scored, spent); post-hoc anchored probes (2026-11-29) fix the LSB-SVM blind spot: SVM mapping 0.24 → 1.00 on val seeds |
 | CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
 | CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | ✅ done 2026-11-20: 9,216 models (jobs 94030–94032, 94123–94125); test seeds 16–19 scored once — mapping 0.99, reliance Spearman 0.91–0.98 |
 | Report | ⬜ |
@@ -863,3 +863,46 @@ Interpretation:
 - ResNet stays weakest (it barely uses colour and ignores LSB), consistent with every earlier experiment.
 - Needs gradients, so colour lr/svm (HOG) are not covered: white-box comparison, not a replacement for the black-box
   probe method.
+## Anchored learned probes for the LSB-SVM blind spot (job 107368, gnode078, 22 min, 2026-11-29; post-hoc, val seeds 16-19)
+
+Why the old learned probes were blind on the LSB SVMs (measured on the Mac): the SVM is an RBF kernel on StandardScaler-ed
+raw pixels. Border pixels have a tiny scale, so any probe that is not digit-like (noise, generator output) lands so far
+away that every kernel value is exactly 0: constant output, zero gradient, nothing to learn from. Real digits keep the
+largest kernel at 0.7-0.9; they survive changes of ≤ 2/255 everywhere or 16/255 on the digit only.
+
+Fix (user's suggestion, start from a class image): `anchored_direct` / `anchored_generator`. Each of the 64 probes =
+a real grey validation digit (balanced over classes, rng key 81) + eps·tanh(r)·mask, r = per-pixel parameters
+(probe lr 1e-2) or the linear generator. Otherwise the main protocol: train seeds 0-15, stop on 16-19, heads on 0-15,
+scored on 16-19 (400 models). Runs `configs/learned_runs/anchored.txt`; probe sheet `results/learned/probes_lsb_anchored.png`.
+
+Mapping accuracy (chance 0.25), logp, mean over the 4 heads (SVM: min-max over heads):
+
+| probes | cnn | mlp | resnet | lr | svm | all |
+|---|---|---|---|---|---|---|
+| old learned, generator | 0.99 | 1.00 | 1.00 | 1.00 | 0.24 [0.24-0.25] | 0.85 |
+| old learned, direct | 0.95 | 1.00 | 1.00 | 1.00 | 0.23 [0.19-0.25] | 0.84 |
+| random_mix (fixed) | 0.93 | 1.00 | 0.99 | 1.00 | 0.93 [0.86-0.99] | 0.97 |
+| random_noise | 0.90 | 1.00 | 0.85 | 1.00 | 0.23 [0.17-0.25] | 0.80 |
+| **anchored direct, ε 2, anywhere** | 1.00 | 1.00 | 1.00 | 1.00 | **1.00** [1.00-1.00] | **1.00** |
+| **anchored generator, ε 2, anywhere** | 1.00 | 1.00 | 1.00 | 1.00 | **1.00** [1.00-1.00] | **1.00** |
+| anchored direct, ε 8, digit only | 0.45 | 0.38 | 1.00 | 0.39 | 0.60 [0.41-0.85] | 0.56 |
+| anchored generator, ε 8, digit only | 0.47 | 0.37 | 1.00 | 0.39 | 0.68 [0.53-0.85] | 0.58 |
+
+Reliance Spearman (same layout): old generator 0.83 all / 0.56 svm; random_mix 0.92 / 0.73; anchored ε 2 direct 0.95 / 0.93,
+generator 0.95 / 0.95; digit-only 0.92 / 0.87-0.88. ResNet reliance stays low for every probe set (0.19-0.38): it barely
+uses the LSB.
+
+Interpretation:
+- The blind spot is gone: with probes anchored on real digits, the SVM mapping goes from chance (0.24) to 1.00 with every
+  head, and the SVM reliance correlation from 0.56 to 0.93-0.95. Every other kind stays at or reaches 1.00, so anchoring
+  costs nothing elsewhere. Overall the anchored ε 2 probes beat the best fixed set (random_mix: 0.97 mapping, 0.92 reliance).
+- Direct pixels and the generator end equal; the generator moves more pixels (59 % vs 25 % changed) but the budget is the
+  same.
+- Digit-only is the wrong mask (inference from the probe sheet): the planted LSB pattern covers the whole image, mostly
+  background, and the cnn/mlp/lr models read it there; probes that cannot write background bits cannot imitate the cue,
+  so those kinds drop to ~0.4. The SVM is only partly rescued.
+- Caveat: validation seeds 16-19 chose the stopping epoch, so learned probes are slightly favoured over the untuned random
+  sets. MNIST test seeds 20-23 are spent; scoring there would be a clean, post-hoc check.
+
+
+| 2026-11-29 23:41 | 107368 | Learned probes, whole node: configs/learned_runs/anchored.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |

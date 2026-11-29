@@ -172,7 +172,9 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   digit (rng key 81) + eps·tanh(r)·mask, `--anchor-eps` (1/255 units), `--anchor-mask all|digit`. Cause measured: noise
   / generator probes give RBF kernel 0 on the scaled raw pixels, so SVM output and gradient are constant; real digits
   keep kernel 0.7-0.9, tolerate ≤ 2/255 everywhere or 16/255 on the digit only. 4 post-hoc LSB runs
-  (`configs/learned_runs/anchored.txt`), eval on val seeds 16-19 only; 192 tests pass. Submitted on Ada (see log.md).
+  (`configs/learned_runs/anchored.txt`), eval on val seeds 16-19 only; 192 tests pass. Done: job 107368 (22 min):
+  ε 2 anywhere → SVM mapping 0.24 → 1.00, all kinds 1.00, reliance 0.95 (random_mix 0.97 / 0.92); digit-only mask fails
+  (LSB cue lives on the background). Analysis in progress.md. Optional next: score on spent seeds 20-23 (post-hoc).
 - **2026-11-20 · mac → Ada** — User: Way 1 (per-class probe readout / head) abandoned; cue synthesis kept as an extension
   of the class-vis demo. `openworld/class_vis.py`, `scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch`; job
   95477 (14 min): colour mapping 0.96 (robust), LSB 0.91 (plain). Results `results/openworld/class_vis/`, analysis in
