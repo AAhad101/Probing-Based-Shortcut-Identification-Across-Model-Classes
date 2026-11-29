@@ -143,3 +143,53 @@ def test_compare_probe_sets_scores_every_model_kind(zoo, builder):
                                                            ("random_mix", "logp"), ("random_mix", "entropy")]
     assert len(meta["id"]) == 6 and rows[0]["result"]["n_features"] == 50 and rows[1]["result"]["n_features"] == 10
     assert set(rows[0]["result"]["mapping"]["acc_by_kind"]) == {"cnn", "mlp", "lr"}
+
+
+# ------------------------------------------------------------------ anchored probes (real digit + bounded residual)
+
+def _anchor_base(k=6):
+    rng = np.random.default_rng(7)
+    base = np.zeros((k, 28, 28, 3), np.uint8)
+    base[:, 6:22, 9:19] = rng.integers(100, 256, size=(k, 16, 10, 1))
+    return base
+
+
+@pytest.mark.parametrize("inner", ["direct", "generator"])
+def test_anchored_probes_stay_within_eps_of_the_base(inner):
+    from shortcut_probe.learned.generator import AnchoredProbes
+    base = _anchor_base()
+    src = make_source(f"anchored_{inner}", 6, base=base, eps=4.0, **({"latent": 8, "width": 8} if inner == "generator" else {}))
+    assert isinstance(src, AnchoredProbes)
+    with torch.no_grad():
+        for p in src.parameters():
+            p.add_(torch.randn_like(p) * 5)          # push the residual to its bound
+    x = src()
+    b = torch.as_tensor(base).permute(0, 3, 1, 2).float() / 255.0
+    assert x.shape == (6, 3, 28, 28) and (x - b).abs().max() <= 4.0 / 255 + 1e-6
+    if inner == "direct":
+        assert torch.equal(make_source("anchored_direct", 6, base=base)(), b)   # starts exactly at the digit
+
+
+def test_anchored_digit_mask_keeps_the_background():
+    base = _anchor_base()
+    src = make_source("anchored_direct", 6, base=base, eps=8.0, mask="digit")
+    with torch.no_grad():
+        src.pixels.fill_(3.0)
+    x = src().detach()
+    bg = torch.as_tensor(base.max(-1) == 0)
+    assert (x.permute(0, 2, 3, 1)[bg] == 0).all() and (x.permute(0, 2, 3, 1)[~bg] > 0).all()
+    with pytest.raises(ValueError):
+        make_source("anchored_direct", 5, base=base)       # base must have k images
+
+
+@pytest.mark.parametrize("variant", ["anchored_direct", "anchored_generator"])
+def test_learn_probes_anchored(zoo, variant):
+    train, train_meta, _ = load_models(select_runs(zoo, "lsb", seeds=(0,)))
+    base = _anchor_base()
+    cfg = LearnConfig(variant=variant, k=6, epochs=2, batch_models=3, lr=1e-1, hidden=8, width=8, latent=8,
+                      anchor_eps=4.0)
+    out = learn_probes(train, train_meta, [], {}, cfg, "lsb", log=lambda s: None, anchors=base)
+    assert out["probes"].shape == (6, 28, 28, 3)
+    assert np.abs(out["probes"].astype(int) - base).max() <= 4
+    with pytest.raises(ValueError):
+        learn_probes(train, train_meta, [], {}, cfg, "lsb", log=lambda s: None)     # no anchors

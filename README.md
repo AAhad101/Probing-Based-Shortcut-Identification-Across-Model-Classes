@@ -552,6 +552,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-29** — Anchored learned probes (post-hoc, LSB): each probe starts from a real grey validation digit and
+  learns a bounded change (`anchored_direct` / `anchored_generator`, `--anchor-eps`, `--anchor-mask`), so the RBF SVMs
+  that learned probes were blind to see in-distribution inputs. Runs: `configs/learned_runs/anchored.txt` on Ada.
 - **2026-11-20** — Class visualisation turned into a mapping predictor (job 95477): colour 0.96, LSB 0.91 mapping accuracy
   with no meta-classifier (post-hoc, dev seeds). Per-class probe readout (Way 1) abandoned at the user's request.
 - **2026-11-20** — Open-world output (post-hoc, MNIST dev seeds): name the cue each class relies on

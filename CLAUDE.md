@@ -94,7 +94,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 80 open-world clean digits (`scripts/invert_cues.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 80 open-world clean digits (`scripts/invert_cues.py`), 81 anchor digits for anchored learned probes (`scripts/learn_probes.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -167,6 +167,12 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-29 · mac → Ada** — Anchored learned probes (user: fix the LSB-SVM blind spot by starting from a real
+  digit): variants `anchored_direct` / `anchored_generator` (`learned/generator.py:AnchoredProbes`): probe = grey val
+  digit (rng key 81) + eps·tanh(r)·mask, `--anchor-eps` (1/255 units), `--anchor-mask all|digit`. Cause measured: noise
+  / generator probes give RBF kernel 0 on the scaled raw pixels, so SVM output and gradient are constant; real digits
+  keep kernel 0.7-0.9, tolerate ≤ 2/255 everywhere or 16/255 on the digit only. 4 post-hoc LSB runs
+  (`configs/learned_runs/anchored.txt`), eval on val seeds 16-19 only; 192 tests pass. Submitted on Ada (see log.md).
 - **2026-11-20 · mac → Ada** — User: Way 1 (per-class probe readout / head) abandoned; cue synthesis kept as an extension
   of the class-vis demo. `openworld/class_vis.py`, `scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch`; job
   95477 (14 min): colour mapping 0.96 (robust), LSB 0.91 (plain). Results `results/openworld/class_vis/`, analysis in

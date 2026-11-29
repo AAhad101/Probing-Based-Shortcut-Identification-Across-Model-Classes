@@ -23,8 +23,10 @@ METRICS = (("mapping", "mapping acc", lambda r: r["mapping"]["acc"]),
 
 
 def parse_name(name: str) -> dict:
-    family, variant, k, *tag = name.split("_")
-    return {"family": family, "variant": variant, "k": int(k[1:]), "tag": "_".join(tag) or "main"}
+    parts = name.split("_")
+    i = next(j for j, t in enumerate(parts) if j > 1 and t[0] == "k" and t[1:].isdigit())  # variants may hold "_"
+    return {"family": parts[0], "variant": "_".join(parts[1:i]), "k": int(parts[i][1:]),
+            "tag": "_".join(parts[i + 1:]) or "main"}
 
 
 def load(root: Path, ev: str) -> dict:
