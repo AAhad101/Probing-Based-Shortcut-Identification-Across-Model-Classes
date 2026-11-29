@@ -94,7 +94,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 80 open-world clean digits (`scripts/invert_cues.py`), 81 anchor digits for anchored learned probes (`scripts/learn_probes.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 75 CelebA learned-probe init and model order (`celeba/learned.py`), 80 open-world clean digits (`scripts/invert_cues.py`), 81 anchor digits for anchored learned probes (`scripts/learn_probes.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,

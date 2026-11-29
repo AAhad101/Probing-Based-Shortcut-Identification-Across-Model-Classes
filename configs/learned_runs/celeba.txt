@@ -1,0 +1,8 @@
+# CelebA learned probes (post-hoc, 2026-11-30; user: no new test seeds, score on 16-19).
+# Train on head-zoo dev seeds 0-11, early stop on dev seeds 12-15, then score seeds 16-19 once.
+# Anchors of the anchored variants = the fixed tier-0 `faces` probes. eps in 1/255 units.
+# name variant [extra scripts/celeba/learn_probes.py args]
+generator_k64 generator
+anchored_direct_k64_eps16 anchored_direct --anchor-eps 16 --probe-lr 3e-3
+anchored_direct_k64_eps48 anchored_direct --anchor-eps 48 --probe-lr 3e-3
+anchored_generator_k64_eps32 anchored_generator --anchor-eps 32
