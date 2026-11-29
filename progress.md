@@ -21,8 +21,9 @@ _Last updated: 2026-10-17_
 | Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
 | Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
-| Learned probes (generator + direct ablation) | 🟡 38 runs done, validated on seeds 16-19; test zoo seeds 20-23 + final scoring jobs written (`slurm/zoo_test2.sbatch`, `slurm/eval_test2.sbatch`), not run |
-| CIFAR-10 zoo + meta-classifier (neural targets, Cloud Run RTX PRO 6000) | 🟡 written + tested (mac, 2026-11-16): `SP_DATASET=cifar`, `cloud/run_cifar.sh`, runbook `cloud/CIFAR.md`; not run |
+| Learned probes (generator + direct ablation) | ✅ 41 runs, validated on 16-19, scored once on new test zoo 20-23 (job 86458) |
+| CIFAR-10 zoo + meta-classifier + learned probes (Cloud Run) | ✅ 2,880 models; test 16-19 and learned-probe test 20-23 scored once |
+| Explanations (attribution, saliency, cue matrix; class-visualisation demo) | ✅ MNIST (job 92739) + CIFAR (cifar-q5sjj), post-hoc |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -675,3 +676,16 @@ Mac smoke runs only (MNIST, a few seeds; not results):
 - **Attribution, tier 2:**
   - Colour: `cued` decides the mapping, while `cue_partial` decides reliance for lr/mlp/mtl (drop 0.71-0.83).
   - Tier-1 tables have one probe type, so their shuffle drop is just down to chance. They are not informative.
+
+### Class visualisation demo (mac, 2026-11-19; post-hoc, dev seed 0, mapping 0)
+
+`scripts/class_visualisation.py` → `results/explain/class_vis/`. One MNIST test image (class 0, blue tint) is pushed
+towards each class by gradient ascent through a frozen model.
+- **Plain ascent** (L2 pull to the start): every model reaches p ≈ 1.00 for every class after changing pixels by only
+  about 0.4-2.4 %, mostly on the always-black border. These are adversarial examples, not explanations. On LSB the
+  ResNet needs the biggest change (≈ 2.4 %, ~1,100 LSB flips): it does not use LSB, so it flips through visible noise.
+- **Jitter + blur + TV** (`--robust`): the digit is wiped out, and what remains is a wash or blob in the colour of
+  the target class's cue. That is clearest for MLP ρ 0.998 (blue / red / purple / green / orange) and CNN ρ 0.998
+  (dark washes of the same colours), and it still scores p = 1.00. ResNet ρ 0.95 gives noise without a clear colour.
+- Caveat: the blur also erases thin strokes, so the robust images are closer to "from scratch" visualisations than
+  edits of the start digit.

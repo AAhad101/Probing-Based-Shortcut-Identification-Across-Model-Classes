@@ -147,6 +147,9 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-19 · mac** — Class visualisation demo `scripts/class_visualisation.py` (start from one test image, push
+  to each class; `--robust` = jitter + blur + TV) → `results/explain/class_vis/`. Plain ascent = adversarial
+  examples; robust version shows each class as a wash of its cue colour. Merge of Ada job 92739 resolved.
 - **2026-11-19 · mac** — Grad-CAM-style explanations written (user: code all three, we run them): `explain/`
   (heads → torch, attribution, saliency, cue_matrix), `scripts/explain_{attribution,saliency,cue_matrix}.py`,
   `slurm/explain.sbatch` (PARTS), cloud stage `explain`; rng key 60; 13 new tests. All post-hoc, dev seeds only.

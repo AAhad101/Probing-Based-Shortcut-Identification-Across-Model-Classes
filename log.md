@@ -10736,3 +10736,11 @@ written to results/explain/cue_matrix
 ```
 
 </details>
+
+## 2026-11-19 · mac — class visualisation demo (post-hoc, seed 0, mapping 0)
+
+- `scripts/class_visualisation.py` (colour + LSB; cnn mlp resnet_linear lr; ρ 0.95 / 0.998; 200 steps, L2 0.05; 84 s):
+  all targets reached p ≥ 0.998 (float and uint8). Mean |change| 0.004-0.024. → `class_vis_{colour,lsb}.png`, `class_vis.csv`.
+- `--families colour --kinds cnn mlp resnet_linear --robust --tv 0.02 --l2 0 --lr 0.03 --steps 300 --tag _robust`
+  and the same with `--tv 0.003 --tag _robust_tv0.003`: the digit is wiped out and the models get the target class
+  from a wash of its cue colour.
