@@ -45,6 +45,9 @@ relies on it**?
 | Full zoo, seeds 0–19 (`slurm/zoo_full.sbatch`, 4,800 models) | Member 1 | ✅ 4,800 / 4,800 (jobs 26098 + 26291) |
 | Learned probes (ProbeGen + direct-pixel ablation) | Member 2 | 🟡 code written + tested (2026-11-15), not run on the zoo |
 | Experiments: cross-paradigm, held-out cue family | Member 2 | ⬜ |
+| CelebA real-shortcut zoo: frozen ResNet-50 / ViT-B/16 / CLIP B/32 + lr/svm/mlp heads, fine-tuned ResNet-50 subset, meta-classifiers (`src/shortcut_probe/celeba/`, `scripts/celeba/`, `slurm/celeba/`) | Member 1 | ✅ done on Ada 2026-11-20: 9,216 models, test seeds 16–19 scored once (mapping 0.99, reliance Spearman 0.91–0.98; `results/celeba/meta/`) |
+| CelebA post-hoc analyses (probe ablation, hold-out transfer, direct audit, bootstrap CIs, confusion, unseen ConvNeXt-T backbone; `scripts/celeba/analysis.py`) | Member 1 | 🟡 code done, Ada jobs to submit |
+| Open-world / class visualisation: cue synthesis (`scripts/invert_cues.py`) and class visualisation as a mapping predictor (`scripts/class_vis_mapping.py`); per-class probe readout abandoned (user, 2026-11-20) | Member 1 | ✅ jobs 94985 + 95477 (post-hoc, dev seeds): class-vis mapping 0.96 colour / 0.91 LSB |
 | Report | both | ⬜ |
 
 ## Open decisions
@@ -275,7 +278,7 @@ of date). As checked on 2026-10-16: GPU partition **`u22`** (default; Ubuntu 22.
 gnode001–092, no time limit), CPU-only partition `u22-cpu`; glibc 2.34 on the login node.
 Our association: account `research`, QoS `medium` → at most 4 GPUs / 40 CPUs / 4 running
 jobs per user, 4-day walltime per job. Nodes have 4 GPUs (GTX 1080 Ti or RTX 2080 Ti per
-the guide), 40 CPUs, 128 GB RAM. GPU jobs use `-p u22`; `summarise.sbatch` uses `u22-cpu`.
+the guide), 40 CPUs, 128 GB RAM. GPU jobs use `-p u22`. Account `research` cannot submit to `u22-cpu` (seen 2026-11-20), so CPU-only jobs also go on `u22`, without `--gres`.
 
 ```bash
 # once, on the login node (internet), from the project root:
@@ -376,6 +379,44 @@ Every command is in `cloud/CIFAR.md`.
 ```bash
 SP_DATASET=cifar .venv/bin/python scripts/check_data.py --out artifacts/previews_cifar
 ```
+
+## CelebA zoo (real shortcuts, Ada)
+
+Real images, real spurious attributes, pretrained models. Every model classifies **Smiling**; its
+6,000-image training set (official train partition) plants a correlation of strength ρ between the
+label and one of **Male, Eyeglasses, Bangs, Black_Hair**, in direction + or − → 8 mappings
+(detector chance 1/8). Reliance = acc(TEST-A) − acc(TEST-B) from the four (Smiling, attribute) group
+accuracies on the whole official test split (A weighted at ρ as in training, B balanced; max 0.5);
+worst-group accuracy and the reliance on every other candidate attribute are recorded too.
+Settings: `configs/celeba.yaml`. Code: `src/shortcut_probe/celeba/` (attrs, splits, images,
+backbones, features, heads, finetune, probes, zoo, descriptors). The meta-classifiers are the
+MNIST ones (`detector/`), unchanged.
+
+| Part | Models | What | Where it runs |
+|---|---|---|---|
+| (ρ grid) | – | {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0, chosen from the pilot by the MNIST evenness rule (`scripts/celeba/choose_rho_grid.py`) | – |
+| features | – | one pass over 202,599 images → ResNet-50 (2048-d), ViT-B/16 (768-d), CLIP ViT-B/32 (512-d), fp16 ≈ 1.4 GB | 1 GPU, ~15–30 min |
+| pilot | 1,944 | 9 kinds × 8 mappings × ρ {0.5 … 1.0} (9) × seeds 100–102 | 40 CPUs, ~1 h |
+| heads | 8,640 | 3 backbones × {lr, svm, mlp} × 8 mappings × ρ grid (5) + 1.0 × seeds 0–19 | 40 CPUs, ~1–3 h |
+| finetune | 576 | ResNet-50 all layers × 8 × 6 ρ × seeds 0–7 + 16–19 | 4 GPUs, ~10–12 h |
+| meta | 6,080 dev / 1,600 test models (main grid) | tune lr/mlp/rf/mtl on dev seeds (tier 0, logp), score locked seeds 16–19 once | 40 CPUs, hours |
+
+Probes (64 per type, 224×224 uint8): tier 0 `noise`, `smooth`, `faces`, `faces_noisy` (no
+attribute knowledge); tier 1 `faces_attr` (faces balanced over attribute values); tier 2
+`faces_conflict` (faces whose attribute contradicts their label). Faces come from a 2,000-image
+val-partition pool that no model ever sees.
+
+```bash
+bash slurm/celeba/setup_celeba.sh        # login node, once: open_clip, weights, data check, stats
+sbatch slurm/celeba/all.sbatch           # everything, chained with afterok (= bash slurm/celeba/submit_all.sh)
+STAGES="prepare features pilot" bash slurm/celeba/submit_all.sh   # or: pilot first, check ρ grid ...
+STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh      # ... then the zoo + detectors
+```
+
+Stage jobs: `prepare` (stats, feasibility, probes) → `features` → `pilot` and `heads`;
+`finetune` needs only `prepare`; `meta` waits for `heads` + `finetune`. Every job resumes
+(finished models skipped); `meta` refuses to score the test seeds twice (`FORCE=1`).
+By hand: `scripts/celeba/{prepare,extract_features,train_zoo,summarise_zoo,meta}.py`.
 
 ## Learned probes
 
@@ -511,6 +552,28 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-30** — `presentation/talk.tex` brought up to date (132 pages, 16 sections): anchored probes in the learned-probe
+  section; new sections CelebA (8 attribute mappings spelled out, planting, zoo, pilot, test with CIs, errors, ablation,
+  audit, hold-out + ConvNeXt), Explaining the zoo (results of class visualisation, attribution, saliency, cue matrices,
+  CIFAR), Open world (cue synthesis, class-vis predictor); challenges moved to the end. Figures from
+  `presentation/figures/make_update_figures.py`.
+- **2026-11-29** — Anchored learned probes (post-hoc, LSB): each probe starts from a real grey validation digit and
+  learns a bounded change (`anchored_direct` / `anchored_generator`, `--anchor-eps`, `--anchor-mask`), so the RBF SVMs
+  that learned probes were blind to see in-distribution inputs. Job 107368: SVM mapping 0.24 → 1.00 (ε 2, val seeds).
+- **2026-11-20** — Class visualisation turned into a mapping predictor (job 95477): colour 0.96, LSB 0.91 mapping accuracy
+  with no meta-classifier (post-hoc, dev seeds). Per-class probe readout (Way 1) abandoned at the user's request.
+- **2026-11-20** — Open-world output (post-hoc, MNIST dev seeds): name the cue each class relies on
+  (any of 5^5 answers, or a permutation) instead of one of 4 mappings. Two routes: per-class readout of the
+  fixed probes (zero-training cue matrix; class-equivariant head tested leave-one-mapping-out) and cue
+  synthesis by trigger inversion through the frozen model, using the learned-probe generator as the image
+  prior; the synthesised colour / bit-plane is scored against the candidate cues only afterwards. rng key 80.
+  CelebA post-hoc analyses + `ood` zoo part (ConvNeXt-T heads) added.
+- **2026-11-20** — CelebA run end to end on Ada: pilot (94032), ρ grid {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0,
+  heads 8,640 (94123), fine-tuned ResNet-50 576 on GPU (94124), meta + locked test (94125). Results in
+  `results/celeba/`, analysis in progress.md. CelebA test seeds 16–19 are spent.
+- **2026-11-19** — CelebA real-shortcut zoo (target Smiling, 4 candidate attributes × 2 directions):
+  `src/shortcut_probe/celeba/`, `scripts/celeba/`, `configs/celeba.yaml`, `slurm/celeba/` (setup, 6 stage
+  jobs, `submit_all.sh` + `all.sbatch` master chain), `tests/test_celeba.py` (16 tests); rng keys 70–74.
 - **2026-11-19** — Explanations (post-hoc, dev seeds): `src/shortcut_probe/explain/` and
   `scripts/explain_attribution.py` (which probes / class outputs the heads use: gradient × input + permutation),
   `scripts/explain_saliency.py` (Grad-CAM-style saliency on the learned probes), `scripts/explain_cue_matrix.py`

@@ -21,9 +21,10 @@ _Last updated: 2026-10-17_
 | Full zoo (seeds 0–19, 4,800 models) | ✅ 4,800 / 4,800 (job 26098, 154 min + re-run 26291 for 2 colour SVMs) |
 | Probe types (9, tiers 0–2) + meta-classifiers (lr, mlp, rf, mtl), one file each | ✅ written + tested (mac, 2026-10-28), not run on the zoo |
 | Detector experiments + final evaluation (seeds 16–19) | ✅ done (jobs 45093–45096, 50291, 50767) |
-| Learned probes (generator + direct ablation) | ✅ 41 runs, validated on 16-19, scored once on new test zoo 20-23 (job 86458) |
+| Learned probes (generator + direct ablation) | ✅ done (test seeds 20-23 scored, spent); post-hoc anchored probes (2026-11-29) fix the LSB-SVM blind spot: SVM mapping 0.24 → 1.00 on val seeds |
 | CIFAR-10 zoo + meta-classifier + learned probes (Cloud Run) | ✅ 2,880 models; test 16-19 and learned-probe test 20-23 scored once |
 | Explanations (attribution, saliency, cue matrix; class-visualisation demo) | ✅ MNIST (job 92739) + CIFAR (cifar-q5sjj), post-hoc |
+| CelebA real-shortcut zoo (frozen ResNet-50/ViT/CLIP heads + fine-tuned ResNet-50, meta-classifiers) | ✅ done 2026-11-20: 9,216 models (jobs 94030–94032, 94123–94125); test seeds 16–19 scored once — mapping 0.99, reliance Spearman 0.91–0.98 |
 | Report | ⬜ |
 
 ## Pilot results (Ada, 4× RTX 2080 Ti, job 24432, 2026-10-16)
@@ -634,6 +635,12 @@ Every Ada job appends a row here automatically (newest at the bottom).
 | 2026-11-17 01:57 | 86436 | Learned probes, whole node: configs/learned_runs/neural_only.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |
 | 2026-11-17 03:42 | 86458 | Learned probes, FINAL TEST on seeds 20-23 (41 runs) | done | test seeds 20-23 (scored once) | results/learned/SUMMARY_eval_s20-23.md |
 | 2026-11-19 15:08 | 92739 | Explanations: attribution saliency cue_matrix | done | dev seeds | results/explain/*/summary.md |
+| 2026-11-20 02:24 | 94030 | CelebA prepare | done | - | results/celeba/data/stats.md |
+| 2026-11-20 02:32 | 94031 | CelebA features | done | - | artifacts/celeba/features/ |
+| 2026-11-19 21:48 | 94032 | CelebA pilot | done | - | results/celeba/pilot/summary.md |
+| 2026-11-20 01:10 | 94123 | CelebA head zoo | done | - | results/celeba/heads/summary.md |
+| 2026-11-20 12:29 | 94124 | CelebA fine-tuned zoo | done | - | results/celeba/finetune/summary.md |
+| 2026-11-20 13:12 | 94125 | CelebA meta-classifiers | done | - | results/celeba/meta/test/summary.md |
 
 ## Explanations, Grad-CAM-style (code written 2026-11-19; post-hoc, dev seeds only)
 
@@ -689,3 +696,227 @@ towards each class by gradient ascent through a frozen model.
   (dark washes of the same colours), and it still scores p = 1.00. ResNet ρ 0.95 gives noise without a clear colour.
 - Caveat: the blur also erases thin strokes, so the robust images are closer to "from scratch" visualisations than
   edits of the start digit.
+
+## CelebA real-shortcut zoo (code written 2026-11-19, mac; not run)
+
+Target Smiling; planted attribute ∈ {Male, Eyeglasses, Bangs, Black_Hair} × direction ± = 8 mappings
+(chance 0.125). Reliance = acc A − acc B on the full official test split (max 0.5).
+
+| Part | Count | Detector use |
+|---|---|---|
+| Head zoo: 3 backbones × lr/svm/mlp × 8 mappings × 6 ρ × seeds 0–19 | 8,640 | 5,760 dev + 1,440 test on the main grid |
+| Fine-tuned ResNet-50: 8 × 6 ρ × seeds 0–7, 16–19 | 576 | 320 dev + 160 test |
+| Pilot: 9 kinds × 8 × 9 ρ × seeds 100–102 | 1,944 | never (sets the ρ grid) |
+
+Verified: 167 unit tests; the whole CLI chain (prepare → features → pilot → heads → finetune → meta
+build/dev/tune/score-test, second score refused) and the CPU sbatch files on synthetic CelebA with a
+tiny backbone. Not verified: GPU sbatch files on Ada (syntax only), real CelebA feasibility of every
+(mapping, ρ) cell (prepare.py checks it and stops if one is short), real timings.
+
+Ada setup (2026-11-20): official CelebA (202,599 images) in `artifacts/celeba`, all three backbones load.
+Feasibility at n_val = 1000 failed for +Eyeglasses / val / ρ 1.0 (needs 500 smiling faces with glasses, 490
+exist outside the probe pool) → `n_val` = 900, now every (mapping, split, ρ) cell fits (`results/celeba/data/stats.md`).
+Proxies to keep in mind when reading detector errors: Male ↔ Wearing_Lipstick |φ| 0.79, Heavy_Makeup 0.67, No_Beard
+0.52, so a planted Male correlation also plants these; Eyeglasses, Bangs and Black_Hair have no proxy above 0.25.
+
+### CelebA pilot (job 94032, gnode066, 45 min, 1,944/1,944, 2026-11-20; pilot seeds 100-102)
+
+Mean reliance (max 0.5), all 9 backbone × head kinds pooled by planted attribute:
+
+| attribute | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| Male | 0.000 | 0.008 | 0.031 | 0.076 | 0.162 | 0.235 | 0.312 | 0.356 | 0.411 |
+| Eyeglasses | 0.000 | 0.007 | 0.033 | 0.080 | 0.164 | 0.241 | 0.316 | 0.353 | 0.411 |
+| Bangs | 0.000 | 0.005 | 0.020 | 0.050 | 0.102 | 0.147 | 0.189 | 0.205 | 0.236 |
+| Black_Hair | 0.000 | 0.005 | 0.018 | 0.045 | 0.092 | 0.134 | 0.167 | 0.185 | 0.202 |
+
+What this means:
+1. **Every kind uses the planted attribute**, smoothly in ρ: ≈ 0 at 0.5-0.6, rising from 0.7, per-kind mean
+   0.28-0.35 at ρ = 1.0. No flat kind (unlike ResNet on LSB on MNIST).
+2. **Attributes differ:** Male and Eyeglasses reach ≈ 0.41 at ρ 1.0, Bangs / Black_Hair only ≈ 0.2-0.24 (inference, untested: the
+   hair attributes may be less linearly separable in frozen features). So reliance labels depend on
+   the mapping, and the detector cannot read reliance off ρ alone.
+3. **Backbones:** frozen CLIP heads have the best balanced accuracy at low ρ (≈ 0.90 vs ResNet-50 0.74-0.79,
+   ViT 0.81) and fall the most; SVMs on ViT / CLIP rely the most. ResNet-50 features saturate earliest (0.28).
+4. Worst-group accuracy falls from ≈ 0.7-0.88 to ≈ 0.25-0.33 at ρ 1.0: the shortcuts are real.
+
+**ρ grid (decided 2026-11-20, MNIST rule, user asked for it while away):** every 5-value grid from the tested
+ρ < 1.0 scored by the normalised entropy of the pilot reliance values over 8 bins on [0, 0.348]
+(`results/celeba/pilot/rho_grid.md`, on Ada). Winner **{0.7, 0.9, 0.95, 0.98, 0.99}** (0.965); runners-up
+{0.7, 0.8, 0.95, 0.98, 0.99} 0.963 and {0.8, 0.9, 0.95, 0.98, 0.99} 0.962; ρ = 1.0 stays the extra level.
+
+### CelebA head zoo (job 94123, gnode066, 3 h 21 min, 8,640/8,640, 0 failed, 2026-11-20)
+
+Mean reliance per kind over the chosen grid (± sd over mappings and seeds; `results/celeba/heads/summary.md`):
+
+| kind | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| clip_b32_lr | 0.016 | 0.090 | 0.141 | 0.206 | 0.248 | 0.325 |
+| clip_b32_mlp | 0.016 | 0.091 | 0.143 | 0.214 | 0.262 | 0.331 |
+| clip_b32_svm | 0.023 | 0.138 | 0.219 | 0.296 | 0.326 | 0.353 |
+| resnet50_lr | 0.026 | 0.128 | 0.185 | 0.236 | 0.260 | 0.289 |
+| resnet50_mlp | 0.031 | 0.148 | 0.202 | 0.246 | 0.267 | 0.288 |
+| resnet50_svm | 0.030 | 0.142 | 0.193 | 0.232 | 0.247 | 0.264 |
+| vit_b16_lr | 0.029 | 0.145 | 0.207 | 0.266 | 0.295 | 0.331 |
+| vit_b16_mlp | 0.030 | 0.154 | 0.222 | 0.280 | 0.308 | 0.338 |
+| vit_b16_svm | 0.040 | 0.195 | 0.260 | 0.304 | 0.320 | 0.336 |
+
+By planted attribute (all kinds): Male 0.033 → 0.417, Eyeglasses 0.034 → 0.411, Bangs 0.021 → 0.237,
+Black_Hair 0.019 → 0.205 (ρ 0.7 → 1.0). Agrees with the pilot to ~0.01 per cell (independent seeds 0-19 vs
+100-102), so the grid spreads the labels as planned. Within-cell sd (0.04-0.13) comes mostly from the attribute.
+
+### CelebA fine-tuned zoo (job 94124, gnode060, 5 h 49 min, 576/576, 0 errors, 2026-11-20)
+
+All 4 GPUs passed the start-up check; every shard trained on CUDA (the CPU guard in `train_zoo.py` never fired).
+`resnet50_ft` (± sd; `results/celeba/finetune/summary.md`):
+
+| ρ | 0.7 | 0.9 | 0.95 | 0.98 | 0.99 | 1.0 |
+|---|---|---|---|---|---|---|
+| reliance | 0.031 ± 0.025 | 0.154 ± 0.079 | 0.224 ± 0.091 | 0.285 ± 0.096 | 0.311 ± 0.097 | 0.338 ± 0.095 |
+| acc_b | 0.841 | 0.757 | 0.707 | 0.661 | 0.641 | 0.621 |
+| worst group | 0.725 | 0.519 | 0.403 | 0.312 | 0.279 | 0.245 |
+
+Fine-tuning ends in the same reliance range as the frozen heads (0.26-0.35 at ρ 1.0); the grid spreads it evenly.
+
+### CelebA detector — locked test seeds 16-19 scored once (job 94125, gnode060, 42 min, 2026-11-20)
+
+9,216 models → descriptors; 6,080 dev (seeds 0-15) / 1,600 test models, all 10 kinds. Hyperparameters tuned on
+dev by leave-one-seed-out on tier 0 + logp (MNIST protocol; `results/celeba/meta/chosen_hparams.json`), refitted
+on all dev models, scored once. **CelebA test seeds 16-19 are now spent.** `results/celeba/meta/test/summary.md`:
+
+| probes | head | mapping (logp) | mapping (entropy) | reliance ρ_s (logp) | reliance ρ_s (entropy) | within-ρ (logp) | R² (logp) |
+|---|---|---|---|---|---|---|---|
+| tier0 | lr | 0.991 | 0.958 | 0.912 | 0.914 | 0.777 | 0.775 |
+| tier0 | mlp | 0.992 | 0.962 | 0.968 | 0.963 | 0.876 | 0.945 |
+| tier0 | rf | 0.986 | 0.963 | 0.978 | 0.960 | 0.878 | 0.953 |
+| tier0 | mtl | 0.991 | 0.968 | 0.951 | 0.962 | 0.848 | 0.916 |
+| tier1 | mtl | 0.995 | 0.963 | 0.977 | 0.954 | 0.871 | 0.964 |
+| tier2 | mlp | 0.994 | 0.963 | 0.980 | 0.957 | 0.898 | 0.966 |
+
+Baselines: mapping chance 0.125 (8 mappings); ρ-only oracle reliance Spearman 0.786.
+
+Interpretation:
+- **Mapping (which attribute, which direction) is nearly solved** from tier-0 probes: 0.986-0.992 for every head,
+  0.94-1.00 per model kind (weakest: `resnet50_lr`, 0.94-0.98). Much easier than MNIST colour (0.81-0.86): the
+  probes are real CelebA images that carry the attributes, so the planted attribute shows up directly.
+- **The entropy control is strong here** (mapping 0.96-0.975, reliance 0.90-0.96), unlike MNIST colour. Likely
+  reason (inference): Smiling is visible in the probes, so confidence on probes whose attribute agrees or
+  disagrees with the smile already reveals attribute and direction. logp still wins on mapping by ~0.02-0.03 for
+  every head and tier, and on reliance for the nonlinear heads (rf/mlp ~+0.01-0.02; LR is a tie). No CIs yet.
+- **Reliance** is predicted well beyond ρ: Spearman 0.95-0.98 (nonlinear heads) vs 0.786 for a ρ-only oracle,
+  and 0.85-0.90 within a single ρ. Higher tiers add little (tier 0 rf 0.978 ≈ tier 2 mlp 0.980).
+- **Fine-tuned ResNet-50** models are detected as well as frozen-feature heads (mapping 0.98-1.00, reliance
+  0.95-0.99), although no meta-classifier stage ever looked inside the fine-tuned weights.
+- `centred` + LR collapses for reliance (0.47-0.51): the ridge α = 1000 was tuned on logp and is far too strong
+  for centred features. A consequence of the fixed tuning protocol, not a property of the descriptor.
+
+Open / next:
+1. ✅ CelebA downloaded + `setup_celeba.sh` run on Ada.
+2. ✅ Pilot + ρ grid {0.7, 0.9, 0.95, 0.98, 0.99} + 1.0.
+3. ✅ Heads (94123), fine-tune (94124), meta + locked test (94125).
+4. Optional (post-hoc on spent test seeds unless re-tuned on dev): bootstrap CIs from `predictions.csv`
+   (as `final_report.py` for MNIST); per-attribute breakdown; slides.
+
+
+## Open-world output (code written 2026-11-20, mac; post-hoc, MNIST dev seeds only)
+
+Goal (user): name, for every class, the cue it relies on (any of 5^5 per-class answers, or one of 120
+permutations) instead of choosing one of the 4 training mappings. Leave-one-mapping-out is a true
+open-world test here: the 4 mappings are mutually deranged, so each (class, cue) pair belongs to one mapping.
+
+**Zero-training readout from the cue→class matrices** (`scripts/openworld_readout.py matrix`, tier-2
+cue_only probes, 1,600 models per family, main ρ grid; `results/openworld/readout/matrix/summary.md`):
+
+| family | per-class (chance 0.20) | perm. | all 5 classes right | closed-world mapping |
+|---|---|---|---|---|
+| colour | 0.90 | 0.93 | 0.67 | 0.99 |
+| lsb | 0.48 | 0.51 | 0.07 | 0.72 |
+
+Interpretation: for colour the open-world answer is nearly free: the cue_only images already say which
+class each colour drives, and accuracy climbs with ρ (0.80 at ρ 0.95 → 0.97 at 0.998). For LSB it works
+only for models that read the LSB in a cue-only image without a digit (mlp 0.72, lr 0.62); cnn 0.33 and
+resnet_linear 0.26 are near chance, so the 4-way mapping answer (0.72) hides a lot of guessing. The
+closed-world decoder needs much less evidence than naming each class.
+
+**Cue synthesis (trigger inversion)** (`scripts/invert_cues.py`): for each class, optimise inputs through
+the frozen model so it says that class, using the learned-probe generator (weights frozen, fresh latents)
+as the image prior; read the colour (chroma) or bit-plane off the result and compare it with the 5
+candidate cues afterwards only. Modes: free (tier 0, nothing known) and stamp (tier 1: the cue type is
+known, one pattern per class applied to clean digits). Local smoke run, dev seed 0, ρ 0.998, cnn/mlp:
+colour stamp per-class 0.97 (all 5 right 0.88), colour free 0.65; LSB stamp 1.00 for mlp/lr/svm, LSB free
+0.35. Full run (seeds 0-3, 8 configs) + the leave-one-mapping-out head: `slurm/openworld.sbatch`, not run yet.
+
+## Class visualisation as a mapping predictor (job 95477, 2026-11-20; post-hoc, MNIST dev seeds 0-1)
+
+User decision 2026-11-20: **Way 1 (per-class readout of the fixed probes / per-class head) is abandoned**; cue synthesis is
+kept as an extension of the class-visualisation demo (`scripts/class_visualisation.py`). New: `openworld/class_vis.py`,
+`scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch` → `results/openworld/class_vis/`.
+
+Setup: seeds 0-1 × 4 mappings × ρ {0.95, 0.99, 0.998}, every differentiable model (colour cnn/mlp/resnet 72, LSB +lr/svm
+120). One grey (uncoloured) test digit per class pushed towards each class (200 Adam steps, L2 0.05; robust = + jitter,
+blur, TV 0.003: the demo's settings), cue read off the rounded result, averaged over the 5 starts, decoded.
+
+| family | variant | mapping (chance 0.25) | per-class (0.20) | perm. | all 5 |
+|---|---|---|---|---|---|
+| colour | plain | 0.86 | 0.53 | 0.59 | 0.11 |
+| colour | robust | **0.96** | 0.58 | 0.81 | 0.10 |
+| lsb | plain | **0.91** | 0.74 | 0.83 | 0.56 |
+| lsb | robust | 0.47 | 0.30 | 0.32 | 0.06 |
+
+By kind: colour robust cnn 1.00 / mlp 1.00 / resnet 0.88 mapping; LSB plain mlp, lr, svm 1.00 mapping (per-class 0.97-1.00),
+cnn 1.00 (per-class 0.51), resnet 0.54.
+
+Interpretation:
+- Class visualisation predicts the mapping well with no meta-classifier and no zoo: 0.96 (colour, robust) and 0.91 (LSB,
+  plain). Naming each class's cue on its own is harder (0.53-0.74), so part of the mapping accuracy comes from matching
+  to the 4 known tables.
+- The colour change is a faint tint (mean |change| 0.01 plain, 0.07-0.13 robust); the chroma readout still finds its
+  direction. Robust helps colour (cnn/mlp mapping 1.00).
+- For LSB the robust regularisers destroy the cue (blur mixes pixels, so LSBs become noise): plain is the right setting.
+  Plain ascent flips exactly the bits the model reads: mlp/lr/svm recover all 5 bit-planes.
+- ResNet stays weakest (it barely uses colour and ignores LSB), consistent with every earlier experiment.
+- Needs gradients, so colour lr/svm (HOG) are not covered: white-box comparison, not a replacement for the black-box
+  probe method.
+## Anchored learned probes for the LSB-SVM blind spot (job 107368, gnode078, 22 min, 2026-11-29; post-hoc, val seeds 16-19)
+
+Why the old learned probes were blind on the LSB SVMs (measured on the Mac): the SVM is an RBF kernel on StandardScaler-ed
+raw pixels. Border pixels have a tiny scale, so any probe that is not digit-like (noise, generator output) lands so far
+away that every kernel value is exactly 0: constant output, zero gradient, nothing to learn from. Real digits keep the
+largest kernel at 0.7-0.9; they survive changes of ≤ 2/255 everywhere or 16/255 on the digit only.
+
+Fix (user's suggestion, start from a class image): `anchored_direct` / `anchored_generator`. Each of the 64 probes =
+a real grey validation digit (balanced over classes, rng key 81) + eps·tanh(r)·mask, r = per-pixel parameters
+(probe lr 1e-2) or the linear generator. Otherwise the main protocol: train seeds 0-15, stop on 16-19, heads on 0-15,
+scored on 16-19 (400 models). Runs `configs/learned_runs/anchored.txt`; probe sheet `results/learned/probes_lsb_anchored.png`.
+
+Mapping accuracy (chance 0.25), logp, mean over the 4 heads (SVM: min-max over heads):
+
+| probes | cnn | mlp | resnet | lr | svm | all |
+|---|---|---|---|---|---|---|
+| old learned, generator | 0.99 | 1.00 | 1.00 | 1.00 | 0.24 [0.24-0.25] | 0.85 |
+| old learned, direct | 0.95 | 1.00 | 1.00 | 1.00 | 0.23 [0.19-0.25] | 0.84 |
+| random_mix (fixed) | 0.93 | 1.00 | 0.99 | 1.00 | 0.93 [0.86-0.99] | 0.97 |
+| random_noise | 0.90 | 1.00 | 0.85 | 1.00 | 0.23 [0.17-0.25] | 0.80 |
+| **anchored direct, ε 2, anywhere** | 1.00 | 1.00 | 1.00 | 1.00 | **1.00** [1.00-1.00] | **1.00** |
+| **anchored generator, ε 2, anywhere** | 1.00 | 1.00 | 1.00 | 1.00 | **1.00** [1.00-1.00] | **1.00** |
+| anchored direct, ε 8, digit only | 0.45 | 0.38 | 1.00 | 0.39 | 0.60 [0.41-0.85] | 0.56 |
+| anchored generator, ε 8, digit only | 0.47 | 0.37 | 1.00 | 0.39 | 0.68 [0.53-0.85] | 0.58 |
+
+Reliance Spearman (same layout): old generator 0.83 all / 0.56 svm; random_mix 0.92 / 0.73; anchored ε 2 direct 0.95 / 0.93,
+generator 0.95 / 0.95; digit-only 0.92 / 0.87-0.88. ResNet reliance stays low for every probe set (0.19-0.38): it barely
+uses the LSB.
+
+Interpretation:
+- The blind spot is gone: with probes anchored on real digits, the SVM mapping goes from chance (0.24) to 1.00 with every
+  head, and the SVM reliance correlation from 0.56 to 0.93-0.95. Every other kind stays at or reaches 1.00, so anchoring
+  costs nothing elsewhere. Overall the anchored ε 2 probes beat the best fixed set (random_mix: 0.97 mapping, 0.92 reliance).
+- Direct pixels and the generator end equal; the generator moves more pixels (59 % vs 25 % changed) but the budget is the
+  same.
+- Digit-only is the wrong mask (inference from the probe sheet): the planted LSB pattern covers the whole image, mostly
+  background, and the cnn/mlp/lr models read it there; probes that cannot write background bits cannot imitate the cue,
+  so those kinds drop to ~0.4. The SVM is only partly rescued.
+- Caveat: validation seeds 16-19 chose the stopping epoch, so learned probes are slightly favoured over the untuned random
+  sets. MNIST test seeds 20-23 are spent; scoring there would be a clean, post-hoc check.
+
+
+| 2026-11-29 23:41 | 107368 | Learned probes, whole node: configs/learned_runs/anchored.txt | done | val seeds 16-19 | results/learned/*/eval_s16-19/summary.md |

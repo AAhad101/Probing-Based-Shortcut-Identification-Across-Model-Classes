@@ -1,0 +1,7 @@
+# Anchored learned probes (post-hoc, 2026-11-29): probe = real grey MNIST val digit + bounded learned change,
+# so the raw-pixel RBF SVMs (LSB) keep a non-zero kernel and gradient. LSB only; 2 sources x 2 budgets.
+# family variant k tag [extra learn_probes.py args]
+lsb anchored_direct 64 eps2 --anchor-eps 2 --probe-lr 1e-2
+lsb anchored_generator 64 eps2 --anchor-eps 2
+lsb anchored_direct 64 eps8digit --anchor-eps 8 --anchor-mask digit --probe-lr 1e-2
+lsb anchored_generator 64 eps8digit --anchor-eps 8 --anchor-mask digit

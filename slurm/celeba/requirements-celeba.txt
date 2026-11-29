@@ -1,0 +1,5 @@
+# Extra packages for the CelebA zoo on Ada (on top of slurm/requirements-ada.txt). Installed by
+# slurm/celeba/setup_celeba.sh with torch/torchvision held at the Ada pins (2.5.1 / 0.20.1).
+# open_clip is only needed for the clip_b32 backbone.
+open_clip_torch==2.26.1
+timm==1.0.9

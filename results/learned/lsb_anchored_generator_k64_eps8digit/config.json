@@ -1,0 +1,73 @@
+{
+ "family": "lsb",
+ "zoo": "artifacts/zoo",
+ "train_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "val_seeds": [
+  16,
+  17,
+  18,
+  19
+ ],
+ "kinds": [
+  "cnn",
+  "mlp",
+  "resnet_linear",
+  "lr",
+  "svm"
+ ],
+ "rhos": [
+  0.95,
+  0.98,
+  0.99,
+  0.995,
+  0.998
+ ],
+ "n_train": 1600,
+ "n_val": 400,
+ "best_epoch": 16,
+ "best": {
+  "epoch": 16,
+  "train_loss": 0.8292814862728118,
+  "seconds": 23.025572199374437,
+  "mapping_acc": 0.595,
+  "reliance_within_rho": 0.8351983395277343,
+  "reliance_spearman": 0.9238098948992516,
+  "score": 0.7150991697638671
+ },
+ "device": "cuda",
+ "variant": "anchored_generator",
+ "k": 64,
+ "epochs": 50,
+ "batch_models": 32,
+ "lr": 0.0003,
+ "probe_lr": null,
+ "hidden": 128,
+ "head_layers": 1,
+ "lam": 1.0,
+ "weight_decay": 0.01,
+ "quantise": "ste",
+ "patience": 10,
+ "seed": 0,
+ "latent": 32,
+ "width": 64,
+ "extra_layers": 2,
+ "anchor_eps": 8.0,
+ "anchor_mask": "digit"
+}

@@ -157,3 +157,22 @@ print(f"{root}: {len(specs) - len(missing)} / {len(specs)} models finished for s
 sys.exit(1 if missing else 0)
 PYEOF
 }
+
+# run_logged <log.md title> <progress.md "what"> <where results are> <command...>
+# Runs the command (or a bash function) with output to the job log and $RUNLOG, appends the log.md
+# section and the progress.md row, and returns the command's status.
+run_logged() {
+    local title=$1 what=$2 where=$3
+    shift 3
+    log_start "$title" "$*"
+    set +e
+    {
+        echo "== $(date) on $(hostname)"
+        "$@"
+    } 2>&1 | tee -a "$RUNLOG"
+    local status=${PIPESTATUS[0]}
+    set -e
+    log_end "$status"
+    progress_row "$what" "$([ "$status" -eq 0 ] && echo done || echo "exit $status")" "-" "$where"
+    return "$status"
+}

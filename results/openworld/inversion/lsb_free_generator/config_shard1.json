@@ -1,0 +1,27 @@
+{
+ "mode": "free",
+ "source": "generator",
+ "n_per_class": 8,
+ "n_digits": 32,
+ "steps": 200,
+ "lr": 0.05,
+ "gen_lr": 0.0003,
+ "seed": 0,
+ "family": "lsb",
+ "seeds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "rhos": [
+  0.95,
+  0.98,
+  0.99,
+  0.995,
+  0.998,
+  1.0
+ ],
+ "skipped_non_diff": 0,
+ "n_models": 120
+}

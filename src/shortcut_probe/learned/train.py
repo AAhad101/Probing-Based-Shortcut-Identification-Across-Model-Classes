@@ -55,6 +55,8 @@ class LearnConfig:
     latent: int = 32             # generator only
     width: int = 64
     extra_layers: int = 2
+    anchor_eps: float = 2.0      # anchored_* only: max change from the anchor digit, in 1/255 units
+    anchor_mask: str = "all"     # anchored_* only: "all" pixels or only the "digit" (non-black) pixels
 
 
 def select_runs(root: str | Path, family: str, seeds, kinds=None, rhos=None) -> list[Path]:
@@ -132,15 +134,23 @@ def _score(head: JointHead, d: torch.Tensor, meta: dict, classes: np.ndarray, re
 
 
 def learn_probes(train_models: list[DiffTarget], train_meta: dict, val_models: list[DiffTarget], val_meta: dict,
-                 cfg: LearnConfig, family: str, device="cpu", store_device="cpu", log=print) -> dict:
-    """Train; returns {"probes": uint8 [k, 28, 28, 3] (best epoch), "initial_probes", "history": [...], "best_epoch", "source_state"}."""
+                 cfg: LearnConfig, family: str, device="cpu", store_device="cpu", log=print,
+                 anchors: np.ndarray | None = None) -> dict:
+    """anchors: uint8 [k, 28, 28, 3] real images, required by the anchored_* variants.
+
+    Train; returns {"probes": uint8 [k, 28, 28, 3] (best epoch), "initial_probes", "history": [...], "best_epoch", "source_state"}."""
     if not train_models:
         raise ValueError("no differentiable training models")
     device = torch.device(device)
     rng = derive_rng(cfg.seed, _KEY_LEARNED, _FAMILY_IDS[family], cfg.k)
     torch.manual_seed(int(rng.integers(2 ** 31)))
     gen_kwargs = ({"latent": cfg.latent, "width": cfg.width, "extra_layers": cfg.extra_layers}
-                  if cfg.variant == "generator" else {"latent": cfg.latent} if cfg.variant == "probegen" else {})
+                  if cfg.variant in ("generator", "anchored_generator")
+                  else {"latent": cfg.latent} if cfg.variant == "probegen" else {})
+    if cfg.variant.startswith("anchored_"):
+        if anchors is None:
+            raise ValueError(f"variant {cfg.variant} needs anchor images")
+        gen_kwargs.update(base=anchors, eps=cfg.anchor_eps, mask=cfg.anchor_mask)
     source = make_source(cfg.variant, cfg.k, **gen_kwargs).to(device)
     initial_probes = to_uint8(source())
 
@@ -156,8 +166,9 @@ def learn_probes(train_models: list[DiffTarget], train_meta: dict, val_models: l
         n_out = train_models[0].log_proba(source()).shape[1]
         train_models[0].to(store_device)
     head = JointHead(cfg.k * n_out, cfg.hidden, len(classes), cfg.head_layers).to(device)
-    codes = [p for n, p in source.named_parameters() if n in ("z", "pixels")]
-    shared = [p for n, p in source.named_parameters() if n not in ("z", "pixels")]
+    is_code = lambda n: n.rsplit(".", 1)[-1] in ("z", "pixels")  # noqa: E731  (anchored: gen.z)
+    codes = [p for n, p in source.named_parameters() if is_code(n)]
+    shared = [p for n, p in source.named_parameters() if not is_code(n)]
     opt = torch.optim.Adam([{"params": head.parameters(), "weight_decay": cfg.weight_decay},
                             {"params": shared},
                             {"params": codes, "lr": cfg.probe_lr or cfg.lr}], lr=cfg.lr)

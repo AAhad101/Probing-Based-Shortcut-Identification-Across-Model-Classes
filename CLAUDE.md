@@ -35,7 +35,11 @@ Keep this file short: rules and current state only. History goes in the README c
 | `mac` | MacBook (CPU / Apple MPS), sandboxed Claude Code | code, tests, small runs, docs |
 | `cluster` | IIIT Ada (SLURM 26.05): nodes of 4x GTX 1080 Ti or RTX 2080 Ti, 40 CPUs, 128 GB, Ubuntu 22.04 since the Nov 2026 maintenance (the pinned 18.04-era env still works) | zoo training, pilot runs |
 
-The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
+Storage on Ada: home (`/home2/$USER`, 50 GB, backed up) holds the project. Finished artifacts that no
+job needs go to `/share1/$USER/smai_project_archive/` (login node only, quota 25 GB **and 3,000 files**:
+always one tar per folder, plus `SHA256SUMS`) and a copy to `artifacts/ada_archive/` in the Mac checkout.
+Archived 2026-11-20: `pilot`, `pilot_test`, `zoo_test2` (restore: `tar -xf /share1/$USER/smai_project_archive/<name>.tar -C artifacts`).
+Never touch `/share1/$USER/rahul` (not this project). The project is synced between machines with git. **Never commit `artifacts/`** (MNIST
 cache, model weights, features, previews); it is gitignored. Results that other agents
 need go in a small summary file under `results/` (committed) or in the Handoff log.
 
@@ -57,7 +61,8 @@ uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + preview
   has its own pinned env (`slurm/requirements-ada.txt`, torch 2.5.1+cu118) because
   Ubuntu 18.04 cannot run the lock file's wheels: use `.venv/bin/python` there, **never
   `uv run` / `uv sync`**. Code must keep working with those older versions (torch 2.5,
-  numpy 2.2, sklearn 1.6, skimage 0.25). Partition `u22` (GPU, default) / `u22-cpu`; the
+  numpy 2.2, sklearn 1.6, skimage 0.25). Partition `u22` (GPU, default); `u22-cpu` exists but rejects
+  account `research` (2026-11-20), so CPU-only jobs go on `u22` without `--gres`. The
   guide's `short`/`long` partitions do not exist. Account `research`, QoS `medium`: max 4
   GPUs / 40 CPUs per user, 4-day jobs.
 - ResNet-18 ImageNet weights come from torch hub (`$TORCH_HOME/hub/checkpoints/`). In the
@@ -89,7 +94,7 @@ Data
 - All randomness goes through `utils.seeding.derive_rng(base_seed, *keys)`. Keys in use:
   1 val split, 2 LSB patterns, 3 mappings, 10 cue assignment, 11 cue-only labels,
   20 target hyperparameters, 30 probe sets (sub-key = each type's `rng_id` in
-  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`). Pick
+  `configs/probes.json`: never renumber or reuse one), 40 bootstrap replicates (`final_report.py`), 50 learned-probe init and model order (`learned/train.py`), 60 permutation shuffles (`explain_attribution.py`), CelebA: 70 train/val subsets, 71 head hyperparameters, 72 probes, 73 fine-tune hyperparameters, 74 probe pool; 80 open-world clean digits (`scripts/invert_cues.py`), 81 anchor digits for anchored learned probes (`scripts/learn_probes.py`). Pick
   a new unused key for new purposes and list it here.
 - Seeds: zoo seeds 0-19, pilot seeds 100+. **Zoo seeds 16-19 are the locked detector test set**
   (`zoo.zoo.TEST_SEEDS`): never used to train, tune, compare or choose detectors (probes,
@@ -101,6 +106,14 @@ Data
 - Detector: descriptors are `predict_log_proba` on fixed probes (`probes/`); every target's
   log-probs must be finite (no log(predict_proba)). CV is leave-one-seed-out; detector
   hyperparameters are tuned only inside training folds.
+
+CelebA (`src/shortcut_probe/celeba/`, `configs/celeba.yaml`) — separate pipeline, none of the MNIST
+invariants on image shape / 5 classes apply. Binary target Smiling, mappings = (attribute, ±) over
+the config's `attributes`, `mapping_id = 2*attr_idx + (0 if + else 1)`; changing `target`,
+`attributes`, `seed`, `n_train`, `n_val` or `probe_pool` invalidates the whole CelebA zoo. Images
+uint8 [224, 224, 3] (centre crop + bilinear), backbones normalise internally. Model subsets are
+regenerated from (mapping, rho, seed), never saved. Seeds 16–19 are the locked CelebA test set as
+on MNIST; meta.py `--score-test` runs once. Data, features and the zoo live in `artifacts/celeba/`.
 
 Models (`src/shortcut_probe/targets/`)
 - Every target implements `targets.interface.Target`: `fit(train, val) -> stats`,
@@ -142,11 +155,71 @@ Code style
   scored once) → `results/final/`, analysis in progress.md. The test seeds are now spent:
   any change to probes/heads/grids made after this must be reported as post-hoc.
 
+- **CelebA (2026-11-20):** CelebA downloaded + set up on Ada (`artifacts/celeba`, weights in `artifacts/torch`,
+  `artifacts/hf/open_clip`); `n_val` 900. Pilot chain submitted (jobs 94030 prepare → 94031 features → 94032
+  pilot, 1,944/1,944, 45 min). ρ grid chosen 2026-11-20 by the MNIST evenness rule: {0.7, 0.9, 0.95, 0.98, 0.99}
+  + 1.0 (`scripts/celeba/choose_rho_grid.py`). **Done**: 94123 heads (8,640), 94124 finetune (576, all on GPU),
+  94125 meta → `results/celeba/meta/` (test mapping 0.99, reliance Spearman 0.91–0.98). **CelebA test seeds
+  16–19 are spent**: any later CelebA probe/head/grid change is post-hoc.
+
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-30 · mac** — `talk.tex` updated to 132 pages / 16 sections (user: everything not yet in the deck, CelebA
+  with its mappings, Grad-CAM-style work): anchored-probe slides (section 11), sections 13 CelebA, 14 Explaining the zoo
+  (now results, not proposals), 15 Open world, 16 Challenges (+ CelebA rows) and a one-table summary. New figures via
+  `presentation/figures/make_update_figures.py` (the class-vis demo crop comes from the user's uncommitted
+  `results/explain/class_vis/` in the main checkout). Compiles with tectonic.
+- **2026-11-29 · mac → Ada** — Anchored learned probes (user: fix the LSB-SVM blind spot by starting from a real
+  digit): variants `anchored_direct` / `anchored_generator` (`learned/generator.py:AnchoredProbes`): probe = grey val
+  digit (rng key 81) + eps·tanh(r)·mask, `--anchor-eps` (1/255 units), `--anchor-mask all|digit`. Cause measured: noise
+  / generator probes give RBF kernel 0 on the scaled raw pixels, so SVM output and gradient are constant; real digits
+  keep kernel 0.7-0.9, tolerate ≤ 2/255 everywhere or 16/255 on the digit only. 4 post-hoc LSB runs
+  (`configs/learned_runs/anchored.txt`), eval on val seeds 16-19 only; 192 tests pass. Done: job 107368 (22 min):
+  ε 2 anywhere → SVM mapping 0.24 → 1.00, all kinds 1.00, reliance 0.95 (random_mix 0.97 / 0.92); digit-only mask fails
+  (LSB cue lives on the background). Analysis in progress.md. Optional next: score on spent seeds 20-23 (post-hoc).
+- **2026-11-20 · mac → Ada** — User: Way 1 (per-class probe readout / head) abandoned; cue synthesis kept as an extension
+  of the class-vis demo. `openworld/class_vis.py`, `scripts/class_vis_mapping.py`, `slurm/class_vis_mapping.sbatch`; job
+  95477 (14 min): colour mapping 0.96 (robust), LSB 0.91 (plain). Results `results/openworld/class_vis/`, analysis in
+  progress.md. Also: openworld job 94985 done (inversion results), CelebA analyses 94888-94891 fetched (not yet written
+  up); `run_logged` now in `slurm/env.sh`. Run GPU work on Ada, not on the user's Mac (user, 2026-11-20).
+- **2026-11-20 · mac** — Open-world output written (user: per-class cue instead of 4 mappings, plus cue
+  synthesis with the learned generator): `openworld/` (readout: per-class argmax / Hungarian / closed-world
+  decoding, class-equivariant rows; inversion: free (tier 0) and stamp (tier 1, cue type known) trigger
+  inversion through frozen zoo models, sources generator (frozen weights, fresh z) / generator_free / direct),
+  `scripts/invert_cues.py`, `scripts/openworld_readout.py` (matrix: zero-training from the cue matrices;
+  head: leave-one-mapping-out per-class head), `slurm/openworld.sbatch`; rng key 80; 185 tests pass. All
+  post-hoc, MNIST dev seeds only. Matrix readout (local): colour per-class 0.90, LSB 0.48. CelebA post-hoc
+  analyses (commit 1814491) also pending submission on Ada; `ood` zoo part = convnext_t heads, seeds 16-19,
+  held out of every detector fit. Submitted on Ada: 94888 convnext features → 94889 ood heads → 94890 ood analysis;
+  94891 CelebA analysis (default steps); 94892 open-world (MNIST). Next: fetch `results/celeba/analysis/`,
+  `results/openworld/`, analyse, update progress.md.
+- **2026-11-20 · mac → Ada (ssh)** — CelebA chain finished: fine-tune 94124 (gnode060, 5 h 49 min, 576/576,
+  0 errors, CUDA on all 4 shards), meta 94125 (42 min) scored the CelebA test seeds once. Tier-0 mapping
+  0.986-0.992 (chance 0.125), reliance Spearman 0.91-0.98 (ρ-only oracle 0.786); entropy control strong here
+  (0.96 mapping), logp ahead by ~0.02-0.03. Analysis in progress.md; results copied to `results/celeba/` on the
+  Mac. Job 94126 `predict_test` belongs to the user's `rahul/` work, not this project: never touch it.
+  Next (optional, user's call): bootstrap CIs from `results/celeba/meta/test/predictions.csv`, slides.
+- **2026-11-20 · mac → Ada (ssh)** — CelebA on Ada: official files downloaded with gdown (into `.venv`) to
+  `artifacts/celeba`; `setup_celeba.sh` OK (resnet50 / vit_b16 / CLIP weights, 16 tests). Fixes: `n_val` 1000 → 900
+  (+Eyeglasses val cell at ρ 1.0 has 490 images), MLP head weights fp16, open_clip cache → `HF_HOME/open_clip`
+  (it had written to `~/.cache/clip`; file moved into the project), CPU jobs on `u22` with 38 CPUs (`research`
+  is rejected by `u22-cpu`; 40 CPUs never schedulable). uv cache cleaned (5 GB). Submitted 94030 → 94031 → 94032
+  (Slurm estimate: start 2026-11-22, low fair-share). Next: read `results/celeba/pilot/summary.md`, fix the ρ grid,
+  then `STAGES="heads finetune meta" bash slurm/celeba/submit_all.sh`.
+  Later (03:20): pilot done (94032, 1,944/1,944); grid {0.7, 0.9, 0.95, 0.98, 0.99} by the MNIST rule (user asked
+  for it while asleep); submitted 94123 heads → 94124 finetune → 94125 meta. Fine-tuning has never run on a GPU
+  before: check the first shard logs (`logs/slurm/celeba-ft-94124-shard*.txt`). Archive: `pilot`, `pilot_test`,
+  `zoo_test2` moved to share1 + Mac copy (see Storage note).
+- **2026-11-19 · mac** — CelebA real-shortcut zoo written (user: features, heads, fine-tuned subset,
+  meta-classifiers, sbatch + master): `celeba/` package, `scripts/celeba/`, `configs/celeba.yaml`,
+  `slurm/celeba/` (`setup_celeba.sh`, prepare/features/pilot/heads/finetune/meta `.sbatch`,
+  `submit_all.sh`, `all.sbatch`); rng keys 70–74; 167 tests pass. Full CLI chain + the CPU sbatch files
+  ran on synthetic CelebA (tiny backbone); GPU sbatch files only syntax-checked. Zoo: 8,640 head models
+  + 576 fine-tuned + 1,944 pilot. Next: user downloads CelebA to `artifacts/celeba` on Ada, runs
+  `setup_celeba.sh`, then the pilot (`STAGES="prepare features pilot"`) before fixing the ρ grid.
 - **2026-11-19 · mac** — Class visualisation demo `scripts/class_visualisation.py` (start from one test image, push
   to each class; `--robust` = jitter + blur + TV) → `results/explain/class_vis/`. Plain ascent = adversarial
   examples; robust version shows each class as a wash of its cue colour. Merge of Ada job 92739 resolved.

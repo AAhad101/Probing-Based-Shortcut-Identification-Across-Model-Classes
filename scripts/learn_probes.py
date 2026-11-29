@@ -9,7 +9,10 @@ take part: cnn, mlp, resnet_linear, and for LSB the raw-pixel lr and svm; the HO
 lr / svm are skipped here and scored later (scripts/eval_learned.py).
 
 Variants: generator = ProbeGen's deep linear generator; direct = the pixels are the parameters
-(MNTD / Universal Litmus Patterns style), the ablation.
+(MNTD / Universal Litmus Patterns style), the ablation. anchored_direct / anchored_generator (post-hoc,
+2026-11-29): each probe = a real grey MNIST validation digit (k balanced over the classes, rng key 81)
++ a learned change bounded by --anchor-eps (1/255 units), anywhere or only on the digit
+(--anchor-mask); keeps the raw-pixel RBF SVMs' kernels, outputs and gradients alive.
 
 Writes <out>/{probes.npy (uint8 [k, 28, 28, 3], best validation epoch), probes_init.npy (before
 training), history.json,
@@ -25,9 +28,25 @@ import numpy as np
 import torch
 
 from shortcut_probe.learned import VARIANTS, LearnConfig, learn_probes, load_models, select_runs
-from shortcut_probe.learned.generator import QUANTISE
+from shortcut_probe.data.build import DatasetBuilder
+from shortcut_probe.learned.generator import ANCHOR_MASKS, QUANTISE
+from shortcut_probe.utils.seeding import derive_rng
 from shortcut_probe.utils.device import default_device
 from shortcut_probe.zoo.zoo import DEV_SEEDS, KINDS, TEST_SEEDS, ZOO_RHOS
+
+
+KEY_ANCHORS = 81  # rng key: which validation digits anchor the probes
+
+
+def anchor_images(builder: DatasetBuilder, k: int, seed: int = 0) -> np.ndarray:
+    """k real grey MNIST validation digits (no cue), as balanced over the classes as k allows, uint8 [k, 28, 28, 3]."""
+    base = builder.base_for("val")
+    C = builder.cfg.num_classes
+    rng = derive_rng(seed, KEY_ANCHORS, k)
+    per = -(-k // C)
+    idx = np.concatenate([rng.choice(np.flatnonzero(base.labels == c), size=per, replace=False) for c in range(C)])
+    idx = idx[np.argsort(np.tile(np.arange(per), C), kind="stable")][:k]  # interleave classes, then cut
+    return np.repeat(base.images[idx][..., None], 3, axis=-1)
 
 
 def main() -> None:
@@ -51,6 +70,8 @@ def main() -> None:
     p.add_argument("--lam", type=float, default=1.0)
     p.add_argument("--weight-decay", type=float, default=1e-2)
     p.add_argument("--quantise", default="ste", choices=list(QUANTISE))
+    p.add_argument("--anchor-eps", type=float, default=2.0, help="anchored_*: max change, in 1/255 units")
+    p.add_argument("--anchor-mask", default="all", choices=list(ANCHOR_MASKS), help="anchored_*: where it may change")
     p.add_argument("--patience", type=int, default=10)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--limit", type=int, default=0, help="use only the first N training / validation models (smoke runs)")
@@ -64,7 +85,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     cfg = LearnConfig(variant=args.variant, k=args.k, epochs=args.epochs, batch_models=args.batch_models, lr=args.lr,
                       probe_lr=args.probe_lr, hidden=args.hidden, head_layers=args.head_layers, lam=args.lam, weight_decay=args.weight_decay,
-                      quantise=args.quantise, patience=args.patience, seed=args.seed)
+                      quantise=args.quantise, patience=args.patience, seed=args.seed,
+                      anchor_eps=args.anchor_eps, anchor_mask=args.anchor_mask)
+    anchors = anchor_images(DatasetBuilder(), args.k, args.seed) if args.variant.startswith("anchored_") else None
 
     start = time.perf_counter()
     sets = {}
@@ -81,7 +104,7 @@ def main() -> None:
           flush=True)
 
     res = learn_probes(*sets["train"], *sets["val"], cfg, args.family, device, store,
-                       log=lambda s: print(s, flush=True))
+                       log=lambda s: print(s, flush=True), anchors=anchors)
     np.save(out / "probes.npy", res["probes"])
     np.save(out / "probes_init.npy", res["initial_probes"])
     torch.save(res["source_state"], out / "source.pt")

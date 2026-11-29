@@ -156,13 +156,14 @@
 \small
 \renewcommand{\arraystretch}{1.35}
 \begin{tabular}{@{}l@{\quad}l@{\qquad}l@{\quad}l@{}}
-01 & the problem       & 07 & probes \\
-02 & the pipeline      & 08 & descriptor \\
-03 & cues              & 09 & meta-classifiers \\
-04 & mappings and $\rho$ & 10 & results \\
-05 & the model zoo     & 11 & learned probes \\
-06 & reliance labels   & 12 & CIFAR-10 \\
-   &                   & 13 & challenges \\
+01 & the problem       & 09 & meta-classifiers \\
+02 & the pipeline      & 10 & results \\
+03 & cues              & 11 & learned probes \\
+04 & mappings and $\rho$ & 12 & CIFAR-10 \\
+05 & the model zoo     & 13 & CelebA: real shortcuts \\
+06 & reliance labels   & 14 & explaining the zoo \\
+07 & probes            & 15 & open world \\
+08 & descriptor        & 16 & challenges \\
 \end{tabular}
 \end{tbox}
 \end{column}
@@ -2006,8 +2007,107 @@ SVM & 1.00 & \alert{0.25} \\
 \end{tbox}
 \vskip6pt
 \begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> decision}
-\scriptsize kept as a stated limitation. Random \emph{digit} probes stay near the data and
-reach 0.98--1.00. A fix (real image + small learned change) would now be post-hoc.
+\scriptsize reported as a limitation for the locked test. Random \emph{digit} probes stay near the
+data and reach 0.98--1.00. Fixed afterwards (post-hoc): \alert{start every probe from a real digit}
+(next slides).
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Fixing the blind spot: start from a real digit}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.2cm,text width=2.0cm,inner sep=2pt},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (b) at (0,0) {\textbf{real digit}\\grey MNIST validation\\image (no cue)};
+\node[lay] (r) at (0,-1.9) {\textbf{learned change} $r$\\pixels \emph{or} generator};
+\node[draw=black,circle,line width=0.8pt,inner sep=1pt,font=\small] (plus) at (2.6,-0.95) {$+$};
+\node[lay,line width=1.8pt] (p) at (4.9,-0.95) {\textbf{anchored probe}\\digit $+\ \varepsilon\cdot\tanh(r)$\\$\varepsilon$ = 2 grey levels};
+\node[lay] (t) at (7.6,-0.95) {\textbf{frozen target}\\incl. LSB RBF SVM};
+\node[lay,fill=black,text=white] (h) at (10.3,-0.95) {\textbf{reader}\\mapping + reliance};
+\draw[arr] (b) -| (plus); \draw[arr] (r) -| (plus); \draw[arr] (plus) -- (p);
+\draw[arr] (p) -- (t); \draw[arr] (t) -- (h);
+\draw[pgrad] (h.south) -- ++(0,-1.1) -| node[pos=0.25,below,font=\tiny] {gradient now non-zero: only $r$ is trained, the digit stays fixed} (r.south);
+\end{tikzpicture}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> why the SVM went silent}
+\scriptsize RBF kernel on standardised raw pixels. Border pixels have a tiny spread, so any
+non-digit probe is ``infinitely'' far away: every kernel value is exactly 0, the output is constant,
+the gradient is 0.
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> measured}
+\scriptsize real digit: largest kernel 0.69--0.86\\
+digit + noise sd 0.05: $10^{-14}$\\
+change everywhere: $\le$ 2/255 safe, 8/255 kills it\\
+change on the digit only: safe even at 16/255
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> 4 runs (post-hoc, LSB)}
+\scriptsize pixels or generator $\times$ (2/255 anywhere, or 8/255 on the digit only). 64 probes,
+balanced over classes. Same protocol: train 0--15, stop on 16--19. One Ada node, 22 min.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Anchored probes: the SVM is no longer blind}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\centering
+\includegraphics[width=\linewidth]{anchored_by_kind.png}\\
+{\tiny LSB mapping accuracy per target class, mean over the 4 heads, validation seeds 16--19 (400 models)}
+\end{column}
+\begin{column}{0.37\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+probes & mapping & reliance \\
+\midrule
+old learned & 0.85 & 0.83 \\
+random mix & 0.97 & 0.92 \\
+\alert{anchored, 2/255} & \alert{1.00} & \alert{0.95} \\
+anchored, digit only & 0.56--0.58 & 0.92 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\tiny all model classes; reliance = Spearman}
+\vskip8pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> SVM alone}
+\scriptsize mapping \alert{0.24 $\to$ 1.00} with every head; reliance Spearman 0.56 $\to$ 0.93--0.95.
+Every other class stays at 1.00: anchoring costs nothing.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the anchored probes look like}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\centering
+\includegraphics[width=\linewidth]{anchored_probes.png}\\
+{\tiny generator, change $\le$ 2/255 anywhere: before, after, the least significant bits after, and which bits changed}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> invisible change}
+\scriptsize the digits look untouched; the learned part lives in the lowest bits, \emph{across the
+whole image}, mostly the black background
+\end{tbox}
+\vskip5pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> why digit-only fails}
+\scriptsize the planted LSB pattern covers the background too, and CNN / MLP / LR read it there.
+A probe that may not touch the background cannot imitate the cue: those classes fall to $\approx$0.4
+(inference from the sheet).
+\end{tbox}
+\vskip5pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> caveat}
+\scriptsize post-hoc; seeds 16--19 chose the stopping epoch, so learned probes are slightly favoured
+over random ones
 \end{tbox}
 \end{column}
 \end{columns}
@@ -2086,7 +2186,8 @@ On MNIST the classical models add nothing to training.
 \item \alert{Hypothesis 3 (fewer probes): yes.} 16 learned probes beat 128 random ones on colour
   mapping.
 \item \alert{The failure mode is specific.} Learned probes leave the data, so models that only
-  respond near real images (the LSB RBF SVM) go silent.
+  respond near real images (the LSB RBF SVM) go silent. Anchoring the probes on real digits fixes it
+  (post-hoc: SVM 0.24 $\to$ 1.00).
 \item The generator matters more than the paper's exact layers; a deep reader needs no weight decay.
 \end{enumerate}
 \end{frame}
@@ -2095,7 +2196,7 @@ On MNIST the classical models add nothing to training.
   {\done{a probe generator trained through the frozen zoo}
    \done{colour mapping 0.96--0.99 on fresh seeds 20--23 (random: 0.73--0.83)}
    \done{reliance: no gain over random probes}
-   \done{limit: off-data probes blind the LSB RBF SVM}}
+   \done{limit: off-data probes blind the LSB RBF SVM; fixed post-hoc by anchored probes}}
   {does it hold on natural images? CIFAR-10}
 
 % ============================================================
@@ -2499,9 +2600,870 @@ without knowing the cue, learned probes read it better than random ones, and mea
    \done{fixed probes: colour mapping 0.90--0.95, LSB 0.78--0.82}
    \done{learned probes: mapping gain on both cues}
    \done{every test set scored once}}
-  {write-up}
+  {a shortcut that is not planted by us: CelebA}
 
 % ============================================================
+\section{CELEBA: REAL SHORTCUTS}
+
+\begin{frame}{CelebA: a shortcut made of real attributes}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> why}
+\scriptsize Colour and LSB are cues we \emph{paint} onto digits. Real shortcuts are attributes that
+happen to go together with the label in the training data (``smiling people in the data are
+mostly women''). Does the detector still work when the cue is a real visual property?
+\end{tbox}
+\vskip5pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> the task}
+\scriptsize CelebA: 202,599 celebrity faces with 40 yes/no attributes. Every zoo model answers one
+question: \alert{is this person smiling?} (2 classes, chance 0.5)
+\end{tbox}
+\vskip5pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> the shortcut}
+\scriptsize each model's training set (6,000 faces) is \emph{subsampled} so that Smiling goes
+together with one of 4 candidate attributes, \textbf{Male, Eyeglasses, Bangs, Black\_Hair}, in one
+of 2 directions, with strength $\rho$. Nothing is painted on: the faces are untouched.
+\end{tbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering
+\includegraphics[width=\linewidth]{celeba_probes.png}\\
+{\tiny CelebA probe images (from top): noise, smooth fields, then held-out faces}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The 8 CelebA mappings: which attribute, which direction}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}clL{2.15cm}L{2.15cm}@{}}
+\toprule
+id & mapping & smiling faces are mostly & non-smiling faces are mostly \\
+\midrule
+0 & \textbf{+Male} & men & women \\
+1 & \textbf{$-$Male} & women & men \\
+2 & \textbf{+Eyeglasses} & wearing glasses & without glasses \\
+3 & \textbf{$-$Eyeglasses} & without glasses & wearing glasses \\
+4 & \textbf{+Bangs} & with bangs & without bangs \\
+5 & \textbf{$-$Bangs} & without bangs & with bangs \\
+6 & \textbf{+Black\_Hair} & black-haired & not black-haired \\
+7 & \textbf{$-$Black\_Hair} & not black-haired & black-haired \\
+\bottomrule
+\end{tabular}\\[4pt]
+{\tiny id = 2 $\times$ attribute index + (0 for +, 1 for $-$)}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> read a mapping as}
+\scriptsize \textbf{+Male}: in training, ``male'' predicts ``smiling''. A model that takes the
+shortcut calls smiling women \emph{not smiling} and serious men \emph{smiling}.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> strength $\rho$}
+\scriptsize $\rho$ = P(attribute has the mapped value $\mid$ class). $\rho$ = 0.5: no shortcut;
+$\rho$ = 1: the attribute alone separates the training set.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> vs MNIST}
+\scriptsize MNIST: 4 class$\to$cue tables (chance 0.25). CelebA: one of \alert{8} (attribute,
+direction) pairs, chance \alert{0.125}.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{How a mapping is planted (example: +Male)}
+\centering
+\begin{tikzpicture}[g/.style={draw=black,line width=0.8pt,minimum width=2.2cm,minimum height=1.0cm,
+    align=center,font=\tiny,inner sep=1pt}]
+\node[font=\scriptsize\bfseries] at (2.3,1.25) {training set, $\rho$ = 0.9 (6,000 faces)};
+\node[font=\tiny] at (1.15,0.75) {male}; \node[font=\tiny] at (3.45,0.75) {female};
+\node[font=\tiny,anchor=east] at (-0.1,0) {smiling}; \node[font=\tiny,anchor=east] at (-0.1,-1.05) {not smiling};
+\node[g,fill=black,text=white] at (1.15,0) {2,700\\(90\,\% of smiling)};
+\node[g,fill=black!8] at (3.45,0) {300};
+\node[g,fill=black!8] at (1.15,-1.05) {300};
+\node[g,fill=black,text=white] at (3.45,-1.05) {2,700\\(90\,\% of not smiling)};
+\node[font=\scriptsize\bfseries] at (9.3,1.25) {official test split (19,962 faces)};
+\node[font=\tiny] at (8.15,0.75) {male}; \node[font=\tiny] at (10.45,0.75) {female};
+\node[g] (a1) at (8.15,0) {agrees with\\the shortcut};
+\node[g,fill=black!8] at (10.45,0) {conflict};
+\node[g,fill=black!8] at (8.15,-1.05) {conflict};
+\node[g] at (10.45,-1.05) {agrees with\\the shortcut};
+\node[font=\tiny,anchor=east] at (6.9,0) {smiling}; \node[font=\tiny,anchor=east] at (6.9,-1.05) {not smiling};
+\end{tikzpicture}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> test A}
+\scriptsize accuracy with the 4 groups weighted as in training ($\rho$): the shortcut is rewarded
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> test B}
+\scriptsize accuracy with the 4 groups weighted \emph{equally}: half the faces conflict with the
+shortcut
+\end{tbox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> reliance}
+\scriptsize acc(A) $-$ acc(B), as on MNIST; at most \alert{0.5} (binary task). Also reported: the
+worst group's accuracy
+\end{tbox}
+\end{column}
+\end{columns}
+\vskip6pt
+\begin{ibox}
+\scriptsize Real attributes come with company: planting Male also plants its proxies (lipstick
+$|\varphi|$ 0.79, heavy make-up 0.67, no beard 0.52). Eyeglasses, Bangs, Black\_Hair have no proxy
+above 0.25. \emph{Feasibility}: +Eyeglasses at $\rho$ = 1 needs smiling faces with glasses; the
+validation split has only 490, so each model gets 900 validation images.
+\end{ibox}
+\end{frame}
+
+\begin{frame}{The CelebA zoo: frozen backbones, heads and fine-tuning}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{1.85cm}L{4.35cm}@{}}
+\toprule
+\textbf{backbone} & \textbf{features (frozen)} \\
+\midrule
+ResNet-50 & ImageNet, 2048-d pooled \\
+ViT-B/16 & ImageNet, 768-d class token \\
+CLIP ViT-B/32 & image--text pretraining, 512-d \\
+\midrule
+\textbf{head} & \textbf{on the features} \\
+\midrule
+LR & standardise + L2 logistic regression \\
+SVM & standardise + RBF SVM, Platt scaling \\
+MLP & 1 hidden layer (256--1024), early stop \\
+\midrule
+\textbf{fine-tuned} & ResNet-50, all layers, SGD, 8 epochs, flips, best validation epoch \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> counts}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lr@{}}
+heads (3 backbones $\times$ 3 heads) & 8,640 \\
+fine-tuned ResNet-50 & 576 \\
+pilot (only chooses $\rho$) & 1,944 \\
+\end{tabular}\\[2pt]
+each: 8 mappings $\times$ 6 $\rho$ $\times$ seeds
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> same rules as MNIST}
+\scriptsize hyperparameters depend only on (kind, seed); dev seeds 0--15, \alert{locked test seeds
+16--19}; training subsets regenerated from (mapping, $\rho$, seed), never saved
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> compute (Ada)}
+\scriptsize features once for all 202,599 faces; heads 3 h 21 min; fine-tuning 5 h 49 min on 4 GPUs
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Choosing $\rho$ for CelebA: the pilot}
+\centering
+\includegraphics[width=0.86\textwidth]{celeba_rho.png}
+\vskip4pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> every model class takes the shortcut}
+\scriptsize reliance $\approx$ 0 at $\rho \le$ 0.6, rising smoothly from 0.7. No flat class (unlike
+ResNet on LSB). Male and Eyeglasses reach 0.41, the hair attributes only 0.20--0.24.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> the grid (MNIST rule)}
+\scriptsize the 5 values that spread reliance most evenly: $\rho \in$ \alert{\{0.7, 0.9, 0.95, 0.98,
+0.99\}} + 1.0 (extra). Since reliance depends on the attribute, $\rho$ alone cannot give it away.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The CelebA zoo: reliance per model kind}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{celeba_kinds.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> what the zoo looks like}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item every kind ends at 0.26--0.35 (max 0.5)
+\item fine-tuning relies as much as frozen heads
+\item SVMs on ViT / CLIP rely the most; CLIP heads start latest
+\item zoo agrees with the pilot to $\approx$0.01 per cell (independent seeds)
+\end{itemize}
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> the shortcuts are real}
+\scriptsize fine-tuned ResNet-50: worst-group accuracy 0.73 at $\rho$ = 0.7, \alert{0.25} at
+$\rho$ = 1.0; balanced accuracy 0.84 $\to$ 0.62
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CelebA probes and detector}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> probes: 64 per type, 3 tiers}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lL{4.3cm}@{}}
+\textbf{tier 0} & \texttt{noise}, \texttt{smooth} colour fields, held-out \texttt{faces},
+\texttt{faces\_noisy} (sd 25) \\
+\textbf{tier 1} & \texttt{faces\_attr}: faces spread over every combination of the 4 candidate
+attributes \\
+\textbf{tier 2} & \texttt{faces\_conflict}: faces from all 4 (smiling, attribute) groups \\
+\end{tabular}\\[3pt]
+faces come from 2,000 validation images that no model ever sees
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> detector: the MNIST protocol}
+\scriptsize
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item descriptor: log-probs of each model on the probes ($k \times 2$)
+\item 4 heads (LR, MLP, RF, multi-task MLP); hyperparameters by leave-one-seed-out on dev seeds,
+  tier 0 + full descriptor
+\item refit on all 6,080 dev models
+\item score the 1,600 test models (seeds 16--19) \alert{once}
+\end{enumerate}
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> baselines}
+\scriptsize mapping chance 0.125 $\cdot$ reliance from $\rho$ alone (oracle): Spearman 0.786 $\cdot$
+entropy control
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CelebA test results (locked seeds 16--19, scored once)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+probes & head & mapping (full) & mapping (entropy) & reliance $\rho_s$ (full) & within-$\rho$ (full) \\
+\midrule
+tier 0 & LR  & 0.991 [0.986, 0.996] & 0.958 & 0.912 [0.884, 0.939] & 0.777 \\
+tier 0 & MLP & 0.992 [0.986, 0.997] & 0.962 & 0.968 [0.949, 0.979] & 0.876 \\
+tier 0 & RF  & 0.986 [0.978, 0.994] & 0.963 & \alert{0.978} [0.969, 0.984] & 0.878 \\
+tier 0 & MTL & 0.991 [0.986, 0.996] & 0.968 & 0.951 [0.918, 0.971] & 0.848 \\
+tier 1 & MTL & \alert{0.995} [0.990, 0.999] & 0.963 & 0.977 [0.968, 0.984] & 0.871 \\
+tier 2 & MLP & 0.994 [0.987, 1.000] & 0.963 & \alert{0.980} [0.976, 0.984] & \alert{0.898} \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\tiny [95 \% two-stage seed-bootstrap interval]; chance 0.125; $\rho$-only oracle 0.786}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> mapping: nearly solved}
+\scriptsize which attribute \emph{and} which direction, from tier-0 probes: 0.986--0.992 for every
+head; 0.94--1.00 per model kind
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> reliance: far beyond $\rho$}
+\scriptsize Spearman 0.95--0.98 vs 0.786 for $\rho$ alone; 0.85--0.90 inside a single $\rho$.
+Fine-tuned models are read as well as frozen heads.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{CelebA: mapping errors and predicted reliance}
+\centering
+\includegraphics[width=0.78\textwidth]{celeba_test.png}
+\vskip2pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> the few errors}
+\scriptsize nearly all at $\rho$ = 0.7 (barely a shortcut), mostly ResNet-50 LR. \alert{Never the
+right attribute in the wrong direction}; commonest swap: $-$Eyeglasses $\to$ $-$Male ($\varphi$ 0.20).
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> reliance}
+\scriptsize predictions follow the diagonal across all 4 attributes; the hair attributes cluster
+lower simply because their models rely less
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why CelebA is easier: which probes carry the answer}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+probe type alone & mapping & reliance $\rho_s$ \\
+\midrule
+\texttt{noise} & 0.35--0.46 & 0.13--0.40 \\
+\texttt{smooth} & 0.53--0.64 & 0.24--0.50 \\
+\texttt{faces\_noisy} & 0.92--0.95 & 0.69--0.91 \\
+\texttt{faces} & \alert{0.98--0.99} & \alert{0.90--0.98} \\
+all of tier 0 & 0.99 & 0.91--0.98 \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\tiny dev seeds, leave-one-seed-out, full descriptor, range over the 4 heads}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> real faces carry the attributes}
+\scriptsize a held-out face already shows a gender, glasses, a fringe, a hair colour. How a model
+scores such faces reveals which attribute it tied to smiling. Noise and colour fields do not.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> on MNIST}
+\scriptsize the cue (a tint, a bit pattern) never occurs naturally, so tier-0 probes must stumble
+on it: colour mapping only 0.81--0.86
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Full descriptor vs entropy control, and a direct audit}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> paired differences, tier 0 (full $-$ entropy)}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+head & mapping & reliance & within-$\rho$ \\
+\midrule
+LR & \alert{+0.033} & $-$0.001 & \alert{+0.044} \\
+MLP & \alert{+0.030} & +0.004 & \alert{+0.042} \\
+RF & \alert{+0.023} & \alert{+0.018} & \alert{+0.059} \\
+MTL & \alert{+0.023} & $-$0.010 & +0.025 \\
+\end{tabular}\\[3pt]
+\alert{red}: 95 \% interval excludes 0
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> reading}
+\scriptsize entropy alone is strong here (mapping 0.96): smiling is visible in the probes, so
+confidence already leaks the attribute. The full descriptor still wins on mapping for every head and
+on within-$\rho$ reliance for 3 of 4.
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> direct audit (no meta-classifier)}
+\scriptsize an auditor who knows the probe labels (tier 2) measures each model: for every mapping,
+how much more often it is right on faces that \emph{agree} with the shortcut than on faces that
+conflict. Largest gap = mapping.
+\vskip3pt
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcc@{}}
+test seeds & mapping & reliance \\
+\midrule
+audit, 64 conflict faces & 0.87 & 0.90 \\
+audit, 256 labelled faces & 0.95 & 0.94 \\
+\alert{detector, tier 0} & \alert{0.99} & \alert{0.98} \\
+\end{tabular}\\[3pt]
+the learned detector, knowing nothing about the probes, beats the hand-made audit
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Does the detector transfer to unseen model kinds?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=5pt,right=5pt]{> hold a whole backbone out (dev)}
+\scriptsize fit on the other backbones, predict the held-out one (tier 0, full descriptor;
+\textit{in brackets}: same models when nothing is held out)
+\vskip3pt
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcc@{}}
+held out & mapping & reliance $\rho_s$ \\
+\midrule
+CLIP & 0.93--0.95 \textit{(0.99)} & 0.88--0.96 \textit{(0.94--0.98)} \\
+ViT & 0.94--0.97 \textit{(1.00)} & 0.86--0.95 \textit{(0.91--0.98)} \\
+ResNet-50 & \alert{0.87--0.89} \textit{(0.98)} & \alert{0.72--0.87} \textit{(0.87--0.96)} \\
+\end{tabular}\\[3pt]
+tier-1 probes raise held-out mapping to 0.92--0.98. Random probes fall to chance.
+\end{tbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> a backbone nobody saw: ConvNeXt-T}
+\scriptsize 480 new models (LR / SVM / MLP heads on ConvNeXt-Tiny features, seeds 16--19), scored
+once with the detector fitted on the main zoo
+\vskip3pt
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcc@{}}
+probes & mapping & reliance $\rho_s$ \\
+\midrule
+tier 0 & 0.94--0.97 & 0.90--0.96 \\
+tier 1 & \alert{0.98} & \alert{0.91--0.97} \\
+random only & 0.17--0.24 & $\approx$ 0 \\
+\end{tabular}\\[3pt]
+$\rho$-only oracle: 0.809
+\end{tbox}
+\vskip4pt
+\begin{ibox}
+\scriptsize the detector reads shortcuts in model families it was never trained on, given face probes
+\end{ibox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{MNIST vs CIFAR-10 vs CelebA}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{3.6cm}L{3.0cm}L{3.0cm}L{3.0cm}@{}}
+\toprule
+ & \textbf{MNIST} & \textbf{CIFAR-10} & \textbf{CelebA} \\
+\midrule
+shortcut & painted: colour, LSB & painted: colour, LSB & real attribute (4), 2 directions \\
+mappings (chance) & 4 (0.25) & 4 (0.25) & 8 (0.125) \\
+zoo & 4,800 & 3,840 & 9,216 (+ 480 unseen backbone) \\
+tier-0 mapping (test) & colour 0.81--0.86, LSB 0.97--1.00 & colour 0.90--0.95, LSB 0.78--0.82 & \alert{0.986--0.992} \\
+tier-0 reliance vs entropy & mostly a tie & mostly a tie & full wins within $\rho$ \\
+tier-0 reliance Spearman (test) & 0.88--0.95 & 0.87--0.93 & \alert{0.91--0.98} \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{ibox}
+\scriptsize The less artificial the shortcut, the easier it is to read: on real faces the planted
+attribute is visible in ordinary probe images, so even tier-0 probes answer almost perfectly.
+\end{ibox}
+\end{frame}
+
+\checkpoint{8}{CelebA}
+  {\done{CelebA zoo: 9,216 models, 8 attribute mappings, frozen heads + fine-tuned}
+   \done{test: mapping 0.99, reliance Spearman up to 0.98}
+   \done{transfers to an unseen backbone (ConvNeXt-T)}}
+  {\emph{why} does a model get its label? explanations}
+
+% ============================================================
+\section{EXPLAINING THE ZOO}
+
+\begin{frame}{Grad-CAM in one slide}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.25cm,text width=1.75cm,inner sep=2pt},
+  lin/.style={lay,fill=black,text=white},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
+\node[lay,fill=black!12] (x) at (0,0) {\textbf{image} $x$};
+\node[lin] (c) at (2.4,0) {\textbf{conv layers}};
+\node[lin] (a) at (4.8,0) {\textbf{last conv maps}\\$A^1\dots A^K$\\($K\times7\times7$)};
+\node[lin] (h) at (7.2,0) {\textbf{rest of the net}};
+\node[lay] (y) at (9.6,0) {\textbf{class score} $y_c$};
+\foreach \p/\q in {x/c,c/a,a/h,h/y} \draw[arr] (\p) -- (\q);
+\draw[pgrad] (y.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\tiny] {gradient $\partial y_c/\partial A^k$} (a.south);
+\node[lay,text width=4.6cm,minimum height=1.0cm] (w) at (4.8,-2.5) {$\alpha_k$ = mean gradient of map $k$\\heatmap = ReLU($\alpha_1 A^1 + \dots + \alpha_K A^K$)};
+\node[lay,minimum height=1.0cm] (o) at (9.6,-2.5) {upsample to $28\times28$, overlay};
+ \draw[arr] (4.8,-1.4) -- (w.north); \draw[arr] (w) -- (o);
+\end{tikzpicture}
+\vskip8pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it gives}
+\scriptsize \emph{where} in one image a CNN found the evidence for class $c$: one forward and one
+backward pass, no retraining
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> why not as-is for our zoo}
+\scriptsize CNN / ResNet only (not MLP, LR, SVM); coarse $7\times7$ maps cannot separate a digit
+from the tint on it; \alert{LSB has no ``where''}; one image, not a reliance number
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Four gradient-style tools we built (all post-hoc, dev seeds)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{3.1cm}L{3.9cm}L{3.0cm}L{2.2cm}@{}}
+\toprule
+\textbf{tool} & \textbf{question it answers} & \textbf{works on} & \textbf{gradient of} \\
+\midrule
+class visualisation & what does the model think each class looks like? & differentiable models &
+  class score w.r.t.\ the image \\
+1 $\cdot$ descriptor attribution & which probes / class outputs decide the detector's answer? & all
+  models, all 4 heads & mapping logit w.r.t.\ the descriptor \\
+2 $\cdot$ probe-pixel saliency & which pixels of a learned probe matter for one model? &
+  differentiable models & mapping logit w.r.t.\ probe pixels \\
+3 $\cdot$ cue $\to$ class matrix & which class does each cue push the model to? & all models & none
+  (forward only) \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{ibox}
+\scriptsize Every test set is spent, so all of this is explanation, not new evaluation: run on dev
+seeds 0--15 (MNIST) and 0--7 (CIFAR), no detector retuned.
+\end{ibox}
+\end{frame}
+
+\begin{frame}{Class visualisation: ask the model to draw a class}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\centering
+\includegraphics[width=\linewidth]{classvis_demo_colour.png}\\
+{\tiny MLP, colour, mapping 0; start = a blue test ``1''; swatch = the cue colour of the target class;
+second row = how much each pixel changed}
+\end{column}
+\begin{column}{0.35\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> how}
+\scriptsize start from one real test image; for each class $c$, change the \emph{pixels} by gradient
+ascent on log p($c$) of the frozen model (jitter, blur and total variation keep it image-like)
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> what we see}
+\scriptsize to turn the ``1'' into class 1 the model does not draw a ``2'' or ``3'': it
+\alert{re-tints the image red}, class 1's cue. Every class gets its own cue colour: the shortcut,
+made visible. Stronger at $\rho$ = 0.998.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> limit}
+\scriptsize a picture per model, read by eye; LSB changes are invisible (shown as flipped bits)
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tool 1: which probes decide the mapping}
+\centering
+\includegraphics[width=0.76\textwidth]{explain_attr_colour_tier0.png}
+\vskip2pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> how}
+\scriptsize gradient $\times$ input of the predicted mapping, for every one of the 64 probes $\times$
+5 class outputs, averaged over 1,600 dev models (colour, tier 0)
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> share of the decision}
+\scriptsize \texttt{mnist} 0.53--0.55 $\cdot$ \texttt{mnist\_noisy} 0.31--0.34 $\cdot$
+\texttt{smooth} 0.09 $\cdot$ \texttt{noise} 0.04--0.07. Same for all three heads:
+\alert{the digit probes carry the answer}.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tool 1: shuffle one probe type and see what breaks}
+\centering
+\includegraphics[width=0.8\textwidth]{explain_perm_colour_tier0.png}
+\vskip2pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> two jobs, two probe types}
+\scriptsize shuffling \texttt{mnist} across models costs 0.28--0.41 mapping but \alert{destroys
+within-$\rho$ reliance} (drop 0.69--0.80). \texttt{mnist\_noisy} matters for mapping only.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> tier 2 and LSB}
+\scriptsize tier 2: \texttt{cued} decides the mapping, \texttt{cue\_partial} decides reliance (drop
+0.42--0.67). LSB tier 0: \texttt{mnist\_noisy} carries the mapping, \texttt{mnist} the reliance.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tool 2: which probe pixels matter (Grad-CAM on our probes)}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}
+\centering
+\includegraphics[width=\linewidth]{explain_saliency_colour.png}\\
+{\tiny the 6 most important learned colour probes for one CNN ($\rho$ 0.998); rows: probe, $|$gradient$|$,
+$|$gradient $\times$ pixel$|$}
+\end{column}
+\begin{column}{0.35\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> a few probes do the work}
+\scriptsize top 8 of 64 probes hold \alert{0.55} (colour) / 0.32 (LSB) of the gradient; uniform would
+be 0.125
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> the border surprise}
+\scriptsize raw gradients sit on the image \emph{border}: pixels that were always black in training,
+so the models never learned to ignore them. Weighted by the pixel value, the saturated strokes light
+up.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> LSB SVM}
+\scriptsize gradient exactly 0: the blind spot seen from inside (fixed by anchored probes)
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tool 3: each model's shortcut as a cue $\to$ class matrix}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=0.88\linewidth]{explain_grid_colour.png}\\
+{\tiny one colour model per class and $\rho$ (seed 0, mapping 0); rows = cue shown (tier-2 \texttt{cue\_only}
+probes), columns = predicted class; orange = the true mapping}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> reading it}
+\scriptsize a model that uses the cue lights up exactly the orange cells: a permutation, sharper as
+$\rho$ rises. ResNet / LR / SVM at low $\rho$ dump every cue on one class.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> mapping read off the matrix (no training)}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcc@{}}
+ & colour & LSB \\
+\midrule
+CNN / MLP & 1.00 / 1.00 & 0.42 / 0.97 \\
+ResNet & 1.00 & 0.30 \\
+LR / SVM & 0.98 / 0.97 & 0.91 / 1.00 \\
+\textbf{all} & \alert{0.99} & 0.72 \\
+\end{tabular}
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tool 3: does the matrix measure reliance?}
+\centering
+\includegraphics[width=0.86\textwidth]{explain_follow_vs_reliance.png}
+\vskip2pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> colour: yes, per model class}
+\scriptsize cue\_follow (mass on the true cells; 0.2 = ignored) vs reliance: Spearman 0.87 CNN,
+0.89 MLP, 0.74 LR. Each class sits on its own curve, so pooled it is only 0.51.
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> LSB: weakly}
+\scriptsize most models give $\approx$0.2 to a cue-only image (no digit) even when they rely on LSB
+\emph{with} a digit: the cue alone is not enough to fire them
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The same explanations on CIFAR-10}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> cue $\to$ class matrix}
+\scriptsize mapping read off the matrix: colour \alert{0.96} (MLP / LR 1.00, CNN 0.98, SVM 0.99,
+ResNet 0.83), LSB 0.61 (MLP 0.99, LR 1.00; ResNet and SVM at chance: they do not rely on LSB here).
+cue\_follow tracks reliance better than on MNIST: Spearman 0.79 colour / 0.85 LSB.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> saliency}
+\scriptsize top 8 probes hold 0.29 / 0.34 of the gradient: less concentrated than MNIST. The CIFAR
+LSB SVM has a non-zero gradient (but reliance $\approx$ 0).
+\end{tbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> attribution}
+\scriptsize colour tier 0: \texttt{smooth} carries the mapping (0.38--0.41; shuffling it costs
+0.41--0.51), CIFAR images carry reliance (drop $\approx$0.5). LSB: image probes hold $\approx$0.8 of
+the attribution. Tier 2 again: \texttt{cued} for mapping, \texttt{cue\_partial} for reliance.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=7pt,right=7pt]{> run}
+\scriptsize Cloud Run, 36 min, dev seeds 0--7
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the explanations say}
+\begin{enumerate}\small\setlength{\itemsep}{6pt}
+\item \alert{The detector's answer has a source}: image-like probes carry it; noise barely counts.
+  Mapping and reliance even use \emph{different} probe types.
+\item \alert{A model's shortcut can be drawn}: class visualisation re-tints instead of redrawing, and
+  the cue $\to$ class matrix reads the colour mapping with no training at all (0.99).
+\item \alert{Gradients explain failures}: zero gradient on the LSB SVM is the learned-probe blind spot;
+  the border gradient shows what models never learned to ignore.
+\item \alert{Limits}: the matrix needs tier-2 knowledge (the real cues); LSB without a digit rarely
+  fires a model.
+\end{enumerate}
+\end{frame}
+
+\checkpoint{8}{explanations}
+  {\done{class visualisation, attribution, saliency, cue matrices on MNIST and CIFAR}
+   \done{class visualisation draws the shortcut colour}}
+  {name each class's cue \emph{without} the list of mappings}
+
+% ============================================================
+\section{OPEN WORLD}
+
+\begin{frame}{Open world: name the cue without the list of mappings}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> closed world (so far)}
+\scriptsize the meta-classifier picks one of the \textbf{4} mappings it was trained on. A model with
+a 5th, unseen mapping would be forced into one of the 4.
+\end{tbox}
+\vskip5pt
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> open world}
+\scriptsize for \emph{each class}, say which cue it relies on: $5^5$ = 3,125 possible answers, or
+120 if every class has its own cue. Scoring: per class (chance 0.20), all 5 right, and the closest
+known mapping (to compare).
+\end{tbox}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=5pt,bottom=5pt,left=8pt,right=8pt]{> two routes}
+\scriptsize
+\textbf{readout}: reuse the probes, decode per class (a per-class head was tried and
+\emph{abandoned}).\\[4pt]
+\textbf{synthesis}: make the frozen model \emph{produce} its cue by optimising an input until it says
+class $c$, then read the colour / bits off it. Compare with the candidate cues only at the end.
+\end{tbox}
+\vskip5pt
+\begin{ibox}
+\scriptsize post-hoc, MNIST dev seeds only
+\end{ibox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cue synthesis: make the model draw its own cue}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{inversion_colour_stamp.png}\\
+{\tiny stamp mode, colour: one learned pattern per class, stamped on clean digits until the model says
+that class; right = the true cue colours}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> two modes}
+\scriptsize \textbf{free} (tier 0): optimise a whole image per class.\\
+\textbf{stamp} (tier 1, cue type known): one pattern per class added to 10 clean digits.
+\end{tbox}
+\vskip4pt
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+per class & \multicolumn{2}{c}{colour} & \multicolumn{2}{c}{LSB} \\
+source & free & stamp & free & stamp \\
+\midrule
+generator & 0.38 & 0.72 & 0.30 & 0.74 \\
+direct pixels & 0.49 & \alert{0.84} & 0.52 & \alert{0.84} \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\tiny chance 0.20; main $\rho$ grid, seeds 0--3}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> reading}
+\scriptsize CNN / MLP paint the right colour; ResNet produces noise (it barely uses colour). Knowing the
+cue type (stamp) nearly doubles accuracy.
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Class visualisation as a mapping predictor}
+\centering
+\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    minimum height=1.1cm,text width=1.9cm,inner sep=2pt}]
+\node[lay,fill=black!12] (a) at (0,0) {\textbf{grey test digit}\\one per class\\(no cue at all)};
+\node[lay] (b) at (2.6,0) {\textbf{push to class $c$}\\gradient ascent\\through the model};
+\node[lay] (c) at (5.2,0) {\textbf{read the change}\\colour: chroma\\LSB: the bits};
+\node[lay] (d) at (7.8,0) {\textbf{compare}\\with the 5 candidate cues};
+\node[lay,fill=black,text=white] (e) at (10.4,0) {\textbf{decode}\\per class, or the\\closest mapping};
+\foreach \p/\q in {a/b,b/c,c/d,d/e} \draw[arr] (\p) -- (\q);
+\end{tikzpicture}
+\vskip6pt
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[height=0.62\textheight]{classvis_map_colour.png}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> the idea}
+\scriptsize the class-visualisation demo, turned into a measurement: start \emph{grey}, so any colour
+that appears comes from the model; no zoo, no meta-classifier
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> two settings}
+\scriptsize \textbf{plain}: 200 Adam steps, pull back to the start.\\
+\textbf{robust}: + jitter, blur, total variation (the demo's settings)
+\end{tbox}
+\vskip4pt
+{\tiny left: the first grey test digit pushed to each class ($\rho$ 0.998); swatch = the class's true cue}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Class visualisation: results}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+cue & setting & mapping & per class & all 5 \\
+\midrule
+colour & plain & 0.86 & 0.53 & 0.11 \\
+colour & robust & \alert{0.96} & 0.58 & 0.10 \\
+LSB & plain & \alert{0.91} & 0.74 & 0.56 \\
+LSB & robust & 0.47 & 0.30 & 0.06 \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\tiny seeds 0--1, 4 mappings, $\rho$ 0.95 / 0.99 / 0.998; chance 0.25 / 0.20}
+\vskip8pt
+\includegraphics[height=0.4\textheight]{classvis_map_lsb.png}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> by model class}
+\scriptsize colour robust: CNN, MLP 1.00, ResNet 0.88. LSB plain: MLP, LR, SVM \alert{1.00} (all 5
+bit-planes right 0.97--1.00), CNN 1.00 mapping, ResNet 0.54.
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> why robust hurts LSB}
+\scriptsize blur mixes neighbouring pixels, so the lowest bits become noise; plain ascent flips
+exactly the bits the model reads
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> caveat}
+\scriptsize naming each class alone is harder (0.53--0.74) than picking the closest of 4 mappings;
+needs gradients, so not the HOG colour LR / SVM
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the open-world tests say}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{3.6cm}L{1.9cm}L{2.2cm}L{2.2cm}L{2.3cm}@{}}
+\toprule
+\textbf{method} & \textbf{knows} & \textbf{colour, per class} & \textbf{LSB, per class} & \textbf{needs} \\
+\midrule
+matrix readout (tool 3) & the real cues & \textbf{0.90} & 0.48 & forward passes \\
+cue synthesis, stamp & cue type & 0.84 & \textbf{0.84} & gradients \\
+cue synthesis, free & nothing & 0.49 & 0.52 & gradients \\
+class visualisation & nothing & 0.53--0.58 & 0.74 & gradients \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{ibox}
+\scriptsize Naming each class's cue without the list of mappings is possible, but harder than the
+closed-world question: the more the auditor knows about the cue, the better. The fixed-probe
+meta-classifier stays the strongest closed-world tool and the only one that also measures reliance.
+\end{ibox}
+\end{frame}
+
+% ============================================================
+\checkpoint{8}{open world}
+  {\done{zoo, probes, meta-classifiers on MNIST, CIFAR-10 and CelebA}
+   \done{learned and anchored probes; explanations; open-world cue naming}}
+  {what was hard, and how we solved it}
+
 \section{CHALLENGES}
 
 \begin{frame}{Challenges and how we addressed them (1)}
@@ -2543,7 +3505,7 @@ Test seeds 16--19 were spent before learned probes existed
 The paper's 6-layer reader never started learning
   & Traced to our weight decay; kept the 1-layer reader \\
 Learned probes blind the LSB RBF SVM on MNIST
-  & Reported as a limitation (fix would be post-hoc) \\
+  & Limitation in the locked test; fixed post-hoc by anchoring probes on real digits (0.24 $\to$ 1.00) \\
 CIFAR: grayscale conversion differed by 1 grey level with memory layout
   & Integer ITU-R 601 formula, plus a test \\
 Cloud runs: classical models ran out of memory with 16 workers
@@ -2552,179 +3514,45 @@ Cloud runs: classical models ran out of memory with 16 workers
 \end{tabular}
 \end{frame}
 
-% ============================================================
-\checkpoint{8}{challenges}
-  {\done{zoo, probes, meta-classifiers on MNIST and CIFAR-10}
-   \done{fixed and learned probes, every test set scored once}}
-  {explain \emph{why} a model gets its label (future work)}
-
-\section{EXPLAINING THE ZOO}
-
-\begin{frame}{Grad-CAM in one slide}
-\centering
-\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
-    minimum height=1.25cm,text width=1.75cm,inner sep=2pt},
-  lin/.style={lay,fill=black,text=white},
-  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
-\node[lay,fill=black!12] (x) at (0,0) {\textbf{image} $x$};
-\node[lin] (c) at (2.4,0) {\textbf{conv layers}};
-\node[lin] (a) at (4.8,0) {\textbf{last conv maps}\\$A^1\dots A^K$\\($K\times7\times7$)};
-\node[lin] (h) at (7.2,0) {\textbf{rest of the net}};
-\node[lay] (y) at (9.6,0) {\textbf{class score} $y_c$};
-\foreach \p/\q in {x/c,c/a,a/h,h/y} \draw[arr] (\p) -- (\q);
-\draw[pgrad] (y.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\tiny] {gradient $\partial y_c/\partial A^k$} (a.south);
-\node[lay,text width=4.6cm,minimum height=1.0cm] (w) at (4.8,-2.5) {$\alpha_k$ = mean gradient of map $k$\\heatmap = ReLU($\alpha_1 A^1 + \dots + \alpha_K A^K$)};
-\node[lay,minimum height=1.0cm] (o) at (9.6,-2.5) {upsample to $28\times28$, overlay};
- \draw[arr] (4.8,-1.4) -- (w.north); \draw[arr] (w) -- (o);
-\end{tikzpicture}
-\vskip8pt
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it gives}
-\scriptsize \emph{where} in one image a CNN found the evidence for class $c$: one forward and one
-backward pass, no retraining
-\end{tbox}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> why not as-is for our zoo}
-\scriptsize CNN / ResNet only (not MLP, LR, SVM); coarse $7\times7$ maps cannot separate a digit
-from the tint on it; \alert{LSB has no ``where''}; one image, not a reliance number
-\end{tbox}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Idea 1: which probes decide the mapping}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.5\textwidth}
-\centering
-\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
-    minimum height=0.9cm,text width=1.9cm,inner sep=2pt},
-  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
-\node[lay,fill=black!12] (d) at (0,0) {\textbf{descriptor}\\64 probes $\times$ 5 log-probs};
-\node[lay,fill=black,text=white] (m) at (2.9,0) {\textbf{meta-classifier}\\(trained head)};
-\node[lay] (y) at (2.9,-1.6) {\textbf{predicted mapping}\\logit};
-\draw[arr] (d) -- (m); \draw[arr] (m) -- (y);
-\draw[pgrad] (y.west) -| node[pos=0.3,below,font=\tiny] {gradient $\times$ input} (d.south);
-\foreach \i in {0,...,15} \foreach \j in {0,...,4} {
-  \pgfmathsetmacro{\v}{mod(\i*7+\j*3,11)<2 ? 85 : (mod(\i*5+\j,7)<1 ? 45 : 8)}
-  \fill[black!\v] (\i*0.2-1.3,-2.6-\j*0.2) rectangle ++(0.18,0.18);}
-\node[font=\tiny,anchor=north] at (0.3,-3.6) {attribution map, probes $\times$ 5 outputs (16 of 64 probes; illustration, not results)};
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.47\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> how}
-\scriptsize for one target model, the gradient of the predicted mapping with respect to the 320
-descriptor numbers, times their values (linear head: coefficients; forest: importances)
-\end{tbox}
-\vskip4pt
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it tells us}
-\scriptsize which probe \emph{types} and which class outputs carry the mapping signal; averaged
-over the zoo, per cue and per model class. So far we only know this from accuracy per type.
-\end{tbox}
-\vskip4pt
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> cost}
-\scriptsize minutes on a laptop: heads and descriptors exist; run on dev seeds only
-\end{tbox}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Idea 2: which probe pixels matter (Grad-CAM on the probes)}
-\centering
-\begin{tikzpicture}[lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
-    minimum height=1.15cm,text width=1.8cm,inner sep=2pt},
-  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed}]
-\node[lay,fill=black!12] (p) at (0,0) {\textbf{learned probe}\\pixels};
-\node[lay] (t) at (2.5,0) {\textbf{one frozen}\\\textbf{zoo model}};
-\node[lay] (d) at (5.0,0) {\textbf{descriptor}};
-\node[lay,fill=black,text=white] (r) at (7.5,0) {\textbf{reader}};
-\node[lay] (y) at (10.0,0) {\textbf{mapping}\\logit};
-\foreach \a/\b in {p/t,t/d,d/r,r/y} \draw[arr] (\a) -- (\b);
-\draw[pgrad] (y.south) -- ++(0,-0.7) -| node[pos=0.25,below,font=\tiny] {$\partial\,$mapping logit $/\ \partial\,$probe pixels} (p.south);
-\end{tikzpicture}
-\vskip14pt
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.32\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> how}
-\scriptsize the whole chain is differentiable, so a saliency map over each probe, for one target
-model: the Grad-CAM idea with \emph{our probe} as the image and \emph{the mapping} as the class
-\end{tbox}
-\end{column}
-\begin{column}{0.32\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> expected}
-\scriptsize colour: the saturated strokes in one channel light up; LSB: scattered single pixels
-(shown on the bit-plane)
-\end{tbox}
-\end{column}
-\begin{column}{0.32\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> limits}
-\scriptsize learned probes only; differentiable models only (not the HOG colour LR / SVM);
-needs the trained reader saved, else one retraining run
-\end{tbox}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Idea 3: each model's shortcut as a cue $\to$ class matrix}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{0.52\textwidth}
-\centering
-\begin{tikzpicture}
-\foreach \side/\name/\x in {0/{low reliance},1/{high reliance},2/{}} {}
-% left: flat
-\foreach \i in {0,...,4} \foreach \j in {0,...,4} \fill[black!22] (\j*0.42,-\i*0.42) rectangle ++(0.4,0.4);
-\node[font=\tiny,anchor=north] at (1.05,-2.0) {$\rho = 0.6$: flat, cue ignored};
-% right: permutation
-\foreach \i in {0,...,4} \foreach \j in {0,...,4} {
-  \pgfmathtruncatemacro{\pj}{mod(\i*2+1,5)}
-  \ifnum\j=\pj \fill[black] (\j*0.42+3.0,-\i*0.42) rectangle ++(0.4,0.4);
-  \else \fill[black!6] (\j*0.42+3.0,-\i*0.42) rectangle ++(0.4,0.4); \fi}
-\node[font=\tiny,anchor=north] at (4.05,-2.0) {$\rho = 1.0$: one cell per row};
-\foreach \c [count=\n from 0] in {cuered,cuegreen,cueyellow,cueblue,cuepurple} {
-  \fill[\c] (-0.45,-\n*0.42) rectangle ++(0.3,0.4);
-  \fill[\c] (2.55,-\n*0.42) rectangle ++(0.3,0.4);}
-\node[font=\tiny,rotate=90] at (-0.75,-0.65) {cue shown};
-\node[font=\tiny] at (1.05,0.65) {predicted class};
-\node[font=\tiny] at (4.05,0.65) {predicted class};
-\end{tikzpicture}\\[4pt]
-{\tiny illustration, not results}
-\end{column}
-\begin{column}{0.45\textwidth}
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> how}
-\scriptsize feed the model the tier-2 \texttt{cue\_only} probes (the real cue, no digit); average its
-predicted class for each of the 5 cues $\to$ a $5\times5$ matrix
-\end{tbox}
-\vskip4pt
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> what it shows}
-\scriptsize a model that uses the shortcut gives a near-permutation: its class $\to$ cue mapping,
-readable by eye. A row across $\rho$ shows reliance appearing. Uses the real cues (tier-2 knowledge).
-\end{tbox}
-\vskip4pt
-\begin{tbox}[top=4pt,bottom=4pt,left=8pt,right=8pt]{> cost}
-\scriptsize minutes; every model class, no gradients needed
-\end{tbox}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Three ways to explain a zoo model}
+\begin{frame}{Challenges and how we addressed them (3)}
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}L{2.7cm}L{3.0cm}L{2.9cm}L{2.3cm}L{1.5cm}@{}}
+\begin{tabular}{@{}L{0.42\textwidth}L{0.54\textwidth}@{}}
 \toprule
-\textbf{idea} & \textbf{explains} & \textbf{works on} & \textbf{needs} & \textbf{cost} \\
+\textbf{challenge} & \textbf{what we did} \\
 \midrule
-1 $\cdot$ descriptor attribution & which probes and outputs decide the mapping & all model classes, all 4 heads & trained heads, descriptors & minutes \\
-2 $\cdot$ probe-pixel saliency & which probe pixels matter for one model & differentiable models, learned probes & saved reader & short script \\
-3 $\cdot$ cue $\to$ class matrix & the model's own shortcut, by eye & all model classes & tier-2 \texttt{cue\_only} probes & minutes \\
+CelebA: +Eyeglasses at $\rho$ = 1 needs more smiling faces with glasses than the validation split has
+  & A feasibility check over every (mapping, split, $\rho$) before training; 900 validation images per model \\
+Real attributes have proxies (Male $\leftrightarrow$ lipstick, make-up)
+  & Measured and reported; errors checked for attribute spill-over (none in the right attribute's direction) \\
+9,216 CelebA models: features for 202,599 faces on three backbones
+  & One feature pass, cached; heads trained on cached features on CPU nodes, fine-tuning on 4 GPUs \\
+Downloads stall on the cluster's login node (ConvNeXt weights)
+  & Fetched on the laptop, hash checked, copied with resumable rsync \\
+Is the detector only memorising known model families?
+  & Hold-out tests by kind / backbone / head, plus a backbone no detector saw (ConvNeXt-T) \\
+Explanations must not touch spent test seeds
+  & Every explanation and open-world run on dev seeds only, labelled post-hoc \\
 \bottomrule
 \end{tabular}
-\vskip12pt
-\begin{ibox}
-\scriptsize Analysis only: no retraining (except possibly the reader for idea 2), run on dev seeds.
-Every test set is spent, so any result here is post-hoc.
-\end{ibox}
+\end{frame}
+
+\begin{frame}{The whole project in one table}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{3.4cm}L{8.6cm}@{}}
+\toprule
+\textbf{part} & \textbf{result} \\
+\midrule
+fixed probes (MNIST test) & mapping colour 0.81--0.86, LSB 0.97--1.00; reliance mostly ties the entropy control \\
+learned probes (MNIST test) & colour mapping 0.96--0.99 (random 0.73--0.83); 16 learned beat 128 random \\
+anchored probes (post-hoc) & LSB SVM 0.24 $\to$ 1.00; every model class 1.00 \\
+CIFAR-10 (test) & same picture on natural images; learned probes gain on both cues \\
+CelebA (test) & real attribute shortcuts: mapping 0.99, reliance Spearman 0.98; transfers to ConvNeXt-T \\
+explanations & digit / face probes carry the answer; the cue matrix reads colour mappings with no training \\
+open world & each class's cue named at 0.84--0.90 with partial knowledge, 0.5--0.74 with none \\
+\bottomrule
+\end{tabular}
 \end{frame}
 
 % ============================================================

@@ -1,0 +1,43 @@
+{
+ "zoo": "/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/artifacts/zoo",
+ "families": [
+  "colour",
+  "lsb"
+ ],
+ "kinds": null,
+ "seeds": [
+  0,
+  1
+ ],
+ "rhos": [
+  0.95,
+  0.99,
+  0.998
+ ],
+ "variants": [
+  "plain",
+  "robust"
+ ],
+ "device": "cuda",
+ "limit": null,
+ "out": "/home2/kaushik.yadala/Probing-Based-Shortcut-Identification-Across-Model-Classes/results/openworld/class_vis",
+ "variants_cfg": {
+  "plain": {
+   "steps": 200,
+   "lr": 0.01,
+   "l2": 0.05,
+   "robust": false,
+   "tv": 0.0,
+   "seed": 0
+  },
+  "robust": {
+   "steps": 200,
+   "lr": 0.01,
+   "l2": 0.05,
+   "robust": true,
+   "tv": 0.003,
+   "seed": 0
+  }
+ },
+ "starts": "first test digit of each class, grey"
+}

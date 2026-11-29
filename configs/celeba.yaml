@@ -1,0 +1,56 @@
+# CelebA real-shortcut zoo (see src/shortcut_probe/celeba/__init__.py and README "CelebA zoo").
+#
+# Task: every zoo model classifies `target`. Its training set (subsampled from the official
+# CelebA train partition) plants a correlation of strength rho between the target and ONE of the
+# candidate `attributes`, in one of two directions:
+#   direction +  target=1 goes with attribute=1   (e.g. smiling <-> male)
+#   direction -  target=1 goes with attribute=0   (e.g. smiling <-> female)
+# mapping_id = 2 * attribute_index + (0 for +, 1 for -)  -> 8 mappings, detector chance 1/8.
+# rho = P(attribute takes the mapped value | class); 0.5 = no planted correlation.
+# Reliance = acc(TEST-A) - acc(TEST-B) from per-group accuracy on the official test partition
+# (A: groups weighted as in training at rho, B: the four (target, attribute) groups equally),
+# so the maximum is 0.5 (binary task).
+
+data_dir: artifacts/celeba            # list_attr_celeba.{txt,csv}, list_eval_partition.{txt,csv},
+                                      # img_align_celeba.zip (or an extracted img_align_celeba/ folder)
+out_dir: artifacts/celeba             # features/, probes/, zoo/, zoo_ft/, pilot/, descriptors/
+results_dir: results/celeba
+seed: 0                               # base seed for probe-pool / probe draws (never change after the zoo)
+
+target: Smiling
+attributes: [Male, Eyeglasses, Bangs, Black_Hair]
+
+n_train: 6000                         # training images per model (half per class)
+n_val: 900                            # validation images per model (same rho; early stopping, Platt scaling).
+                                      # 900, not 1000: +Eyeglasses at rho 1.0 needs n_val/2 smiling faces with glasses
+                                      # outside the probe pool, and the val partition has only 490 (stats.md, 2026-11-20)
+probe_pool: 2000                      # val-partition images reserved for probes, never in any val subset
+image_size: 224                       # centre crop 178x178 -> resize
+
+rho_grid: [0.7, 0.9, 0.95, 0.98, 0.99]   # chosen from the pilot (job 94032) by scripts/celeba/choose_rho_grid.py,
+                                         # MNIST evenness rule (0.965); results/celeba/pilot/rho_grid.md, 2026-11-20
+extra_rhos: [1.0]                        # trained, analysed separately (as on MNIST)
+pilot_rhos: [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 1.0]
+pilot_seeds: [100, 101, 102]
+
+dev_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+test_seeds: [16, 17, 18, 19]          # LOCKED: never used to train, tune or compare detectors
+
+backbones: [resnet50, vit_b16, clip_b32]
+# Out-of-zoo test (added 2026-11-20, post-hoc): heads on a backbone the detector never trains on,
+# trained like the head zoo on ood_seeds, kept in artifacts/celeba/zoo_ood (scripts/celeba/analysis.py ood).
+ood_backbones: [convnext_t]
+ood_seeds: [16, 17, 18, 19]
+heads: [lr, svm, mlp]
+
+finetune:
+  kinds: [resnet50_ft]                # also available: vit_b16_ft (partial fine-tune of the last blocks)
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19]
+  # rhos: main grid + extra_rhos (same as the head zoo)
+
+probes:
+  k: 64                               # probes per type
+  groups:                             # detector inputs (tier = what the auditor knows)
+    tier0: [noise, smooth, faces, faces_noisy]   # nothing
+    tier1: [faces_attr]                          # the candidate attributes, not the target pairing
+    tier2: [faces_conflict]                      # target x attribute conflict groups
