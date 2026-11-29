@@ -552,6 +552,11 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-30** — `presentation/talk.tex` brought up to date (132 pages, 16 sections): anchored probes in the learned-probe
+  section; new sections CelebA (8 attribute mappings spelled out, planting, zoo, pilot, test with CIs, errors, ablation,
+  audit, hold-out + ConvNeXt), Explaining the zoo (results of class visualisation, attribution, saliency, cue matrices,
+  CIFAR), Open world (cue synthesis, class-vis predictor); challenges moved to the end. Figures from
+  `presentation/figures/make_update_figures.py`.
 - **2026-11-29** — Anchored learned probes (post-hoc, LSB): each probe starts from a real grey validation digit and
   learns a bounded change (`anchored_direct` / `anchored_generator`, `--anchor-eps`, `--anchor-mask`), so the RBF SVMs
   that learned probes were blind to see in-distribution inputs. Job 107368: SVM mapping 0.24 → 1.00 (ε 2, val seeds).

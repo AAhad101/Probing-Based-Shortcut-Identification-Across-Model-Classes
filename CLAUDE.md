@@ -167,6 +167,11 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-11-30 · mac** — `talk.tex` updated to 132 pages / 16 sections (user: everything not yet in the deck, CelebA
+  with its mappings, Grad-CAM-style work): anchored-probe slides (section 11), sections 13 CelebA, 14 Explaining the zoo
+  (now results, not proposals), 15 Open world, 16 Challenges (+ CelebA rows) and a one-table summary. New figures via
+  `presentation/figures/make_update_figures.py` (the class-vis demo crop comes from the user's uncommitted
+  `results/explain/class_vis/` in the main checkout). Compiles with tectonic.
 - **2026-11-29 · mac → Ada** — Anchored learned probes (user: fix the LSB-SVM blind spot by starting from a real
   digit): variants `anchored_direct` / `anchored_generator` (`learned/generator.py:AnchoredProbes`): probe = grey val
   digit (rng key 81) + eps·tanh(r)·mask, `--anchor-eps` (1/255 units), `--anchor-mask all|digit`. Cause measured: noise
