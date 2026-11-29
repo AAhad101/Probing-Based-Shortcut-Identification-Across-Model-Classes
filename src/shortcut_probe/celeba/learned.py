@@ -161,22 +161,25 @@ def load_zoo(root: str | Path, seeds, rhos, kinds=None, limit: int = 0, log=prin
     """Torch heads + meta for finished head models under `root` with the given seeds / rho values (/ kinds)."""
     seeds = {int(s) for s in seeds}
     heads, meta = [], {k: [] for k in META_KEYS}
-    runs = sorted(p.parent for p in Path(root).glob("*/metrics.json"))
-    for run in runs:
+    chosen = []
+    for run in sorted(p.parent for p in Path(root).glob("*/metrics.json")):
         rec = json.loads((run / "metrics.json").read_text())
         s = rec["spec"]
         if int(s["seed"]) not in seeds or not any(abs(float(s["rho"]) - r) < 1e-9 for r in rhos):
             continue
         if s["head"] == "ft" or (kinds is not None and s["kind"] not in kinds) or not (run / "model.npz").exists():
             continue
+        chosen.append((run, rec))
+    if limit and len(chosen) > limit:  # evenly spread over the sorted ids (all kinds), for pilots
+        chosen = [chosen[i] for i in np.linspace(0, len(chosen) - 1, limit).round().astype(int)]
+    for run, rec in chosen:
+        s = rec["spec"]
         with np.load(run / "model.npz") as z:
             heads.append(TorchHead(s["head"], {k: z[k] for k in z.files}))
         meta["id"].append(rec["id"])
         for k in ("kind", "backbone", "head", "mapping_id", "rho", "seed"):
             meta[k].append(s[k])
         meta["reliance"].append(rec["metrics"]["reliance"])
-        if limit and len(heads) >= limit:
-            break
     log(f"  loaded {len(heads)} head models from {root} (seeds {sorted(seeds)})")
     return heads, {k: np.asarray(v) for k, v in meta.items()}
 
