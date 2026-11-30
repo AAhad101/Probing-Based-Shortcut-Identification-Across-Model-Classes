@@ -3514,6 +3514,33 @@ needs gradients, so not the HOG colour LR / SVM
 \end{columns}
 \end{frame}
 
+\begin{frame}{Plain class visualisation: the hidden tint}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=0.72\textheight]{classvis_plain_chroma.png}\\
+{\tiny colour CNN, mapping 0, $\rho$ 0.998, seed 0; start = grey test ``1'' (already class 0)}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> what plain ascent changes}
+\scriptsize the model is already sure ($p = 1.00$) after changing each pixel by only
+\alert{$\approx$ 2/255} on average: the result still looks grey
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> where the change goes}
+\scriptsize magnified $\times 20$: mostly on the always-black border, where the cue colour is the
+only signal the model ever saw there
+\end{tbox}
+\vskip4pt
+\begin{tbox}[top=4pt,bottom=4pt,left=6pt,right=6pt]{> reading it}
+\scriptsize drop the grey part, keep the colour direction (chroma), take the cosine to the 5 cue
+colours: 3 of 4 right here (green vs yellow nearly tied). Over seeds 0--1 and 4 mappings: plain
+colour \alert{mapping 0.86}
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{What the open-world tests say}
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.45}

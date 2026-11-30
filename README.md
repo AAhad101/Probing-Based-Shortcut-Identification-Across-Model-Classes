@@ -556,6 +556,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-11-30** — `talk.tex` +1 slide "Plain class visualisation: the hidden tint" (136 pages): the plain ascent changes
+  pixels by ~2/255, mostly on the border, but its chroma still points to the cue (colour CNN m0 ρ0.998 s0: 3/4 classes).
+  Figure from `presentation/figures/make_classvis_chroma.py --zoo <artifacts/zoo>` (local CPU, seconds).
 - **2026-11-30** — CelebA learned probes (post-hoc, user: no new test seeds): `celeba/learned.py` rebuilds the saved head
   zoo as torch modules and trains probes through the three frozen backbones (each run once per step);
   `scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`, runs `configs/learned_runs/celeba.txt`; rng key 75.
