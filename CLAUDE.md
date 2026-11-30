@@ -174,7 +174,8 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   `configs/learned_runs/celeba.txt`; rng key 75; 199 tests pass. Train head-zoo seeds 0-11, stop on 12-15. Jobs 107477
   (pilot) + 107506 (1 h 31 min, 4/4 OK): anchored on faces ≤ 48/255 → mapping 0.996-1.000 (fixed 0.98-0.99), generator
   from scratch 0.93-0.96. Analysis in progress.md. Also: CIFAR artifacts copied from the GCS bucket to the user's
-  `artifacts/` (cifar_zoo 2,880, cifar_zoo_test2 960, cifar_pilot, cifar_detector).
+  `artifacts/` (cifar_zoo 2,880, cifar_zoo_test2 960, cifar_pilot, cifar_detector). Later: `talk.tex` +3 CelebA
+  learned-probe slides (how, results, probe images; 135 pages), `results/celeba/learned/generator_k64/start_end.png`.
 - **2026-11-30 · mac** — `talk.tex` updated to 132 pages / 16 sections (user: everything not yet in the deck, CelebA
   with its mappings, Grad-CAM-style work): anchored-probe slides (section 11), sections 13 CelebA, 14 Explaining the zoo
   (now results, not proposals), 15 Open world, 16 Challenges (+ CelebA rows) and a one-table summary. New figures via

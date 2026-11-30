@@ -560,7 +560,7 @@ Findings to carry into the pilot:
   zoo as torch modules and trains probes through the three frozen backbones (each run once per step);
   `scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`, runs `configs/learned_runs/celeba.txt`; rng key 75.
   Ada job 107506: faces + learned change (≤ 48/255) mapping 0.996-1.000 on seeds 16-19 vs 0.98-0.99 for fixed probes;
-  generator from scratch 0.93-0.96. Analysis in progress.md.
+  generator from scratch 0.93-0.96. Analysis in progress.md. `talk.tex`: 3 slides on it at the end of the CelebA section (135 pages).
 - **2026-11-30** — `presentation/talk.tex` brought up to date (132 pages, 16 sections): anchored probes in the learned-probe
   section; new sections CelebA (8 attribute mappings spelled out, planting, zoo, pilot, test with CIs, errors, ablation,
   audit, hold-out + ConvNeXt), Explaining the zoo (results of class visualisation, attribution, saliency, cue matrices,
