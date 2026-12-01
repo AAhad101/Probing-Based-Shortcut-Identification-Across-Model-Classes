@@ -176,6 +176,8 @@ anything blocking. Keep about 10 entries; move older ones into the README change
   from scratch 0.93-0.96. Analysis in progress.md. Also: CIFAR artifacts copied from the GCS bucket to the user's
   `artifacts/` (cifar_zoo 2,880, cifar_zoo_test2 960, cifar_pilot, cifar_detector). Later: `talk.tex` +3 CelebA
   learned-probe slides (how, results, probe images; 135 pages), `results/celeba/learned/generator_k64/start_end.png`.
+- **2026-12-01 · mac** — `talk.tex` +1 slide after "What the generator learns": LSB probes as lowest-bit planes (from scratch
+  vs anchored ε 2), figure `presentation/figures/make_learned_lsb.py`; 138 pages.
 - **2026-12-01 · mac** — `talk.tex`: `\extmap{k}` (extensions map, stages 09-13) + overview slide at the start of LEARNED
   PROBES; section pages switch to it when the checkpoint is > 7 (checkpoints 9-13 now). 137 pages.
 - **2026-11-30 · mac** — `talk.tex` +1 slide after "Class visualisation: results": hidden tint of the plain class-vis

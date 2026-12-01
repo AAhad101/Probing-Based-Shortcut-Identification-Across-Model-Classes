@@ -1933,6 +1933,16 @@ LSB cue lives), the backward pass treats rounding as identity
 type (tier-0 knowledge). Direct pixels stay noise.}
 \end{frame}
 
+\begin{frame}{What the generator learns: LSB}
+\centering
+\includegraphics[height=0.57\textheight]{learned_probes_lsb.png}\\[2pt]
+{\scriptsize The change is invisible, so rows 3--4 show each probe's \alert{lowest bit} (set = channel on).
+\textbf{Left:} from scratch the generator only reshuffles noise ($\approx$ half the bits flip).
+\textbf{Right:} from a grey digit (lowest bits mostly 0) it \emph{writes} a new bit pattern within
+$\pm$2/255, invisible to the eye. Neither copies a cue (agreement with the closest cue $\approx$ 0.5 =
+unrelated): models are read by how they react, not by being shown their cue.}
+\end{frame}
+
 \begin{frame}{Learned probes, test: mapping (MNIST, seeds 20--23)}
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.25}

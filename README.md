@@ -556,6 +556,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-12-01** — `talk.tex` +1 slide "What the generator learns: LSB" (138 pages): before/after images and lowest-bit planes
+  of the LSB generator (from scratch) and the anchored generator (ε 2, post-hoc), next to the 5 true cue bit-planes; no probe
+  copies a cue (agreement ≈ 0.5). Figure: `presentation/figures/make_learned_lsb.py`.
 - **2026-12-01** — `talk.tex`: second pipeline map `\extmap` for the extensions (09 learned probes, 10 CIFAR-10, 11 CelebA,
   12 explaining, 13 open world) on a new overview slide "After the pipeline: the extensions" and on every later section page
   (checkpoints 9-13); 137 pages.
