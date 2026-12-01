@@ -556,6 +556,9 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-12-01** — `talk.tex`: second pipeline map `\extmap` for the extensions (09 learned probes, 10 CIFAR-10, 11 CelebA,
+  12 explaining, 13 open world) on a new overview slide "After the pipeline: the extensions" and on every later section page
+  (checkpoints 9-13); 137 pages.
 - **2026-11-30** — `talk.tex` +1 slide "Plain class visualisation: the hidden tint" (136 pages): the plain ascent changes
   pixels by ~2/255, mostly on the border, but its chroma still points to the cue (colour CNN m0 ρ0.998 s0: 3/4 classes).
   Figure from `presentation/figures/make_classvis_chroma.py --zoo <artifacts/zoo>` (local CPU, seconds).

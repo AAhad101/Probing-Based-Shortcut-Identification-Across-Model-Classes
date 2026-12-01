@@ -65,6 +65,26 @@
 \draw[arr] (s4) -- node[font=\tiny,right,inner sep=2pt] {labels} (s7);
 \end{tikzpicture}}
 
+% \extmap{k}: the extensions after the core pipeline (stages 09-13; 8 = core done, 09 next; -1: no status)
+\newcommand{\extmap}[1]{%
+\def\pipek{#1}%
+\begin{tikzpicture}
+\node[font=\scriptsize\bfseries,anchor=south west] at (-1.2,0.95) {> extend: better probes, new data};
+\node[stage=8] (e0) at (0,0)   {\textbf{01--08 core}\\zoo $\cdot$ probes $\cdot$ meta};
+\node[stage=9] (e9) at (2.9,0) {\textbf{09 learned probes}\\trained through the zoo};
+\node[stage=10] (e10) at (5.8,0) {\textbf{10 CIFAR-10}\\natural images};
+\node[stage=11] (e11) at (8.7,0) {\textbf{11 CelebA}\\real shortcuts};
+\node[font=\scriptsize\bfseries,align=left,anchor=west] at (-1.2,-2.3) {> open\\\ \ the box};
+\node[stage=12] (e12) at (2.9,-2.3) {\textbf{12 explaining}\\saliency $\cdot$ class vis};
+\node[stage=13] (e13) at (5.8,-2.3) {\textbf{13 open world}\\name each cue};
+\node[font=\scriptsize,align=left,anchor=west,text width=2.9cm] (ans) at (7.6,-2.3)
+  {no list of mappings:\\read the cue off the model};
+\draw[arr] (e0) -- (e9); \draw[arr] (e9) -- (e10); \draw[arr] (e10) -- (e11);
+\draw[arr] (e0) -- node[font=\tiny,left,inner sep=3pt,pos=0.45] {frozen models} (e12);
+\draw[arr] (e12) -- (e13); \draw[arr] (e13) -- (ans);
+\draw[arr,dashed] (e9) -- node[font=\tiny,right,inner sep=3pt,pos=0.45] {generator as prior} (e13);
+\end{tikzpicture}}
+
 % \checkpoint{k}{what was just finished}{done list}{next}: stored, and shown on the black
 % page of the section that follows (pipeline map + status, white on black)
 \newif\ifcppending
@@ -88,7 +108,7 @@
      {\scriptsize > checkpoint: \cptitle\ \ ok\quad\ \ > cd section\_\twod{\value{section}}}\par\vskip4pt
      {\fontsize{22}{26}\selectfont\bfseries \twod{\value{section}}\ \ \insertsectionhead\,\terminalcursor}\par
      \vskip8pt
-     {\centering\scalebox{0.7}{\tikzset{dark map}\pipemap{\cpk}}\par}
+     {\centering\scalebox{0.7}{\tikzset{dark map}\ifnum\cpk>7 \extmap{\cpk}\else\pipemap{\cpk}\fi}\par}
      \vskip8pt
      \begin{columns}[T,onlytextwidth]
      \begin{column}{0.6\textwidth}
@@ -1618,6 +1638,23 @@ LSB    & tier 2 & \textbf{1.00} & \textbf{1.00} & 0.94 & \textbf{0.90} & 0.87 & 
 % ============================================================
 \section{LEARNED PROBES}
 
+\begin{frame}{After the pipeline: the extensions}
+\centering
+\vskip4pt
+\extmap{-1}
+\vskip14pt
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\scriptsize\textbf{top row:} same audit, stronger: probes \emph{learned} through the frozen zoo, then
+the whole pipeline again on natural images (CIFAR-10) and on a shortcut we did not plant (CelebA).
+\end{column}
+\begin{column}{0.48\textwidth}
+\scriptsize\textbf{bottom row:} open the models: explain what drives each class, then name each
+class's cue \emph{without} the list of 4 mappings (the learned generator can serve as the image prior).
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{What the results say about probes}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
@@ -2192,7 +2229,7 @@ On MNIST the classical models add nothing to training.
 \end{enumerate}
 \end{frame}
 
-\checkpoint{8}{learned probes}
+\checkpoint{9}{learned probes}
   {\done{a probe generator trained through the frozen zoo}
    \done{colour mapping 0.96--0.99 on fresh seeds 20--23 (random: 0.73--0.83)}
    \done{reliance: no gain over random probes}
@@ -2595,7 +2632,7 @@ without knowing the cue, learned probes read it better than random ones, and mea
 \end{ibox}
 \end{frame}
 
-\checkpoint{8}{CIFAR-10}
+\checkpoint{10}{CIFAR-10}
   {\done{3,840 CIFAR models across 5 model classes}
    \done{fixed probes: colour mapping 0.90--0.95, LSB 0.78--0.82}
    \done{learned probes: mapping gain on both cues}
@@ -3116,7 +3153,7 @@ attribute is visible in ordinary probe images, so even tier-0 probes answer almo
 \end{ibox}
 \end{frame}
 
-\checkpoint{8}{CelebA}
+\checkpoint{11}{CelebA}
   {\done{CelebA zoo: 9,216 models, 8 attribute mappings, frozen heads + fine-tuned}
    \done{test: mapping 0.99, reliance Spearman up to 0.98}
    \done{transfers to an unseen backbone (ConvNeXt-T)}
@@ -3370,7 +3407,7 @@ the attribution. Tier 2 again: \texttt{cued} for mapping, \texttt{cue\_partial} 
 \end{enumerate}
 \end{frame}
 
-\checkpoint{8}{explanations}
+\checkpoint{12}{explanations}
   {\done{class visualisation, attribution, saliency, cue matrices on MNIST and CIFAR}
    \done{class visualisation draws the shortcut colour}}
   {name each class's cue \emph{without} the list of mappings}
@@ -3563,7 +3600,7 @@ meta-classifier stays the strongest closed-world tool and the only one that also
 \end{frame}
 
 % ============================================================
-\checkpoint{8}{open world}
+\checkpoint{13}{open world}
   {\done{zoo, probes, meta-classifiers on MNIST, CIFAR-10 and CelebA}
    \done{learned and anchored probes; explanations; open-world cue naming}}
   {what was hard, and how we solved it}
