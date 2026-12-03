@@ -1,0 +1,38 @@
+% Learned probes: generator -> probes -> frozen target -> descriptor -> reader;
+% gradients back to the generator.
+\begin{tikzpicture}[pb/.style={draw=black,line width=0.8pt,
+  minimum height=1.25cm,text width=2.35cm,
+    align=center,font=\scriptsize,fill=white,inner sep=3pt},
+  pdk/.style={pb,fill=black,text=white}, pnw/.style={pb,line width=1.8pt},
+  plab/.style={font=\tiny,inner sep=2pt}]
+\node[pnw] (g) at (0,2.3) {\textbf{generator}
+  $G_\theta$\\deep linear\\learned codes $z$};
+\node[pb,text width=3.3cm] (zoo) at (3.3,2.3)
+  {\textbf{model zoo}\\4,800 trained targets\\
+  {\tiny kind $\times$ cue family $\times$ mapping $\times$ $\rho$ $\times$
+    seed}};
+\node[pb] (p) at (0,0) {\textbf{learned probes}\\$x = G_\theta(z)$\\$k$ images};
+\node[pb] (t) at (2.65,0) {\textbf{frozen target}\\CNN $\cdot$ MLP $\cdot$
+  ResNet\\(+ LSB LR, SVM)};
+\node[pb] (d) at (5.3,0) {\textbf{descriptor}\\log-probs, $k\times5$};
+\node[pdk,text width=2.35cm] (m) at (7.95,0)
+  {\textbf{reader}\\1-layer MLP\\(multi-task)};
+\node[pb,minimum height=0.95cm,text width=2.45cm] (o1) at (10.95,0.65)
+  {\textbf{(i) mapping}\\4-way, chance 0.25};
+\node[pb,minimum height=0.95cm,text width=2.45cm] (o2) at (10.95,-0.65)
+  {\textbf{(ii) reliance}\\acc(A) $-$ acc(B)};
+\node[pb,minimum height=0.95cm] (l) at (7.95,-2.2) {\textbf{loss}\\CE $+\
+  \lambda\cdot$MSE};
+\node[pb,minimum height=0.95cm,text width=2.45cm] (y) at (10.95,-2.2)
+  {\textbf{labels}\\mapping id, true reliance};
+\draw[arr] (g) -- (p);
+\draw[arr] (t.north |- zoo.south) -- node[plab,right] {one target at a time}
+  (t.north);
+\draw[arr] (p) -- (t); \draw[arr] (t) -- (d); \draw[arr] (d) -- (m);
+\draw[arr] (m.east) -- (o1.west); \draw[arr] (m.east) -- (o2.west);
+\draw[arr] (m) -- (l); \draw[arr] (y) -- (l);
+\draw[pgrad] (l.west) -- (-1.75,-2.2) -- node[plab,left,align=right]
+  {update\\$\theta$, $z$} (-1.75,2.3) -- (g.west);
+\node[plab,above] at (2.65,-2.2) {gradients flow back through the frozen target
+  (its weights never change)};
+\end{tikzpicture}

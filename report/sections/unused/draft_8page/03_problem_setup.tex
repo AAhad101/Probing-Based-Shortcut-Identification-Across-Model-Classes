@@ -1,0 +1,112 @@
+\section{Problem Setup and Data}\label{sec:setup}
+% Budget: about 1.5 pages including the two cue figures, Table 2 and Figure 4.
+
+\subsection{Classes, cues and class \texorpdfstring{$\to$}{->} cue mappings}
+% \begin{outline}
+%   \item Paired classes and the cue set; notation.
+%   \item The set of mappings (mutually deranged); chance level of the detector.
+% \end{outline}
+We follow SpuCoMNIST and group the ten MNIST digits into five classes of two digits
+each, $\{0,1\}, \{2,3\}, \dots, \{8,9\}$, so a classifier outputs five probabilities and
+chance accuracy is $0.2$. Images are stored as $28 \times 28 \times 3$ RGB with 8-bit
+values; 600 images per digit are held out of the MNIST training set for validation
+(54,000 remain for training), and the 10,000 test images form the test sets of
+\cref{sec:testsets}. There are five cues, one per class, and every image carries exactly
+one. A mapping $m$ assigns a cue to each class, so $m(y)$ is the cue paired with class
+$y$ in training. We fix four mappings (\cref{tab:mappings}), shared by both cue
+families. They are mutually deranged: no class has the same cue in two mappings, so no
+class gives the answer away more easily than another, and predicting the mapping is a
+four-way problem with chance $0.25$. The cues come from two families at opposite ends of
+visibility.
+
+\begin{table}[H]\centering\footnotesize
+\caption{The four class $\to$ cue mappings (colour / LSB pattern).}\label{tab:mappings}
+\input{diagrams/mappings_table}
+\end{table}
+
+\paragraph{Colour.} Each cue is one of five well-separated colours (red, green, yellow,
+blue, purple). The digit stroke is multiplied by the colour, so it takes on the colour
+while the background stays black (\cref{fig:colour-cue}). Every model class in our zoo
+can see this cue.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.3\linewidth]{data/mnist_colour_class_x_cue.png}
+  \caption[The colour cue]{\textbf{The colour cue.} One image of each class (rows)
+    drawn with each of the five cues (columns).}\label{fig:colour-cue}
+\end{figure}
+
+\paragraph{Least significant bit (LSB).} Each cue is a fixed random pattern of bits, one
+per pixel and channel; it replaces the lowest bit of every value, which changes each value
+by at most 1 out of 255. The image looks like the plain digit (\cref{fig:lsb-cue}), so the
+cue can be neither seen nor named, like a sensor's noise pattern. To keep it intact we use
+no augmentation, no resizing that mixes pixels and no reduced-precision formats, and the
+classical models on this family read raw pixels, since HOG features cannot see the cue.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.55\linewidth]{data/mnist_lsb_class_x_cue.png}
+  \caption[The LSB cue]{\textbf{The least-significant-bit cue.} The images as a model
+    sees them (left) and their lowest bit (right).}\label{fig:lsb-cue}
+\end{figure}
+
+\subsection{Shortcut strength \texorpdfstring{$\rho$}{rho}}
+% \begin{outline}
+%   \item Definition of $\rho$; the uninformative value.
+% \end{outline}
+The strength of the shortcut is the fraction $\rho$ of training images of each class that
+carry the mapped cue $m(y)$; the remaining images are spread evenly over the other four
+cues. At $\rho = 0.2$ the cue carries no information about the label; at $\rho = 1$ it
+predicts the label perfectly. A pilot study showed that models hardly use the cue until
+$\rho$ is close to 1, so the MNIST zoo uses $\rho \in \{0.95, 0.98, 0.99, 0.995,
+0.998\}$, plus $\rho = 1$, analysed separately. No dataset is stored: every split is
+regenerated from (cue family, mapping, $\rho$, seed, split) with seeded random number
+generators, and the cue assignment does not depend on the family, so a colour and an LSB
+dataset with the same arguments differ only in how the cue is drawn.
+
+\subsection{Three test sets on the same images}\label{sec:testsets}
+% \begin{outline}
+%   \item TEST-A (correlated at $\rho$), TEST-B (balanced), TEST-C (never the
+%         mapped cue).
+% \end{outline}
+Each model has three test sets associated with it: TEST-A, TEST-B, and TEST-C.
+\begin{itemize}[nosep]
+	\item TEST-A: This test set contains the same shortcut strength as the train set.
+	\item TEST-B: This test has no shortcut strength, where each (class,cue) pair is
+	equally possible.
+	\item TEST-C: This test does not contain the mapping from TEST-A.
+\end{itemize}
+The correlation matricies of the differen classes are shown in Figure \ref{fig:testsets}.
+\diagramcap[H]{testsets}{fig:testsets}{Test set correlation matricies}{}
+
+\subsection{Reliance}
+% \begin{outline}
+%   \item Definition: reliance $= \mathrm{acc}(\text{TEST-A}) -
+%         \mathrm{acc}(\text{TEST-B})$; range and interpretation.
+% \end{outline}
+Reliance is the metric that is utilized by us to define how much a given model is depending
+ upon a shortcut. It is defined as: reliance $= \mathrm{acc}(\text{TEST-A}) - \mathrm{acc}(\text{TEST-B})$.
+It is close to 0 for a model that ignores the cue and at most about 0.8 for one that
+uses only the cue (TEST-B accuracy cannot fall below chance, 0.2).
+
+\subsection{The meta-classifier tasks}
+% \begin{outline}
+%   \item Task 1: predict the mapping (classification).
+%         Task 2: predict reliance (regression).
+%   \item Auditor knowledge tiers (nothing / cue type / the cues).
+%   \item Assumptions: black-box access to class probabilities only.
+% \end{outline}
+
+Our meta-classifiers have two tasks:
+\begin{itemize}[nosep]
+	\item Task 1: Predict the mapping of the cue learned.
+	\item Task 2: Predict the relianc of the model on the cue.
+\end{itemize}
+Our meta-classifier can have three tiers of knowledge of the cue:
+\begin{itemize}[nosep]
+	\item Zero Knowledge: The meta-classifier has no knowledge about the cue.
+	\item Partial Knowledge: Has information of the cue type (LSB/Color), not the mapping.
+	\item Complete Knowledge: Has the cues themselves (the five colours or bit patterns),
+	but not the mapping.
+\end{itemize}
+
+We make no assumption about the architecture of the model being analyzed other than the
+fact that we have access to the ouput probabilities of the model.

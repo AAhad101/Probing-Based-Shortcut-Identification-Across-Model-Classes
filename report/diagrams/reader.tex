@@ -1,0 +1,25 @@
+% The reader and one training step of the learned probes.
+\begin{tikzpicture}[rl/.style={lay,minimum height=1.3cm,text width=1.6cm},
+  rk/.style={rl,fill=black,text=white}]
+\node[rl,fill=black!12] (p) at (0,0) {\textbf{64 probes}\\$3\times28\times28$};
+\node[rl,text width=2.1cm] (t) at (2.3,0) {\textbf{32 frozen models}\\one batch,
+  drawn\\from training seeds};
+\node[rl] (d) at (4.6,0) {\textbf{descriptor}\\log-probs\\$64\times5 = 320$};
+\node[rk] (bn) at (6.75,0) {\textbf{BatchNorm}\\(no scale/shift)\\320};
+\node[rk] (h) at (8.9,0) {\textbf{Linear + ReLU}\\320 $\to$ 128};
+\node[rk,minimum height=0.85cm] (m) at (11.2,0.75) {\textbf{mapping}\\128 $\to$
+  4 logits};
+\node[rk,minimum height=0.85cm] (r) at (11.2,-0.75) {\textbf{reliance}\\128
+  $\to$ 1};
+\foreach \a/\b in {p/t,t/d,d/bn,bn/h} \draw[arr] (\a) -- (\b);
+\draw[arr] (h.east) -- (m.west); \draw[arr] (h.east) -- (r.west);
+\node[rl,minimum height=0.9cm,text width=4.6cm] (l) at (9.95,-2.3)
+  {\textbf{loss} = cross-entropy(mapping)\\$+\ \lambda\,\cdot$
+  MSE(standardised reliance), $\lambda{=}1$};
+\draw[arr] (m.east) -- ++(0.35,0) |- (l.east); \draw[arr] (r.south) --
+  (r.south |- l.north);
+\draw[pgrad] (l.west) -- (0,-2.3) -- node[font=\tiny,left,align=right]
+  {Adam 3e-4\\updates codes,\\generator, reader} (p.south);
+\node[font=\tiny,above right] at (0.15,-2.3)
+  {gradient passes through the frozen models (their weights never change)};
+\end{tikzpicture}

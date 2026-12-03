@@ -1,0 +1,22 @@
+\section{Introduction}\label{sec:intro}
+% Budget: about 0.75 page including Figure 1.
+
+\begin{outline}
+  \item \textbf{Motivation.} What a shortcut is and why it matters (Waterbirds
+        background, hospital-specific X-ray noise); a shortcut model looks fine on
+        test data that carries the same correlation.
+  \item \textbf{What has been done so far.} Data-side checks, group-robust
+        training (needs group labels), slice discovery and vision-language auditors
+        (need data where the shortcut breaks, or a nameable cue), saliency
+        (white-box, one image at a time), probing meta-classifiers for backdoors
+        (MNTD, ULP, ProbeGen). None identifies \emph{which} shortcut a black-box
+        model uses and \emph{how much} it relies on it.
+  \item \textbf{What we do.} Audit the model, not the data: feed probes through a
+        frozen model and train a meta-classifier on a zoo of models with known
+        shortcuts to predict (i) the class $\to$ cue mapping and (ii) the reliance;
+        fixed and learned probes; five model classes; MNIST, CIFAR-10, CelebA;
+        explanations and an open-world variant (\cref{fig:pipeline}).
+  \item Contributions as 3--4 one-line bullets.
+\end{outline}
+
+\diagramcap[t]{pipeline_full}{fig:pipeline}{Overview}{}

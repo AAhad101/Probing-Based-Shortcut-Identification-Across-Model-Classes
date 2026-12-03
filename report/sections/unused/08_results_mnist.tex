@@ -1,0 +1,62 @@
+\section{Results: Fixed Probes on MNIST}\label{sec:results-mnist}
+
+\subsection{Mini detector (go / no-go)}
+\begin{outline}\item Stage-3 check on the first zoo seeds.\end{outline}
+
+\subsection{Development experiment 1: each probe type alone}
+\begin{outline}\item Mapping and reliance per probe type,
+  vs the entropy control.\end{outline}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:dev-types}
+  \begin{tabular}{llcccc}\toprule
+  Family &
+    Probe type &
+    Mapping acc. &
+    Reliance $\rho_s$ &
+    Entropy mapping &
+    Entropy reliance \\\midrule
+   & & & & & \\
+  \bottomrule\end{tabular}
+\end{table}
+
+\subsection{Development experiment 2: tiers and cumulative tiers}
+\begin{outline}\item Per tier and cumulative;
+  differences between heads.\end{outline}
+\fig{results_mnist/dev_tiers_reliance_scatter.png}%
+  {0.85\linewidth}{fig:dev-tiers}
+
+\subsection{Meta-classifier hyperparameters}
+\begin{outline}\item Grids swept and values chosen (details in
+  \cref{app:hparams}).\end{outline}
+
+\subsection{Test results: mapping}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:test-mapping}
+  \begin{tabular}{llccc}\toprule
+  Family & Head & Tier 0 & Tier 1 & Tier 2 \\\midrule
+   & & & & \\
+  \bottomrule\end{tabular}
+\end{table}
+\fig{results_mnist/test_tiers.png}{0.9\linewidth}{fig:test-tiers}
+
+\subsection{Test results: reliance}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:test-reliance}
+  \begin{tabular}{llccc}\toprule
+  Family & Head & Tier 0 & Tier 1 & Tier 2 \\\midrule
+   & & & & \\
+  \bottomrule\end{tabular}
+\end{table}
+\fig{results_mnist/test_reliance_scatter.png}%
+  {0.85\linewidth}{fig:test-reliance-scatter}
+
+\subsection{Descriptor variants and the entropy control}
+\begin{outline}\item Full vs centred vs entropy,
+  with paired intervals.\end{outline}
+
+\subsection{By target model class}
+\fig{results_mnist/test_by_target.png}{0.9\linewidth}{fig:test-by-target}
+
+\subsection{Discussion}
+\begin{outline}\item What the fixed-probe results say; which probes matter;
+  colour vs LSB.\end{outline}

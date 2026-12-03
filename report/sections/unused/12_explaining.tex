@@ -1,0 +1,32 @@
+\section{Explaining the Zoo}\label{sec:explain}
+
+\subsection{Background: Grad-CAM and gradient-based explanations}
+\diagram{gradcam}{fig:gradcam}
+
+\subsection{Descriptor attribution: which probes decide the mapping}
+\begin{outline}\item Gradient $\times$ input on the descriptor;
+  shares per probe type and class output.\end{outline}
+\fig{explain/mnist_attribution_colour_tier0.png}{0.9\linewidth}{fig:attr-mnist}
+
+\subsection{Permutation importance: shuffle one probe type}
+\fig{explain/mnist_permutation_colour_tier0.png}{0.9\linewidth}{fig:perm-mnist}
+
+\subsection{Saliency on the learned probes}
+\fig{explain/mnist_saliency_top_probes_colour.png}%
+  {0.7\linewidth}{fig:saliency-mnist}
+
+\subsection{Cue \texorpdfstring{$\to$}{->} class matrices}
+\fig{explain/mnist_cue_matrix_grid_colour.png}%
+  {0.85\linewidth}{fig:cue-matrix-grid}
+\fig{explain/mnist_cue_follow_vs_reliance.png}{0.9\linewidth}{fig:cue-follow}
+
+\subsection{Class visualisation}
+\begin{outline}\item Plain gradient ascent vs regularised (jitter, blur,
+  total variation).\end{outline}
+\fig{explain/class_vis_colour_robust_tv0p003.png}{0.7\linewidth}{fig:class-vis}
+
+\subsection{The same explanations on CIFAR-10}
+\fig{explain/cifar_cue_follow_vs_reliance.png}%
+  {0.9\linewidth}{fig:cue-follow-cifar}
+
+\subsection{Discussion}

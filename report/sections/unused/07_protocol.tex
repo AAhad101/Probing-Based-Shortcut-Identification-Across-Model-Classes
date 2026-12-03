@@ -1,0 +1,31 @@
+\section{Evaluation Protocol}\label{sec:protocol}
+
+\subsection{Development and locked test seeds}
+\begin{outline}
+  \item Dev seeds vs locked test seeds; rule that test seeds are scored once.
+\end{outline}
+\diagram{protocol_mnist}{fig:protocol}
+
+\subsection{Cross-validation and tuning}
+\begin{outline}
+  \item Leave-one-seed-out outer CV; inner seed-grouped folds for tuning.
+  \item Final evaluation: tune once on dev (tier 0, full descriptor), test once.
+\end{outline}
+
+\subsection{Metrics}
+\begin{outline}
+  \item Mapping accuracy; reliance Spearman (overall and within $\rho$); chance
+        levels.
+  \item Entropy control as a baseline.
+\end{outline}
+
+\subsection{Confidence intervals}
+\begin{outline}
+  \item Two-stage seed bootstrap; paired differences.
+\end{outline}
+
+\subsection{Post-hoc analyses}
+\begin{outline}
+  \item Policy for experiments run after the test seeds were spent and how they
+        are labelled.
+\end{outline}

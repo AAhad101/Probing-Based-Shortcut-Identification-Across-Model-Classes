@@ -168,6 +168,30 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the README changelog.
 
+- **2026-12-03 · mac (later)** — Report scrapped and rebuilt as a conference-paper outline (user's structure:
+  Intro / Methodology (base: MNIST, ρ+reliance, zoo, fixed probes, heads, learned probes; extensions: CIFAR,
+  CelebA) / Results (MNIST + SVM anchored fix, CIFAR, CelebA) / Explaining / Open world / Conclusion). 10 pt,
+  5.5 × 9 in text block; 6 tables filled from the talk's result slides, single-example figures from
+  `report/figures/paper/make_paper_figures.py`, new diagram `diagrams/pipeline_full.tex` (learned-probe branch).
+  Previous drafts in `report/sections/unused/`. Bibliography commented out until the first \cite.
+  Later: 2 cm margins, compact captions/float gaps, learned-pipeline diagram at 0.7 width, colour learned probe
+  = index 7. **Full report context for a new conversation: `docs/report_handoff.md`**; helper scripts
+  `tools/report/{local_compile.sh,make_zips.sh,texlyre_zip.py,wrap_tex.py}`.
+- **2026-12-03 · mac** — Report restructured for the 8-page single-column conference format (user): sections
+  00-08 (abstract, intro, related work, setup+data, method, MNIST results, extensions, discussion, conclusion),
+  page budget in a comment at the top of each file; old section/appendix files kept in `report/sections/unused/`;
+  no TOC, appendices off. The user's own text kept verbatim; §1.2 + §2 condensed into one Related Work section;
+  §4 folded into §3. Later: Related Work taken out of the build (file kept), new sections 07_explanations and
+  08_open_world (outlines with real numbers from progress.md / results summaries); learned probes dropped from
+  the report (user: not an important extension). Backup of the pre-restructure report in `$TMPDIR/report_backup_pre8p` (Mac, temporary).
+- **2026-12-02 · mac** — Report skeleton `report/` for Overleaf (user writes it by hand: structure only, no text):
+  `main.tex` + `sections/` (00-15, appendices A-E) with grey `outline` writing prompts, skeleton tables, 119 figures
+  copied into `report/figures/<section>/`; the talk's diagrams redrawn natively in TikZ, one file each in
+  `report/diagrams/` (`\diagram{file}{label}`, styles in `diagrams/styles.tex`). Uploads (not committed): `report.zip`
+  (Overleaf), `report_texlyre.zip` (TeXlyre project-export layout: manifest.json, projects.json, projects/<id>/files/).
+  Written as prose at the user's request: §1.2 prior work (8 method families, R1-R6, filled ✓/✗ table) and §2
+  Related Work (6 subsections; fixed lonely \item errors after the outline lines had been deleted); §2 restructured; `references.bib` 35 entries (one field per line); all report sources reflowed to
+  ≤ 80 columns, one sentence per line (checked: LaTeX input and PDF text unchanged) (proposal refs + standard papers), bibliography on. Compiles (checked locally with uncached packages skipped).
 - **2026-11-30 · mac → Ada** — CelebA learned probes (user: train on dev seeds, score on the spent seeds 16-19, no new
   test seeds): `celeba/learned.py` (TorchHead = saved lr/svm/mlp heads as torch, FaceGenerator / AnchoredFaces at 224,
   one backbone pass per step), `scripts/celeba/learn_probes.py`, `slurm/celeba/learn_probes.sbatch`,

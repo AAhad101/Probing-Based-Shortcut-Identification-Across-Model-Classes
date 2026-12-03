@@ -1,0 +1,19 @@
+% The 8 CelebA mappings: (attribute, direction); id = 2 x attribute index + (0
+% for +, 1 for -).
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cl%
+  >{\raggedright\arraybackslash}p{3.6cm}%
+  >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+id & mapping & smiling faces are mostly & non-smiling faces are mostly \\
+\midrule
+0 & \textbf{+Male} & men & women \\
+1 & \textbf{$-$Male} & women & men \\
+2 & \textbf{+Eyeglasses} & wearing glasses & without glasses \\
+3 & \textbf{$-$Eyeglasses} & without glasses & wearing glasses \\
+4 & \textbf{+Bangs} & with bangs & without bangs \\
+5 & \textbf{$-$Bangs} & without bangs & with bangs \\
+6 & \textbf{+Black\_Hair} & black-haired & not black-haired \\
+7 & \textbf{$-$Black\_Hair} & not black-haired & black-haired \\
+\bottomrule
+\end{tabular}

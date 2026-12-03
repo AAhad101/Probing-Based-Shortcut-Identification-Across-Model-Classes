@@ -1,0 +1,26 @@
+\section{Open World: Naming the Cue of Each Class}\label{sec:openworld}
+% Budget: about 0.75 page, one figure or a small table. Post-hoc, development seeds.
+
+\begin{outline}
+  \item Problem: the auditor of \cref{sec:method} picks one of four known
+        mappings. In the open world we want, for every class, the cue it relies on
+        ($5^5$ possible answers, chance 0.20 per class), without a list of mappings.
+  \item Readout from the cue matrices (\cref{sec:explain}): colour per-class 0.90
+        (all five classes right 0.67); LSB only 0.48, because CNN and ResNet do not
+        read the LSB cue on an image without a digit.
+  \item Cue synthesis by trigger inversion: optimise an input through the frozen
+        model until it predicts a class, then read the colour or bit plane off the
+        result. Knowing only the cue type (stamp mode): per-class 0.84 for colour
+        and 0.84 for LSB; knowing nothing (free mode): 0.49 colour, 0.52 LSB.
+  \item Class visualisation as a predictor: pushing a grey digit towards each class
+        gives the mapping for 0.96 of colour models (with regularisation) and 0.91 of
+        LSB models (plain ascent; blur would destroy the LSB cue).
+  \item Caveat: all of these need gradients (white-box), so they complement the
+        black-box auditor rather than replace it.
+\end{outline}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.8\linewidth]{openworld/inversion_colour_stamp_summary.png}
+  \caption[Cue synthesis by trigger inversion]{\textbf{Cue synthesis by trigger
+    inversion.} \captodo}\label{fig:inversion}
+\end{figure}

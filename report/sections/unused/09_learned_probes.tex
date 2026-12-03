@@ -1,0 +1,61 @@
+\section{Learned Probes}\label{sec:learned}
+
+\subsection{Motivation}
+\begin{outline}\item What the fixed-probe results leave open;
+  idea of optimising the probes.\end{outline}
+\diagram{learned_pipeline}{fig:learned-pipeline}
+
+\subsection{Method}
+\subsubsection{Probe sources}
+\begin{outline}\item Generator, direct pixels, random baseline.\end{outline}
+\subsubsection{The probe generator}
+\diagram{generator}{fig:generator}
+\subsubsection{The reader and the training step}
+\diagram{reader}{fig:reader}
+\subsubsection{Differentiable targets and quantisation}
+\begin{outline}\item Gradients through the frozen zoo models;
+  uint8 quantisation; which models have no gradient.\end{outline}
+
+\subsection{Protocol}
+\begin{outline}\item Training, stopping and fresh test seeds; the new test zoo;
+  no tuning.\end{outline}
+\diagram{learned_seeds}{fig:learned-seeds}
+
+\subsection{What the generator learns}
+\fig{learned/learned_probes_colour.png}{0.9\linewidth}{fig:learned-colour}
+\fig{learned/learned_probes_lsb.png}{0.9\linewidth}{fig:learned-lsb}
+
+\subsection{Test results}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:learned-test}
+  \begin{tabular}{lllcc}\toprule
+  Family & Source & Head & Mapping acc. & Reliance $\rho_s$ \\\midrule
+   & & & & \\
+  \bottomrule\end{tabular}
+\end{table}
+\fig{learned/learned_by_kind_mnist.png}{0.9\linewidth}{fig:learned-by-kind}
+
+\subsection{The LSB-SVM blind spot}
+\begin{outline}\item Symptom, measured cause.\end{outline}
+
+\subsection{Anchored probes}
+\begin{outline}\item Real digit + bounded learned change; variants and masks;
+  results.\end{outline}
+\fig{learned/anchored_probes.png}{0.9\linewidth}{fig:anchored-probes}
+\fig{learned/anchored_by_kind.png}{0.9\linewidth}{fig:anchored-by-kind}
+
+\subsection{Comparison with the ProbeGen architecture}
+\begin{outline}\item Paper generator and reader;
+  why the reader stalls.\end{outline}
+\fig{learned/probes_colour_probegen.png}{0.85\linewidth}{fig:probegen}
+
+\subsection{Ablations}
+\begin{outline}\item Number of probes $k$, initialisation seeds,
+  quantisation.\end{outline}
+
+\subsection{Transfer to model classes not seen in training}
+\begin{outline}\item Probes learned through neural targets,
+  tested on classical ones.\end{outline}
+
+\subsection{Discussion}
+\begin{outline}\item What the learned probes say.\end{outline}

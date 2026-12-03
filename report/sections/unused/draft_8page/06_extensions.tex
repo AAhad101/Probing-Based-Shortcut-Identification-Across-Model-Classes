@@ -1,0 +1,23 @@
+\section{Extensions}\label{sec:extensions}
+% Budget: about 1 page. Each subsection = one paragraph + one figure or table.
+
+\subsection{Natural images: CIFAR-10}\label{sec:cifar}
+\begin{outline}
+  \item Same pipeline on CIFAR-10 (grey, cropped to 28, five paired classes),
+        own $\rho$ grid chosen by the same rule.
+  \item Test: mapping 90--95\% colour, 78--82\% LSB; why LSB is harder on
+        natural images (one sentence).
+\end{outline}
+
+\subsection{Real shortcuts: CelebA}\label{sec:celeba}
+\begin{outline}
+  \item Target: Smiling; the shortcut is a real attribute (e.g.\ eyeglasses)
+        correlated with the label in one of two directions: 8 mappings, chance
+        12.5\% (\cref{fig:celeba}).
+  \item Zoo: linear/SVM/MLP heads on frozen ResNet-50, ViT-B/16 and CLIP features,
+        plus fine-tuned networks.
+  \item Test: mapping 99\%, reliance Spearman 0.91--0.98; the entropy control is
+        strong here too.
+\end{outline}
+
+\diagramcap[H]{celeba_planting}{fig:celeba}{Planting a real shortcut in CelebA}{}

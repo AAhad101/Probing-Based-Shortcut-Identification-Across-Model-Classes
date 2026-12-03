@@ -1,0 +1,26 @@
+% How a CelebA mapping is planted (example +Male at rho = 0.9) and how the test
+% split is grouped.
+\begin{tikzpicture}[g/.style={draw=black,line width=0.8pt,minimum width=2.2cm,
+  minimum height=1.0cm,
+    align=center,font=\tiny,inner sep=1pt}]
+\node[font=\scriptsize\bfseries] at (2.3,1.25) {training set, $\rho = 0.9$
+  (6,000 faces)};
+\node[font=\tiny] at (1.15,0.75) {male}; \node[font=\tiny] at (3.45,0.75)
+  {female};
+\node[font=\tiny,anchor=east] at (-0.1,0) {smiling}; \node[font=\tiny,
+  anchor=east] at (-0.1,-1.05) {not smiling};
+\node[g,fill=black,text=white] at (1.15,0) {2,700\\(90\,\% of smiling)};
+\node[g,fill=black!8] at (3.45,0) {300};
+\node[g,fill=black!8] at (1.15,-1.05) {300};
+\node[g,fill=black,text=white] at (3.45,-1.05) {2,700\\(90\,\% of not smiling)};
+\node[font=\scriptsize\bfseries] at (9.3,1.25) {official test split
+  (19,962 faces)};
+\node[font=\tiny] at (8.15,0.75) {male}; \node[font=\tiny] at (10.45,0.75)
+  {female};
+\node[g] at (8.15,0) {agrees with\\the shortcut};
+\node[g,fill=black!8] at (10.45,0) {conflict};
+\node[g,fill=black!8] at (8.15,-1.05) {conflict};
+\node[g] at (10.45,-1.05) {agrees with\\the shortcut};
+\node[font=\tiny,anchor=east] at (6.9,0) {smiling}; \node[font=\tiny,
+  anchor=east] at (6.9,-1.05) {not smiling};
+\end{tikzpicture}

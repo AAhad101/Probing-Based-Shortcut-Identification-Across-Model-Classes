@@ -1,0 +1,21 @@
+% TEST-A / B / C as (class x cue) frequency grids; mapped cue on the diagonal.
+\begin{tikzpicture}
+\foreach \gx/\name/\cap in {0/TEST-A/{cue as in training ($\rho$)},
+  4.6/TEST-B/{every (class, cue) pair equally often},
+  9.2/TEST-C/{never the mapped cue}} {
+  \node[font=\small\bfseries] at (\gx+0.84,1.45) {\name};
+  \node[font=\tiny,text width=3.6cm,align=center] at (\gx+0.84,-1.55) {\cap};
+}
+\foreach \r in {0,...,4} \foreach \c in {0,...,4} {
+  \ifnum\r=\c \node[cell,fill=black,text=white] at (\c*0.42,0.84-\r*0.42) {.95};
+  \else \node[cell,fill=black!6] at (\c*0.42,0.84-\r*0.42) {.01}; \fi
+  \node[cell,fill=black!30] at (4.6+\c*0.42,0.84-\r*0.42) {.20};
+  \ifnum\r=\c \node[cell,fill=white,draw=black!25] at (9.2+\c*0.42,0.84-\r*0.42)
+    {0};
+  \else \node[cell,fill=black!36] at (9.2+\c*0.42,0.84-\r*0.42) {.25}; \fi
+}
+\node[font=\tiny,rotate=90] at (-0.5,0) {class};
+\node[font=\tiny] at (5.44,-2.05) {rows: class $\cdot$ columns: cue,
+  ordered so each class's mapped cue is on the diagonal $\cdot$ TEST-A shown at
+  $\rho = 0.95$};
+\end{tikzpicture}

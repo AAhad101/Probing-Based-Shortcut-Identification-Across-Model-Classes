@@ -1,0 +1,39 @@
+\section{Open World}\label{sec:openworld}
+% Budget: about 0.5 page including Figure 13 and Table 6. Post-hoc, development seeds.
+
+\subsection{How the ascent looks}\label{sec:ow-ascent}
+\begin{outline}
+  \item Goal: name each class's cue without the list of four mappings ($5^5$
+        answers, chance 0.2 per class).
+  \item Cue synthesis: optimise an input through the frozen model until it predicts
+        a class, then read the colour or bit plane off it
+        (\cref{fig:open-world}).
+\end{outline}
+
+\begin{figure}[t]\centering
+  \includegraphics[width=0.6\linewidth]{paper/open_world_example.png}
+  \caption[Cue synthesis for one model]{\textbf{Cue synthesis for one model} (CNN,
+    colour): the input synthesised for each class; the swatch is the true cue of
+    that class.}\label{fig:open-world}
+\end{figure}
+
+\subsection{Results of identification}\label{sec:ow-results}
+\begin{outline}
+  \item The more the auditor knows about the cue, the better
+        (\cref{tab:open-world}); all need gradients except the matrix readout.
+\end{outline}
+
+\begin{table}[t]\centering\footnotesize
+\caption{Naming each class's cue in the open world: share of classes whose cue is
+  identified (chance 0.2).}\label{tab:open-world}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Method & Knows & Colour & LSB & Needs \\
+\midrule
+Cue-matrix readout     & the real cues & 0.90      & 0.48 & forward passes \\
+Cue synthesis, stamp   & cue type      & 0.84      & 0.84 & gradients \\
+Cue synthesis, free    & nothing       & 0.49      & 0.52 & gradients \\
+Class visualisation    & nothing       & 0.53--0.58 & 0.74 & gradients \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,90 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+% Single-column layout, 10 pt, 2 cm margins on A4 (change margin= to adjust).
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,
+  urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{figures/}}
+
+% Compact floats: small captions, less space around figures and tables.
+\captionsetup{font=small,skip=4pt}
+\captionsetup[sub]{font=footnotesize,skip=2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}  % between a top/bottom float and text
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}      % between two floats
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}     % around [h]/[H] floats
+
+% -------------------------------------------------------------- outline helpers
+% The grey boxes are writing prompts. Delete each one once its part is written,
+% or set \showoutlinefalse to hide all of them at once.
+\newif\ifshowoutline
+\showoutlinetrue
+\newenvironment{outline}
+  {\par\ifshowoutline\smallskip\begingroup\color{gray}\small\itshape
+   \noindent{\upshape\bfseries To write:}\else\setbox0\vbox\bgroup\fi
+   \begin{itemize}[nosep,leftmargin=1.5em]}
+  {\end{itemize}\ifshowoutline\endgroup\smallskip\else\egroup\fi\par}
+
+% Placeholder caption, so missing captions are easy to find.
+\newcommand{\captodo}{\textcolor{red}{[caption to be written]}}
+
+% One-figure placeholder: \fig{path}{width}{label} (never taller than 85% of the
+% page: very tall images are shrunk to fit, keeping their proportions)
+\newcommand{\fig}[3]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#2,height=0.85\textheight,keepaspectratio]{#1}
+  \caption{\captodo}\label{#3}
+  \end{figure}}
+
+% Two-line table header cell: \headcell{top\\bottom}
+\newcommand{\headcell}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}
+
+% Native TikZ diagrams (one file each in diagrams/): \diagram{file}{label}
+\input{diagrams/styles}
+
+% ---------------------------------------------------------------- title
+\title{Probing-Based Shortcut Identification Across Model Classes}
+\author{Kaushik Yadala \qquad Abdul Ahad Shoeb\\[2pt]
+  {\normalsize Statistical Methods in AI (SMAI) course project, IIIT Hyderabad}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+
+% Page limit: 8 pages from the title to the end of the conclusion; references do
+% not count. Each section file starts with its page budget.
+\input{sections/01_introduction}
+\input{sections/02_method}
+\input{sections/03_results}
+\input{sections/04_explaining}
+\input{sections/05_open_world}
+\input{sections/06_conclusion}
+
+% References (references.bib). Turned off while nothing is cited yet (BibTeX stops
+% with "no \citation commands" otherwise): uncomment both lines after the first \cite.
+% \bibliographystyle{plainnat}
+% \bibliography{references}
+
+% Appendices are left out for now (the old ones are in sections/unused/).
+% \appendix
+
+\end{document}

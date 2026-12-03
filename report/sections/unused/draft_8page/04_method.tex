@@ -1,0 +1,58 @@
+\section{Method}\label{sec:method}
+% Budget: about 1.5 pages including Figure 5 and Table 3.
+
+\subsection{Model zoo}\label{sec:zoo}
+\begin{outline}
+  \item Five model classes: CNN, MLP, ResNet-18 (frozen ImageNet features + linear
+        head), logistic regression, RBF SVM. Classical models: HOG + colour
+        histogram (colour family), raw pixels (LSB family).
+  \item Hyperparameters drawn per seed, so one seed = one architecture across all
+        mappings and $\rho$; no augmentation (keeps the LSB cue).
+  \item Size: 5 classes $\times$ 2 families $\times$ 4 mappings $\times$ 6 values
+        of $\rho$ $\times$ 20 seeds = 4,800 models, each with known mapping and
+        reliance.
+  \item One sentence on what the zoo shows: reliance rises sharply only as $\rho
+        \to 1$; LSB is used strongly by LR/SVM on raw pixels, never by the frozen
+        ResNet (\cref{fig:zoo}).
+\end{outline}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.6\linewidth]{zoo/zoo_reliance_vs_rho.png}
+  \caption[Reliance across the zoo]{\textbf{Reliance across the zoo.}
+    \captodo}\label{fig:zoo}
+\end{figure}
+
+\subsection{Probes and descriptors}\label{sec:probes}
+\begin{outline}
+  \item A fixed set of 64 probe images per type, fed through the frozen model; the
+        descriptor is the concatenated log-probabilities (64 $\times$ 5).
+  \item Nine probe types in three tiers matching the knowledge tiers of
+        \cref{sec:setup}: tier 0 (plain/noisy digits, noise), tier 1 (digits with
+        cues of the right type), tier 2 (the cues alone).
+  \item Variants: logp, centred (per-probe mean removed), and the entropy-only
+        control (one confidence number per probe), which tests whether the
+        auditor reads more than how sure the model is.
+  \item Probe examples in one small figure (optional, cut if over budget).
+\end{outline}
+
+\subsection{Meta-classifiers}\label{sec:heads}
+\begin{outline}
+  \item Four heads, each predicting mapping (4-way) and reliance (regression):
+        logistic/ridge regression, MLP (one hidden layer), random forest,
+        multi-task MLP.
+  \item Hyperparameters tuned only inside training folds.
+\end{outline}
+
+\subsection{Evaluation protocol}\label{sec:protocol}
+\begin{outline}
+  \item Seeds 0--15 for development (leave-one-seed-out CV); seeds 16--19 locked
+        and scored once at the end, after hyperparameters were fixed on tier 0 +
+        logp (\cref{fig:protocol}).
+  \item A held-out seed is a held-out architecture: the auditor never saw that
+        hyperparameter draw.
+  \item Metrics: mapping accuracy (chance 0.25); reliance as Spearman correlation
+        within each $\rho$ (pooled correlation would only recover $\rho$); 95\%
+        intervals from a seed bootstrap. Main results exclude $\rho = 1$.
+\end{outline}
+
+\diagramcap[H]{protocol_mnist}{fig:protocol}{Evaluation protocol}{}

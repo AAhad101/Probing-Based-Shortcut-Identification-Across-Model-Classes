@@ -1,0 +1,31 @@
+\begin{abstract}
+% \begin{outline}
+%   \item Problem in one or two sentences: shortcut learning, and why auditing the
+%         trained model matters.
+%   \item Approach: model zoo with planted cues, fixed probes through frozen
+%         models, meta-classifier on the outputs.
+%   \item The two questions answered: which class $\to$ cue mapping, and how much
+%         reliance.
+%   \item Extensions: learned probes, CIFAR-10, CelebA real shortcuts,
+%         explanations, open world.
+%   \item Headline findings (one line each), and the main limitation.
+% \end{outline}
+Some data may contain patterns as a result of tampering or due to the nature of data
+called shortcuts which are used by an AI/ML model to solve the problem. These could be
+a machine's noise pattern or the background of a subject you are trying to classify.
+It is important to audit such a model to ensure that such patterns are not learned as
+a model will misclassify or mispredict when such a shortcut is not present. Our project
+approaches this problem through a model agnostic method, where we analyze the output of
+a model to predict the cue mapping of shortcut learned and the model's reliance upon it.
+ We utilized the concept of learned probes to further improve our meta classifier's
+predictions, and applied the method upon realworld datasets such as CIFAR-10 and CelebA.
+We also analyzed our methods at a deeper level through the use of GradCam like analysis. 
+
+On a zoo of 4,800 MNIST models, probes that assume nothing about the cue identify the
+shortcut a model learned with 81--86\% accuracy for a colour cue and 97--100\% for an
+invisible least-significant-bit cue (chance 25\%), on architectures never seen in
+training. Reliance is ranked with Spearman correlations of 0.68--0.92, although much of
+this signal is also carried by the model's confidence alone. The method carries over to
+CIFAR-10 and to real facial attributes in CelebA (99\% accuracy among eight shortcuts,
+chance 12.5\%).
+\end{abstract}

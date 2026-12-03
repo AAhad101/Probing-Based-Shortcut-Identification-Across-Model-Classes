@@ -1,0 +1,56 @@
+\section{Probing and Detection Method}\label{sec:method}
+
+\subsection{Probes: questions we ask every model}
+\begin{outline}
+  \item Fixed probe sets, $k$ probes per type, generated from a fixed seed.
+\end{outline}
+\subsubsection{Tier 0: the auditor knows nothing}
+\begin{outline}
+  \item Probe types: noise, digit images, smooth patterns, noisy digits.
+\end{outline}
+\subsubsection{Tier 1: the auditor knows the cue type}
+\begin{outline}
+  \item Random tints / random LSB patterns.
+\end{outline}
+\subsubsection{Tier 2: the auditor knows the cues}
+\begin{outline}
+  \item Cued, cue-only, cue-partial probes.
+\end{outline}
+\begin{figure}[htbp]\centering
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{probes/probe_examples_colour.png}%
+    \caption{}%
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{probes/probe_examples_lsb.png}%
+    \caption{}%
+  \end{subfigure}
+  \caption{\captodo}\label{fig:probe-examples}
+\end{figure}
+\begin{outline}
+  \item Probe groups used in the experiments: single types, tiers, cumulative
+        tiers.
+\end{outline}
+
+\subsection{From answers to a descriptor}
+\begin{outline}
+  \item Log-probabilities on the probes, flattened; why log-probabilities.
+\end{outline}
+\subsubsection{Descriptor variants}
+\begin{outline}
+  \item Full log-probabilities, centred, entropy-only control.
+\end{outline}
+
+\subsection{Meta-classifiers}
+\begin{outline}
+  \item Common setup: one mapping classifier and one reliance regressor per
+        head; scaling.
+\end{outline}
+\subsubsection{Linear head (logistic + ridge regression)}
+\begin{outline}\item Model and hyperparameters.\end{outline}
+\subsubsection{MLP head}
+\begin{outline}\item Model and hyperparameters.\end{outline}
+\subsubsection{Random forest head}
+\begin{outline}\item Model and hyperparameters.\end{outline}
+\subsubsection{Multi-task MLP head}
+\begin{outline}\item Shared body, two outputs, loss.\end{outline}

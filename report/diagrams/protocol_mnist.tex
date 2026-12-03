@@ -1,0 +1,12 @@
+% MNIST evaluation protocol: leave-one-seed-out over dev seeds 0-15, locked test
+% seeds 16-19.
+\begin{tikzpicture}
+\foreach \s in {0,...,15} {
+  \ifnum\s=5 \node[sd,line width=1.6pt,fill=white] at (\s*0.6,0) {\s};
+  \else \node[sd,fill=black!12] at (\s*0.6,0) {\s}; \fi}
+\foreach \s in {16,...,19} \node[sd,fill=black,text=white] at (\s*0.6+0.3,0)
+  {\s};
+\node[font=\tiny,anchor=north] at (4.5,-0.4) {train on 15 seeds (grey) $\cdot$
+  predict the held-out seed (bold) $\cdot$ repeat 16$\times$};
+\node[font=\tiny,anchor=north] at (11.1,-0.4) {locked, scored once};
+\end{tikzpicture}

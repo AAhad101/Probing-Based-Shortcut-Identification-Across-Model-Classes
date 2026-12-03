@@ -1,0 +1,37 @@
+\section{Results on MNIST}\label{sec:results}
+% Budget: about 1.25 pages including Table 4 and Figure 7.
+
+\begin{outline}
+  \item Main table (\cref{tab:main}): test seeds 16--19, mapping accuracy and
+        within-$\rho$ reliance Spearman, tiers 0/1/2, logp vs entropy control,
+        colour and LSB, best head (or all four heads in two compact rows each).
+  \item Mapping: tier 0 already 81--86\% colour, 97--100\% LSB; tier 1 solves
+        colour (100\%). Entropy control is far below on mapping.
+  \item Reliance: Spearman 0.68--0.92, but the entropy control gets close; logp is
+        clearly ahead only for colour from tier 1. Report this honestly.
+  \item Per model class (\cref{fig:by-target}): which classes are hard (colour SVM
+        with small HOG cells, ResNet on LSB has nothing to find).
+  \item Dev CV agreed with the test result (one sentence).
+\end{outline}
+
+\begin{table}[H]\centering\small
+\caption{Main results on the locked test seeds. \captodo}\label{tab:main}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Mapping accuracy} & \multicolumn{3}{c}{Reliance Spearman} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Cue & Descriptor & tier 0 & tier 1 & tier 2 & tier 0 & tier 1 & tier 2 \\
+\midrule
+Colour & logp    & & & & & & \\
+       & entropy & & & & & & \\
+LSB    & logp    & & & & & & \\
+       & entropy & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.75\linewidth]{results_mnist/test_by_target.png}
+  \caption[Results per model class]{\textbf{Results per model class.}
+    \captodo}\label{fig:by-target}
+\end{figure}

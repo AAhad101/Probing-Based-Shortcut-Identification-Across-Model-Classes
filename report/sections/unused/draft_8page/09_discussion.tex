@@ -1,0 +1,15 @@
+\section{Discussion and Limitations}\label{sec:discussion}
+% Budget: about 0.5 page.
+
+\begin{outline}
+  \item What works: identifying \emph{which} shortcut, across model classes,
+        black-box, on unseen architectures.
+  \item Reliance is partly confidence: the entropy control is a necessary
+        baseline, and beats or ties the full descriptor in several settings.
+  \item Closed world: the black-box auditor chooses among known mappings; the
+        open-world methods of \cref{sec:openworld} need gradients.
+  \item Planted cues are cleaner than real shortcuts; CelebA is one step towards
+        real data.
+  \item Test seeds were scored once; the explanation and open-world analyses
+        are post-hoc, on development seeds only.
+\end{outline}

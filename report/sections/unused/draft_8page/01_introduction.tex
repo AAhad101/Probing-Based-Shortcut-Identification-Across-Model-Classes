@@ -1,0 +1,56 @@
+\section{Introduction}\label{sec:intro}
+% Budget: about 1 page including Figure 1.
+
+% \begin{outline}
+%   \item What a shortcut is; examples from the literature.
+%   \item Why shortcuts are a problem (distribution shift, fairness, safety).
+% \end{outline}
+A shortcut is a inherent pattern in the dataset that a model learns upon training. A model is
+more likely to learn to solve a problem by utilizing the shortcut instead of utilizing
+the information that matters for a classification problem. Examples of shortcuts:
+Waterbirds Dataset, where a waterbird has a water backgroud and a landbird does not,
+and a classification model utilized the background to classify the birds instead of
+the features of the bird; An x-ray machine's noise corresponding to a certain hospital
+resulting in diagnosis shortcut classification. Misclassfication through the use of a
+shortcut can compromise people's safety in medical cases and life-critical systems, hence
+methods to identify and mitigate them are crucial.
+
+The question we ask is diagnostic rather than corrective: given one trained model, which
+cue did it learn to use, and how strongly does it depend on it? Test accuracy cannot
+answer this, since a model that classifies by background colour scores as well as one
+that reads the object for as long as the test data carries the same correlation
+\cite{geirhos2020shortcut}. Existing methods answer it only when something extra is
+available: the training data, group labels, evaluation data on which the shortcut
+breaks, a name for the cue, or the model's weights. In practice an
+auditor often has none of these, and some shortcuts, such as sensor noise, cannot be seen
+or named at all.
+
+% \begin{outline}
+%   \item Black-box probing of a frozen model; a meta-classifier trained on a
+%         model zoo.
+%   \item The two targets: the class $\to$ cue mapping and the reliance on the
+%         cue.
+%   \item Across model classes (neural and classical).
+% \end{outline}
+Instead of analyzing the data itself for a shortcut, we analyze the output of what the
+model gives us to help us identify any shortcuts learned. Our method also does not
+assume anything about a model's architecture and performs blackbox probing of a
+frozen model. We utilize a meta-classifier trained upon a model zoo (all models within
+the zoo have learned a shortcut at different levels) to identify the shortcuts. Our
+meta-classifiers classify the cue mapping learned by the model and also predict how
+much the model realies upon the cue mapping. We performed analysis over both Classical
+and Modern ML architectures, specifically: CNNs, MLPs, ResNet, Logistic Regressors, and SVMs.
+The overview of our method is shown in Figure~\ref{fig:pipeline}.
+\diagramcap[H]{pipeline}{fig:pipeline}{Overview of the method}{}
+
+\begin{outline}
+  \item Contributions, as a short list (4--5 items, one line each), e.g.:
+  \item a controlled zoo of 4,800 models (5 model classes $\times$ 2 cue families
+        $\times$ 4 mappings $\times$ 6 values of $\rho$ $\times$ 20 seeds) with
+        known shortcut and reliance;
+  \item a black-box auditor that predicts both the mapping and the reliance, with
+        probes in three tiers of prior knowledge and an entropy-only control;
+  \item transfer to natural images (CIFAR-10) and real attribute shortcuts (CelebA);
+  \item a locked-test-set protocol: every result is on models never used for
+        training or model selection.
+\end{outline}

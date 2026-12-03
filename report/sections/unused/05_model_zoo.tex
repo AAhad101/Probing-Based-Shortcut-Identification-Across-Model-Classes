@@ -1,0 +1,62 @@
+\section{The Model Zoo}\label{sec:zoo}
+
+\subsection{Five target model classes}
+\begin{outline}
+  \item CNN, MLP, ResNet-18 linear probe, logistic regression, SVM; the common
+        interface.
+\end{outline}
+
+\subsection{Inputs and features}
+\begin{outline}
+  \item Input standardisation and why.
+  \item Features for the classical models (HOG for colour, raw pixels for LSB);
+        HOG negative control.
+\end{outline}
+
+\subsection{Seed \texorpdfstring{$\to$}{->} hyperparameters}
+\begin{outline}
+  \item Sampling of hyperparameters from the seed, per model class; one seed =
+        one architecture.
+  \item What the seed decides (variability across the zoo).
+\end{outline}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:target-hparams}
+  \begin{tabular}{lll}\toprule
+  Model class & Hyperparameter & Range / choices \\\midrule
+   & & \\
+  \bottomrule\end{tabular}
+\end{table}
+
+\subsection{Pilot study and the choice of \texorpdfstring{$\rho$}{rho}}
+\begin{outline}
+  \item Stage 1: can each model learn each cue alone.
+  \item Stage 2 (+ top-up): reliance vs $\rho$; the rule used to fix the grid;
+        the extra $\rho = 1$ level.
+\end{outline}
+\fig{zoo/pilot_reliance_vs_rho.png}{0.85\linewidth}{fig:pilot-rho}
+\fig{zoo/pilot_reliance_vs_rho_zoom.png}{0.85\linewidth}{fig:pilot-rho-zoom}
+
+\subsection{Zoo composition}
+\begin{outline}
+  \item Seeds $\times$ mappings $\times$ $\rho$ $\times$ model classes $\times$
+        families; dev and locked test seeds.
+  \item Training compute and how the zoo was run.
+\end{outline}
+
+\subsection{Reliance across the zoo}
+\begin{outline}
+  \item Reliance vs $\rho$ per model class and family; accuracy and
+        cue-following.
+\end{outline}
+\fig{zoo/zoo_reliance_vs_rho.png}{0.85\linewidth}{fig:zoo-rho}
+\begin{figure}[htbp]\centering
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{zoo/zoo_reliance_scatter_colour.png}%
+    \caption{}%
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{zoo/zoo_reliance_scatter_lsb.png}%
+    \caption{}%
+  \end{subfigure}
+  \caption{\captodo}\label{fig:zoo-scatter}
+\end{figure}

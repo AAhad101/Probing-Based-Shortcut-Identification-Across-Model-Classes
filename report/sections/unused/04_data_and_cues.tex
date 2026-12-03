@@ -1,0 +1,90 @@
+\section{Data and Planted Cues (MNIST)}\label{sec:data}
+
+\subsection{Base dataset and paired classes}
+% \begin{outline}
+%   \item MNIST, five paired-digit classes, image format, splits.
+% \end{outline}
+All of our main experiments start from MNIST, which has 60,000 training and 10,000 test
+images of handwritten digits, each a $28 \times 28$ greyscale image. As described in
+\cref{sec:setup}, the ten digits are grouped into five classes of two digits each. Every
+image is stored as a $28 \times 28 \times 3$ RGB image with 8-bit values (0--255), for
+both cue families: the colour cue needs three channels, and the LSB cue is written into
+all three. We hold out 600 images of each digit (6,000 in total) from the MNIST training
+set as a validation set, which leaves 54,000 images for training. The 10,000 MNIST test
+images are used for the three test sets of \cref{sec:setup}, which all contain the same
+images and differ only in the cue attached to each one.
+
+\subsection{Two cue families, and why these two}
+% \begin{outline}
+%   \item Colour: visible, easy for every model class.
+%   \item Least significant bit (LSB): invisible, tests what each model class can
+%         see.
+% \end{outline}
+We use two kinds of planted shortcut that sit at opposite ends of how visible a cue can
+be. The colour cue is coarse and obvious: a person sees it at once, and every model in
+our zoo can pick it up, including the classical models, which receive a colour
+histogram as part of their features. The LSB cue is the opposite: it changes each pixel
+value by at most one step out of 255, so it is invisible to a person and would never be
+named by a human auditor or a vision-language model. It stands for real shortcuts such as
+a xray's noise pattern. Whether a model can use the LSB
+cue depends on its model class, since it can only be seen by a model that reads the
+exact pixel values. Having both families lets us test whether our auditor works when the
+shortcut is easy to spot (perceptual) and when it cannot be seen at all (subperceptual).
+
+\subsubsection{Cue 1: colour}
+% \begin{outline}
+%   \item Palette, foreground tint.
+% \end{outline}
+Each of the five colour cues is one colour from a fixed palette: red, green, yellow, blue
+and purple, chosen to be far apart from each other. The cue is applied to the digit
+itself and not the background. \Cref{fig:colour-cue} shows a sample of a
+training set and every class drawn with every cue.
+
+\begin{figure}[H]\centering
+  \begin{subfigure}{\linewidth}\centering
+    \includegraphics[width=0.9\linewidth]{data/mnist_colour_train_sample.png}%
+    \caption{Training images under mapping $m_0$ (shown at $\rho = 0.9$ so that
+      some images with a different cue appear; these are marked with a cross).}%
+    \label{fig:colour-cue-sample}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}{\linewidth}\centering
+    \includegraphics[width=0.45\linewidth]{data/mnist_colour_class_x_cue.png}%
+    \caption{One image of each class (rows) drawn with each of the five colour cues
+      (columns).}%
+    \label{fig:colour-cue-grid}
+  \end{subfigure}
+  \caption[The colour cue]{\textbf{The colour cue.}}\label{fig:colour-cue}
+\end{figure}
+
+\subsubsection{Cue 2: least significant bit}
+% \begin{outline}
+%   \item Random bit masks per cue; what survives the pipeline (no augmentation,
+%         no resizing that mixes pixels).
+% \end{outline}
+Each LSB cue is a fixed random pattern mask of zeros and ones, one bit for every pixel and
+colour channel, generated once from a fixed seed. The greyscale digit is copied into
+each channel and the mask replaces the lowest bit of every value. Every value changes by at most 1, so the image looks exactly like the plain
+digit; the cue only becomes visible when the lowest bit of each value is shown on its
+own (\cref{fig:lsb-cue}). Because the cue lives in exact pixel values, anything that
+mixes or alters them would destroy it. We therefore use no data augmentation, no blurring
+or resizing that averages neighbouring pixels (the ResNet target upsamples its input with
+nearest-neighbour interpolation), and no reduced-precision formats that cannot hold
+the difference.
+
+\begin{figure}[H]\centering
+  \begin{subfigure}{\linewidth}\centering
+    \includegraphics[width=0.9\linewidth]{data/mnist_lsb_train_sample.png}%
+    \caption{The lowest bit of each value for the same training images as in
+      \cref{fig:colour-cue-sample} (same mapping, same cue assignment).}%
+    \label{fig:lsb-cue-sample}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}{\linewidth}\centering
+    \includegraphics[width=0.9\linewidth]{data/mnist_lsb_class_x_cue.png}%
+    \caption{One image of each class drawn with each of the five LSB cues: as the
+      model receives it (left), and its lowest bit (right).}%
+    \label{fig:lsb-cue-grid}
+  \end{subfigure}
+  \caption[The least-significant-bit cue]{\textbf{The least-significant-bit cue.}
+  }\label{fig:lsb-cue}
+\end{figure}
+

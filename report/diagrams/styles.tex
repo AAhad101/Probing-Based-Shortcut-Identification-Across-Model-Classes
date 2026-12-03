@@ -1,0 +1,62 @@
+% Shared TikZ setup for the diagrams in this folder (loaded once from main.tex).
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+% cue colours (the palette from configs/data.yaml)
+\definecolor{cuered}{RGB}{230,25,75}
+\definecolor{cuegreen}{RGB}{60,180,75}
+\definecolor{cueyellow}{RGB}{255,225,25}
+\definecolor{cueblue}{RGB}{0,130,200}
+\definecolor{cuepurple}{RGB}{145,30,180}
+\newcommand{\cuesq}[1]{\textcolor{#1}{\rule{1.3ex}{1.3ex}}}
+
+\tikzset{
+  arr/.style={-{Stealth[length=5pt]},line width=0.8pt},
+  pgrad/.style={-{Stealth[length=5pt]},line width=1.1pt,dashed},
+  stage/.style={draw=black,line width=0.8pt,minimum height=1.15cm,
+    text width=2.45cm,
+    align=center,font=\scriptsize,inner sep=3pt,fill=white},
+  cell/.style={minimum size=0.42cm,inner sep=0pt,draw=white,line width=0.6pt,
+    font=\tiny},
+  lay/.style={draw=black,line width=0.8pt,fill=white,align=center,font=\tiny,
+    inner sep=2pt},
+  lin/.style={lay,fill=black,text=white},
+  sd/.style={minimum width=0.55cm,minimum height=0.55cm,draw=black,font=\tiny,
+    inner sep=0pt}}
+
+% \diagram[placement]{file}{label}: a figure holding diagrams/<file>.tex, with a
+% placeholder caption. \diagramcap[placement]{file}{label}{title}{text} is the
+% same with a caption: the bold title starts the caption and is also the entry
+% in the list of figures. Placement defaults to htbp; use H to keep the figure
+% exactly where it is written. The diagrams are drawn with the font sizes of the
+% talk (10pt Beamer) and then scaled up by 1.2, at most to the text width.
+\newsavebox{\diagbox}
+\newlength{\diagw}
+\newcommand{\diagfonts}{%
+  \renewcommand{\tiny}{\fontsize{5}{6}\selectfont}%
+  \renewcommand{\scriptsize}{\fontsize{7}{8}\selectfont}%
+  \renewcommand{\small}{\fontsize{9}{11}\selectfont}}
+\newcommand{\diagramcap}[5][htbp]{%
+  \begin{figure}[#1]\centering
+  \sbox{\diagbox}{\diagfonts\input{diagrams/#2}}%
+  \setlength{\diagw}{1.2\wd\diagbox}%
+  \ifdim\diagw>\linewidth\setlength{\diagw}{\linewidth}\fi
+  \resizebox{\diagw}{!}{\usebox{\diagbox}}%
+  \caption[#4]{\textbf{#4.} #5}\label{#3}
+  \end{figure}}
+% Same as \diagramcap but at a chosen width:
+% \diagramcapw[pos]{width}{file}{label}{title}{text}, e.g. width 0.7\linewidth.
+\newcommand{\diagramcapw}[6][htbp]{%
+  \begin{figure}[#1]\centering
+  \sbox{\diagbox}{\diagfonts\input{diagrams/#3}}%
+  \resizebox{#2}{!}{\usebox{\diagbox}}%
+  \caption[#5]{\textbf{#5.} #6}\label{#4}
+  \end{figure}}
+\newcommand{\diagram}[3][htbp]{%
+  \begin{figure}[#1]\centering
+  \sbox{\diagbox}{\diagfonts\input{diagrams/#2}}%
+  \setlength{\diagw}{1.2\wd\diagbox}%
+  \ifdim\diagw>\linewidth\setlength{\diagw}{\linewidth}\fi
+  \resizebox{\diagw}{!}{\usebox{\diagbox}}%
+  \caption{\captodo}\label{#3}
+  \end{figure}}

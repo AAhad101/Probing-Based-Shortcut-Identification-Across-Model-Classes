@@ -1,0 +1,25 @@
+% The probe generator, layer by layer.
+\begin{tikzpicture}[gl/.style={lay,minimum height=1.55cm,text width=1.65cm},
+  gk/.style={gl,fill=black,text=white}]
+\node[gl,fill=black!12] (z) at (0,0) {\textbf{codes} $z$\\64 $\times$
+  32\\learned, one row per probe};
+\node[gk] (fc) at (1.95,0) {\textbf{FC}\\32 $\to$ 3,136\\reshape\\64 $\times$ 7
+  $\times$ 7};
+\node[gk] (c1) at (3.9,0) {\textbf{ConvT} 3$\times$3\\64 $\to$ 64\\7 $\times$
+  7};
+\node[gk] (c2) at (5.85,0) {\textbf{ConvT} 3$\times$3\\64 $\to$ 64\\7 $\times$
+  7};
+\node[gk] (c3) at (7.8,0) {\textbf{ConvT} 4$\times$4, s2\\64 $\to$ 32\\14
+  $\times$ 14};
+\node[gk] (c4) at (9.75,0) {\textbf{ConvT} 4$\times$4, s2\\32 $\to$ 3\\28
+  $\times$ 28};
+\node[gl] (q) at (11.7,0) {$+0.5$, clip
+  [0,1]\\\textbf{round to /255}\\(straight-through)};
+\foreach \a/\b in {z/fc,fc/c1,c1/c2,c2/c3,c3/c4,c4/q} \draw[arr] (\a) -- (\b);
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},line width=0.7pt]
+  (1.3,-0.95) -- (10.5,-0.95)
+  node[midway,below=6pt,font=\tiny] {shared generator $G_\theta$:
+    \textbf{no activations}, so linear end to end $\cdot$ 211,683 weights};
+\node[font=\tiny,anchor=north] at (0,-0.95) {2,048 numbers};
+\node[font=\tiny,anchor=north] at (11.7,-0.95) {64 uint8 probes};
+\end{tikzpicture}

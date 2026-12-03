@@ -556,6 +556,7 @@ Findings to carry into the pilot:
 
 ## Changelog
 
+- **2026-12-02** — `report/`: Overleaf skeleton of the final report (sections, writing prompts, figures).
 - **2026-12-01** — `talk.tex` +1 slide "What the generator learns: LSB" (138 pages): before/after images and lowest-bit planes
   of the LSB generator (from scratch) and the anchored generator (ε 2, post-hoc), next to the 5 true cue bit-planes; no probe
   copies a cue (agreement ≈ 0.5). Figure: `presentation/figures/make_learned_lsb.py`.

@@ -1,0 +1,49 @@
+\section{Extension: Real Shortcuts on CelebA}\label{sec:celeba}
+
+\subsection{Setup}
+\begin{outline}\item Target attribute; shortcut attributes and directions;
+  the eight mappings.\end{outline}
+\begin{table}[htbp]\centering\small
+\caption{\captodo}\label{tab:celeba-mappings}
+\input{diagrams/celeba_mappings_table}
+\end{table}
+
+\subsection{Planting a mapping}
+\diagram{celeba_planting}{fig:celeba-planting}
+
+\subsection{The CelebA zoo}
+\begin{outline}\item Frozen backbones + heads; fine-tuned subset;
+  image pipeline.\end{outline}
+
+\subsection{Choosing \texorpdfstring{$\rho$}{rho}}
+\fig{celeba/celeba_pilot_rho.png}{0.85\linewidth}{fig:celeba-rho}
+
+\subsection{Reliance per model kind}
+\fig{celeba/celeba_reliance_by_kind.png}{0.85\linewidth}{fig:celeba-kinds}
+
+\subsection{Probes and detector}
+\fig{celeba/celeba_probes.png}{0.85\linewidth}{fig:celeba-probes}
+
+\subsection{Test results}
+\fig{celeba/celeba_test.png}{0.85\linewidth}{fig:celeba-test}
+\begin{outline}\item Mapping errors, predicted reliance,
+  which probes carry the answer.\end{outline}
+
+\subsection{Entropy control and a direct audit}
+
+\subsection{Transfer to unseen model kinds}
+
+\subsection{Learned probes on CelebA}
+\fig{celeba/celeba_learned_generator.png}%
+  {0.85\linewidth}{fig:celeba-learned-gen}
+\fig{celeba/celeba_learned_anchored.png}%
+  {0.85\linewidth}{fig:celeba-learned-anch}
+
+\subsection{MNIST vs CIFAR-10 vs CelebA}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:three-datasets}
+  \begin{tabular}{lccc}\toprule
+   & MNIST & CIFAR-10 & CelebA \\\midrule
+   & & & \\
+  \bottomrule\end{tabular}
+\end{table}

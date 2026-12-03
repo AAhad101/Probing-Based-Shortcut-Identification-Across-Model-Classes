@@ -1,0 +1,49 @@
+\section{Extension: CIFAR-10}\label{sec:cifar}
+
+\subsection{Adapting the pipeline}
+\begin{outline}\item Greyscale + crop; paired classes;
+  what stays the same.\end{outline}
+\begin{figure}[htbp]\centering
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{cifar/cifar_colour_train_sample.png}%
+    \caption{}%
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}%
+    \includegraphics[width=\linewidth]{cifar/cifar_lsb_train_sample.png}%
+    \caption{}%
+  \end{subfigure}
+  \caption{\captodo}\label{fig:cifar-samples}
+\end{figure}
+
+\subsection{Models and training}
+\begin{outline}\item Changes to training; compute (cloud GPU).\end{outline}
+
+\subsection{Choosing \texorpdfstring{$\rho$}{rho}}
+\fig{cifar/cifar_pilot_reliance_vs_rho.png}{0.85\linewidth}{fig:cifar-pilot}
+
+\subsection{The CIFAR zoo}
+\fig{cifar/cifar_zoo_reliance_vs_rho.png}{0.85\linewidth}{fig:cifar-zoo}
+
+\subsection{Protocol}
+\diagram{protocol_cifar}{fig:cifar-protocol}
+
+\subsection{Fixed probes: development and test results}
+\begin{table}[htbp]\centering
+  \caption{\captodo}\label{tab:cifar-test}
+  \begin{tabular}{llccc}\toprule
+  Family & Head & Tier 0 & Tier 1 & Tier 2 \\\midrule
+   & & & & \\
+  \bottomrule\end{tabular}
+\end{table}
+\fig{cifar/cifar_test_tiers.png}{0.9\linewidth}{fig:cifar-test-tiers}
+\fig{cifar/cifar_test_by_target.png}{0.9\linewidth}{fig:cifar-by-target}
+
+\subsection{Why LSB is harder on CIFAR-10}
+\begin{outline}\item Which model classes use the LSB cue on natural
+  images.\end{outline}
+
+\subsection{Learned probes}
+\fig{cifar/cifar_learned_by_kind.png}{0.9\linewidth}{fig:cifar-learned}
+
+\subsection{MNIST vs CIFAR-10}
+\begin{outline}\item Side-by-side comparison.\end{outline}

@@ -1,0 +1,51 @@
+\section{Explaining the Zoo and the Auditor}\label{sec:explain}
+% Budget: about 0.75 page including Figures 10-12. All post-hoc, development seeds.
+
+\subsection{Class visualisation}\label{sec:classvis}
+\begin{outline}
+  \item Push a test image towards each class by gradient ascent; with jitter, blur
+        and total variation the result turns into the colour of that class's cue
+        (\cref{fig:explain-examples}a). Plain ascent gives adversarial noise.
+\end{outline}
+
+\subsection{Probe level}\label{sec:explain-probe}
+\begin{outline}
+  \item Which probe types the meta-classifier uses (gradient $\times$ input,
+        permutation importance): mapping and reliance are read from different
+        probes (shuffling plain digits destroys reliance, barely mapping).
+\end{outline}
+
+\subsection{Pixel level}\label{sec:explain-pixel}
+\begin{outline}
+  \item Gradient of the mapping prediction with respect to the learned probe's
+        pixels (\cref{fig:explain-examples}b): raw gradients sit on the always-black
+        border; gradient $\times$ input shows the pixels that matter; a few probes
+        carry most of the decision.
+\end{outline}
+
+\begin{figure}[t]\centering
+  \begin{subfigure}[b]{0.3\linewidth}\centering
+    \includegraphics[width=\linewidth]{paper/class_vis_example.png}
+    \caption{Class visualisation.}
+  \end{subfigure}\hspace{1em}
+  \begin{subfigure}[b]{0.45\linewidth}\centering
+    \includegraphics[width=\linewidth]{paper/saliency_example.png}
+    \caption{Pixel saliency on a learned probe.}
+  \end{subfigure}
+  \caption[Explanations]{\textbf{Explanations.} \captodo}\label{fig:explain-examples}
+\end{figure}
+
+\subsection{Class / cue level}\label{sec:explain-cue}
+\begin{outline}
+  \item Cue $\to$ class matrix of each model from the tier-2 cue-only probes, no
+        training: the mapping read off the matrix is right for 0.99 of colour and
+        0.72 of LSB models.
+  \item Does the matrix measure reliance? The mass on the true cells rises with
+        reliance for colour, much less for LSB (\cref{fig:cue-follow}).
+\end{outline}
+
+\begin{figure}[t]\centering
+  \includegraphics[width=0.75\linewidth]{explain/mnist_cue_follow_vs_reliance.png}
+  \caption[Does the cue matrix measure reliance]{\textbf{Does the cue matrix
+    measure reliance?} \captodo}\label{fig:cue-follow}
+\end{figure}

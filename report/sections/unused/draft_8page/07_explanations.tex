@@ -1,0 +1,23 @@
+\section{Explaining the Auditor and the Zoo}\label{sec:explain}
+% Budget: about 0.75 page, one figure. All post-hoc, development seeds only.
+
+\begin{outline}
+  \item Why: the meta-classifier is itself a black box; Grad-CAM-style tools show
+        which probes it uses and what each zoo model reacts to.
+  \item Descriptor attribution (gradient $\times$ input + permutation importance):
+        on LSB tier 0, noisy digits carry most of the mapping evidence, while
+        shuffling the plain-digit probes destroys within-$\rho$ reliance but barely
+        mapping, so mapping and reliance are read from different probes.
+  \item Cue $\to$ class matrices from the tier-2 cue-only probes, with no training:
+        reading the mapping off the matrix is right for 99\% of colour models and
+        72\% of LSB models (MLP/LR/SVM $\ge 0.91$, CNN 0.42, ResNet 0.30, which never
+        uses LSB). The mass on the true cells tracks reliance (Spearman 0.51 overall).
+  \item Takeaway (one sentence): explanations confirm what the auditor learns, but
+        need gradients or the cues themselves, unlike the black-box auditor.
+\end{outline}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.8\linewidth]{explain/mnist_cue_matrix_grid_colour.png}
+  \caption[Cue to class matrices]{\textbf{Cue $\to$ class matrices.}
+    \captodo}\label{fig:cue-matrix}
+\end{figure}

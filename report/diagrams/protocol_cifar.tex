@@ -1,0 +1,13 @@
+% CIFAR-10 evaluation protocol: leave-one-seed-out over dev seeds 0-7, locked
+% test seeds 16-19.
+\begin{tikzpicture}
+\foreach \s in {0,...,7} {
+  \ifnum\s=2 \node[sd,line width=1.6pt,fill=white] at (\s*0.65,0) {\s};
+  \else \node[sd,fill=black!15] at (\s*0.65,0) {\s}; \fi}
+\foreach \s in {16,...,19} \node[sd,fill=black,text=white] at (\s*0.65-4.4,0)
+  {\s};
+\node[font=\tiny,anchor=north,align=center] at (2.27,-0.45) {train on 7 seeds
+  (grey) $\cdot$ predict the held-out seed (bold)\\repeat 8$\times$
+  (leave one seed out)};
+\node[font=\tiny,anchor=north] at (7.0,-0.45) {locked, scored once};
+\end{tikzpicture}

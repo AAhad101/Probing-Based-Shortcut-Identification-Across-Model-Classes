@@ -1,0 +1,29 @@
+% Which seeds train / validate / test the learned probes (MNIST and CIFAR-10).
+\begin{tikzpicture}[ls/.style={minimum width=0.5cm,minimum height=0.5cm,
+  draw=black,font=\tiny,inner sep=0pt},
+  tr/.style={ls,fill=black!15}, va/.style={ls,fill=white,line width=1.6pt},
+  te/.style={ls,fill=black,text=white}, no/.style={ls,draw=black!30,
+    text=black!35,dashed}]
+\node[font=\scriptsize\bfseries,anchor=east] at (-0.5,0) {MNIST};
+\foreach \s in {0,...,15} \node[tr] at (\s*0.55,0) {\s};
+\foreach \s in {16,...,19} \node[va] at (\s*0.55+0.25,0) {\s};
+\foreach \s in {20,...,23} \node[te] at (\s*0.55+0.5,0) {\s};
+\node[font=\scriptsize\bfseries,anchor=east] at (-0.5,-1.0) {CIFAR-10};
+\foreach \s in {0,...,7} \node[tr] at (\s*0.55,-1.0) {\s};
+\foreach \s in {8,...,15} \node[no] at (\s*0.55,-1.0) {\s};
+\foreach \s in {16,...,19} \node[va] at (\s*0.55+0.25,-1.0) {\s};
+\foreach \s in {20,...,23} \node[te] at (\s*0.55+0.5,-1.0) {\s};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt]
+  (-0.25,-1.4) -- (8.5,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center]
+    {\textbf{train}: probes learned through these models,\\heads fitted on them
+    (CIFAR: seeds 8--15 were never trained)};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt]
+  (8.8,-1.4) -- (10.95,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center]
+    {\textbf{validate}: pick the\\stopping epoch};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},line width=0.7pt]
+  (11.3,-1.4) -- (13.45,-1.4)
+  node[midway,below=5pt,font=\tiny,align=center]
+    {\textbf{test}: a new zoo,\\scored once};
+\end{tikzpicture}

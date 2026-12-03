@@ -1,0 +1,23 @@
+% The whole pipeline: build the zoo (top), audit it (bottom).
+\begin{tikzpicture}
+\node[font=\scriptsize\bfseries,anchor=south west] at (-1.2,0.95)
+  {build the zoo: known ground truth};
+\node[stage] (s1) at (0,0)   {\textbf{01 cues}\\colour $\cdot$ LSB};
+\node[stage] (s2) at (2.9,0) {\textbf{02 mappings}\\4 mappings, $\rho$};
+\node[stage] (s3) at (5.8,0) {\textbf{03 model zoo}\\4,800 targets};
+\node[stage] (s4) at (8.7,0) {\textbf{04 reliance}\\tests A $\cdot$ B $\cdot$
+  C};
+\node[font=\scriptsize\bfseries,align=left,anchor=west] at (-1.2,-2.3)
+  {audit\\the zoo};
+\node[stage] (s5) at (2.9,-2.3) {\textbf{05 probes}\\fixed images};
+\node[stage] (s6) at (5.8,-2.3) {\textbf{06 descriptor}\\log-probs on probes};
+\node[stage] (s7) at (8.7,-2.3) {\textbf{07 meta-classifier}\\LR $\cdot$ MLP
+  $\cdot$ RF $\cdot$ MTL};
+\node[stage,text width=2.0cm] (s8) at (11.45,-2.3)
+  {\textbf{08 answer}\\mapping + reliance};
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+\draw[arr] (s5) -- (s6); \draw[arr] (s6) -- (s7); \draw[arr] (s7) -- (s8);
+\draw[arr] (s3) -- node[font=\tiny,right,inner sep=2pt] {each model, frozen}
+  (s6);
+\draw[arr] (s4) -- node[font=\tiny,right,inner sep=2pt] {labels} (s7);
+\end{tikzpicture}

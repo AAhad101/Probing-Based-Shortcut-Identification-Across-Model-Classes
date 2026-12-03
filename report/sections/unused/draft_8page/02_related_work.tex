@@ -1,0 +1,74 @@
+\section{Related Work}\label{sec:related}
+% Budget: about 1 page including Table 1. To save ~0.3 page, drop the table and keep the
+% last sentence of each paragraph.
+
+\paragraph{Shortcut learning and benchmarks.}
+Networks pick up whichever predictive feature is easiest to learn and often stop there
+\cite{geirhos2020shortcut,qiu2024complexity}. Shortcuts are studied on datasets with a
+known spurious feature, such as Coloured MNIST \cite{arjovsky2019irm}, SpuCoMNIST
+\cite{joshi2023spuco}, Waterbirds and CelebA \cite{sagawa2020dro,liu2015celeba}. Our
+zoos follow SpuCoMNIST, but add several mappings, so that \emph{which} shortcut was
+learned becomes a prediction target, and an invisible least-significant-bit cue. A
+planted cue is close to a backdoor trigger \cite{gu2017badnets}, except that every class
+has its own cue and the dependence on it is graded by $\rho$.
+
+\paragraph{Finding shortcuts in a trained model.}
+Group-robustness methods (Group DRO, JTT, LfF, DFR
+\cite{sagawa2020dro,liu2021jtt,nam2020lff,kirichenko2023dfr}) need group labels, i.e.\
+the shortcut must already be known, and they produce a new model rather than a
+diagnosis; from this line of work we borrow the accuracy-gap measure of reliance
+\cite{suhail2025susceptibility}. Slice discovery \cite{eyuboglu2022domino,jain2023failure}
+needs evaluation data on which the shortcut breaks, and vision-language auditors
+\cite{kim2024b2t,zhang2023drml} additionally need the cue to be nameable, which fails for
+sub-perceptual cues. Saliency maps and Grad-CAM
+\cite{simonyan2014saliency,selvaraju2017gradcam} explain one image at a time, need
+gradients and cannot localise a cue spread over the lowest bit of every pixel; concept
+tests \cite{kim2018tcav} need examples of the cue. Single-model diagnoses such as
+ShortcutProbe \cite{zheng2025shortcutprobe} and Weight Space Correlation Analysis
+\cite{wsca2026} need the model's internals. \Cref{tab:prior-requirements} summarises
+these requirements.
+
+\paragraph{Learning from populations of models.}
+Weight-space methods predict properties of a model from its parameters
+\cite{unterthiner2020predicting,navon2023dwsnets,schurholt2022modelzoos}, but must cope
+with the permutation symmetry of hidden units and are tied to one architecture family.
+Probing methods instead describe a model by its outputs on a set of inputs: MNTD
+\cite{xu2021mntd} and Universal Litmus Patterns \cite{kolouri2020ulp} detect backdoors this
+way, and ProbeGen \cite{kahana2025probegen} learns the probes through a deep linear
+generator and warns that a learned-probe method can end up measuring only prediction
+entropy. Our auditor is a probing method, but its targets are the shortcut mapping and
+the reliance rather than a backdoor flag or accuracy, its zoo mixes neural and classical
+models, and we compare every result against an entropy-only control.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{What each family of shortcut-analysis methods requires. R1 no training data or
+group labels; R2 the cue need not be nameable; R3 no evaluation data on which the
+shortcut breaks; R4 black-box access to any model class; R5 a reliance score; R6 one
+auditor for many models. \checkmark: meets it; $\sim$: partly; $\times$: does not;
+--: not applicable.}\label{tab:prior-requirements}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method family & R1 & R2 & R3 & R4 & R5 & R6 \\
+\midrule
+Data-side analysis                   & $\times$   & $\times$   & \checkmark & --         &
+  $\times$   & $\times$ \\
+Group robustness / mitigation        & $\times$   & $\times$   & $\sim$     & $\times$   &
+  $\times$   & $\times$ \\
+Slice discovery / failure directions & \checkmark & \checkmark & $\times$   & \checkmark &
+  $\times$   & $\times$ \\
+Vision-language auditors             & \checkmark & $\times$   & $\times$   & \checkmark &
+  $\times$   & $\times$ \\
+Saliency / Grad-CAM / TCAV           & \checkmark & $\sim$     & \checkmark & $\times$   &
+  $\times$   & $\times$ \\
+Single-model diagnosis               & $\times$   & $\times$   & \checkmark & $\times$   &
+  $\sim$     & $\times$ \\
+Weight-space learning                & \checkmark & \checkmark & \checkmark & $\times$   &
+  \checkmark & \checkmark \\
+Probing meta-classifiers (prior)     & \checkmark & \checkmark & \checkmark & \checkmark &
+  $\times$   & \checkmark \\
+\midrule
+Ours                                 & \checkmark & \checkmark & \checkmark & \checkmark &
+  \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

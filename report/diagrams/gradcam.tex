@@ -1,0 +1,19 @@
+% Grad-CAM in one picture.
+\begin{tikzpicture}[gc/.style={lay,minimum height=1.25cm,text width=1.75cm},
+  gk/.style={gc,fill=black,text=white}]
+\node[gc,fill=black!12] (x) at (0,0) {\textbf{image} $x$};
+\node[gk] (c) at (2.4,0) {\textbf{conv layers}};
+\node[gk] (a) at (4.8,0)
+  {\textbf{last conv maps}\\$A^1\dots A^K$\\($K\times7\times7$)};
+\node[gk] (h) at (7.2,0) {\textbf{rest of the net}};
+\node[gc] (y) at (9.6,0) {\textbf{class score} $y_c$};
+\foreach \p/\q in {x/c,c/a,a/h,h/y} \draw[arr] (\p) -- (\q);
+\draw[pgrad] (y.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\tiny]
+  {gradient $\partial y_c/\partial A^k$} (a.south);
+\node[gc,text width=4.6cm,minimum height=1.0cm] (w) at (4.8,-2.5) {$\alpha_k$
+  = mean gradient of map $k$\\heatmap = ReLU($\alpha_1 A^1 + \dots +
+  \alpha_K A^K$)};
+\node[gc,minimum height=1.0cm] (o) at (9.6,-2.5) {upsample to $28\times28$,
+  overlay};
+\draw[arr] (4.8,-1.4) -- (w.north); \draw[arr] (w) -- (o);
+\end{tikzpicture}
