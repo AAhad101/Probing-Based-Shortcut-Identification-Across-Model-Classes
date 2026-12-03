@@ -1,19 +1,20 @@
 \section{Explaining the Zoo and the Auditor}\label{sec:explain}
 % Budget: about 0.75 page including Figures 10-12. All post-hoc, development seeds.
-
-\subsection{Class visualisation}\label{sec:classvis}
+This section covers our Grad-CAM-like~\citep{selvaraju2017gradcam} analysis, which explores which parts of the probes and the models are important for
+our pipeline.
+\subsection{Class visualization}\label{sec:classvis}
 % \begin{outline}
 %   \item Push a test image towards each class by gradient ascent; with jitter, blur
 %         and total variation the result turns into the colour of that class's cue
 %         (\cref{fig:explain-examples}a). Plain ascent gives adversarial noise.
 % \end{outline}
-A test image was pushed towards each class by gradient ascent through a frozen model.
+A test image was pushed towards each class by gradient ascent through a frozen model~\citep{simonyan2014saliency}.
 Plain gradient ascent reached a probability of about 1 for every class after changing
 only 0.4--2.4\% of the pixels, mostly on the always-black border, so the results were
 adversarial examples rather than explanations. When jitter, blur and total variation were
-added, the digit was washed out and the image turned into the colour of the cue mapped
+added, the digit was washed out and the image turned into the color of the cue mapped
 to the target class (\cref{fig:explain-examples}a), which shows directly that the model
-uses the cue to decide the class.
+uses the cue to decide the class. This idea is explored further in \cref{sec:openworld}.
 
 \subsection{Probe level}\label{sec:explain-probe}
 % \begin{outline}
@@ -21,7 +22,7 @@ uses the cue to decide the class.
 %         permutation importance): mapping and reliance are read from different
 %         probes (shuffling plain digits destroys reliance, barely mapping).
 % \end{outline}
-To see which probes a meta-classifier uses, we measured the gradient $\times$ input
+To see which probes a meta-classifier uses, we measured the gradient $\times$ input~\citep{shrikumar2017deeplift}
 share of each probe type and the drop in performance when one probe type was shuffled
 across models. For color with tier 0 probes, the clean digits carried about half of the
 mapping decision (0.53--0.55) and the noisy digits about a third (0.31--0.34). Shuffling the
@@ -38,21 +39,21 @@ therefore read from different probes.
 % \end{outline}
 For the learned probes, the gradient of the predicted mapping with respect to each probe
 pixel shows which pixels matter (\cref{fig:explain-examples}b). The raw gradients were
-largest on the always-black border, where the models never saw any input during training,
-while gradient $\times$ input highlighted the pixels the probe actually uses. A few probes
+largest on the always-black border, which was constant across the training examples, so the
+models never learned to ignore it, while gradient $\times$ input showed the pixels the probe actually uses. A few probes
 carried most of the decision: the top 8 of the 64 probes held 0.52--0.60 of the gradient,
 compared to 0.125 if it were spread evenly.
 
-\begin{figure}[t]\centering
-  \begin{subfigure}[b]{0.3\linewidth}\centering
+\begin{figure}[!htb]\centering
+  \begin{subfigure}[b]{0.24\linewidth}\centering
     \includegraphics[width=\linewidth]{paper/class_vis_example.png}
-    \caption{Class visualisation.}
+    \caption{Class visualization.}
   \end{subfigure}\hspace{1em}
-  \begin{subfigure}[b]{0.45\linewidth}\centering
+  \begin{subfigure}[b]{0.38\linewidth}\centering
     \includegraphics[width=\linewidth]{paper/saliency_example.png}
     \caption{Pixel saliency on a learned probe.}
   \end{subfigure}
-  \caption[Explanations]{\textbf{Explanations.} (a) A test image pushed towards class 1 by regularised
+  \caption[Explanations]{\textbf{Explanations.} (a) A test image pushed towards class 1 by regularized
     gradient ascent (MLP, $\rho = 0.998$); the swatch is the cue mapped to class 1. (b) A learned
     probe, the magnitude of the gradient of the predicted mapping, and gradient $\times$ input.}\label{fig:explain-examples}
 \end{figure}
@@ -74,8 +75,8 @@ without a digit. The mass on the cells of the true mapping also tracks reliance
 CNN and MLP models) and 0.41 for LSB, but only 0.26 and 0.38 within a single $\rho$, so the
 matrix is a weaker measure of reliance than the meta-classifiers.
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.75\linewidth]{explain/mnist_cue_follow_vs_reliance.png}
+\begin{figure}[!htb]\centering
+  \includegraphics[width=0.6\linewidth]{explain/mnist_cue_follow_vs_reliance.png}
   \caption[Does the cue matrix measure reliance]{\textbf{Does the cue matrix
     measure reliance?} Mass of each model's cue $\to$ class matrix on the true mapping against
     its reliance, for color (left) and LSB (right); 0.2 means the cue is ignored.}\label{fig:cue-follow}

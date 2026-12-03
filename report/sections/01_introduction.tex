@@ -1,22 +1,12 @@
 \section{Introduction}\label{sec:intro}
 % Budget: about 0.75 page including Figure 1.
 
-\begin{outline}
-  \item \textbf{Motivation.} What a shortcut is and why it matters (Waterbirds
-        background, hospital-specific X-ray noise); a shortcut model looks fine on
-        test data that carries the same correlation.
-  \item \textbf{What has been done so far.} Data-side checks, group-robust
-        training (needs group labels), slice discovery and vision-language auditors
-        (need data where the shortcut breaks, or a nameable cue), saliency
-        (white-box, one image at a time), probing meta-classifiers for backdoors
-        (MNTD, ULP, ProbeGen). None identifies \emph{which} shortcut a black-box
-        model uses and \emph{how much} it relies on it.
-  \item \textbf{What we do.} Audit the model, not the data: feed probes through a
-        frozen model and train a meta-classifier on a zoo of models with known
-        shortcuts to predict (i) the class $\to$ cue mapping and (ii) the reliance;
-        fixed and learned probes; five model classes; MNIST, CIFAR-10, CelebA;
-        explanations and an open-world variant (\cref{fig:pipeline}).
-  \item Contributions as 3--4 one-line bullets.
-\end{outline}
+A classifier trained on data containing spurious correlations often learns a shortcut, such as the background or a color, rather than the intended signal~\citep{geirhos2020shortcut}, which often leads to poor real-life performance of the model. Such a shortcut can be perceptual or sub-perceptual: a model which is trained to identify waterbirds using a dataset where a majority of the positive images have water in the background and a majority of the negative images do not might instead learn to identify water in the background~\citep{sagawa2020dro}, and a model which is trained to identify fractures in X-ray scans using a dataset where all the positive cases come from one sensor and the negative cases come from another sensor might instead learn to identify the fingerprints of the sensors.
+
+A practical question in the context of shortcuts is: given a trained model, what information did it actually learn to use? Existing shortcut identification methods usually require data that is often unavailable: failure-direction methods require a distribution on which the shortcut breaks~\citep{jain2023failure}; vision-language auditors require the shortcut to be perceptual and nameable in the auditor's vocabulary, which fails outright for sub-perceptual cues such as sensor noise~\citep{kim2024b2t}; and other methods require architectural details of the model~\citep{zheng2025shortcutprobe,wsca2026}, which do not generalize to all models.
+
+We propose to treat the trained model itself as the unit of classification and to represent it behaviorally rather than parametrically. A small set of probe inputs is pushed through a frozen target model; the resulting output pattern forms a fixed-length descriptor; and a lightweight classifier maps descriptors to shortcut labels. Because probing only queries the model as a function, the model is described by far fewer numbers than its parameters, and the meta-classifier becomes architecture-agnostic.
+
+We analyze the effectiveness of probes, both random and learned, in identifying shortcuts and model reliance on shortcuts by introducing color-based and LSB-based shortcuts into MNIST~\citep{lecun1998mnist} and CIFAR-10~\citep{krizhevsky2009cifar}, covering both perceptual and sub-perceptual cues, and by using real attribute shortcuts in CelebA~\citep{liu2015celeba}.
 
 \diagramcap[t]{pipeline_full}{fig:pipeline}{Overview}{}

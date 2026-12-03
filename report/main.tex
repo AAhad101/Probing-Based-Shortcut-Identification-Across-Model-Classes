@@ -35,7 +35,7 @@
 % The grey boxes are writing prompts. Delete each one once its part is written,
 % or set \showoutlinefalse to hide all of them at once.
 \newif\ifshowoutline
-\showoutlinetrue
+\showoutlinefalse
 \newenvironment{outline}
   {\par\ifshowoutline\smallskip\begingroup\color{gray}\small\itshape
    \noindent{\upshape\bfseries To write:}\else\setbox0\vbox\bgroup\fi
@@ -81,8 +81,8 @@
 
 % References (references.bib). Turned off while nothing is cited yet (BibTeX stops
 % with "no \citation commands" otherwise): uncomment both lines after the first \cite.
-% \bibliographystyle{plainnat}
-% \bibliography{references}
+\bibliographystyle{plainnat}
+\bibliography{references}
 
 % Appendices are left out for now (the old ones are in sections/unused/).
 % \appendix

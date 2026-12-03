@@ -15,7 +15,8 @@ s = re.sub(r'.*usepackage\{multirow\}.*\n|.*usepackage\[numbers.*\n|.*usepackage
            r'|.*fontenc.*\n|.*lmodern.*\n', '', s)
 s = s.replace('{plainnat}', '{plain}')
 s = s.replace('\\graphicspath{{figures/}}',
-              '\\graphicspath{{figures/}}\\providecommand{\\cref}{\\ref}\\providecommand{\\Cref}{\\ref}')
+              '\\graphicspath{{figures/}}\\providecommand{\\cref}{\\ref}\\providecommand{\\Cref}{\\ref}'
+              '\\providecommand{\\citep}{\\cite}\\providecommand{\\citet}{\\cite}')
 s = s.replace('\\begin{document}', '\\renewcommand{\\bfseries}{}\\renewcommand{\\textbf}[1]{#1}'
               '\\renewcommand{\\checkmark}{$\\surd$}\n\\begin{document}')
 open('main.tex', 'w').write(s)

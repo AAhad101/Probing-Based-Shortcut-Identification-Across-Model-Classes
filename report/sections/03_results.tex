@@ -11,24 +11,31 @@
 %         probes; no gain on reliance; on LSB worse than random (next paragraph).
 % \end{outline}
 \cref{tab:mnist} shows the results on MNIST. With tier 0 probes, the meta-classifiers
-identified the cue-mapping with an accuracy of 0.81--0.86 for color and 0.97--1.00 for
+identified the cue mapping with an accuracy of 0.81--0.86 for color and 0.97--1.00 for
 LSB, compared to a chance of 0.25. The entropy-only meta-classifiers were clearly worse
 at identifying the mapping (0.52--0.79 for color and 0.74--0.81 for LSB), showing that the
-class information in the probe outputs is what identifies the cue-mapping. Tier 1 probes
+class information in the probe outputs is what identifies the cue mapping. Tier 1 probes
 were enough to identify every color mapping, and tier 2 probes every mapping of both
 cues. Reliance was harder to predict: the within-$\rho$ Spearman correlation was
 0.68--0.92, but the entropy-only meta-classifiers came close (0.64--0.89), and the full
 descriptor was clearly better only for color with tier 1 and tier 2 probes. Learned
 probes raised the color mapping accuracy to 0.96--0.99, compared to 0.67--0.76 for random
-tier 0 probes, but did not improve reliance. For LSB, the learned probes (0.85--0.86) were
-worse than the random probes (0.95--0.98).
+tier 0 probes, but did not improve reliance. This shows that, for color, learned probes
+bridged the gap between the tier 0 and the tier 1/2 probes without knowing anything about
+the cue, only through learning. For LSB, the learned probes (0.85--0.86) were worse than
+the random probes (0.95--0.98).
 
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+The four meta-classifiers performed similarly. With tier 0 probes, their mapping accuracies were within 0.05
+of each other. The linear meta-classifier was the weakest at predicting reliance (0.68 for color and 0.80 for
+LSB), the random forest was the best for LSB reliance (0.92), and the multi-task MLP was not reliably better
+than the meta-classifiers with separate heads.
+
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{5pt}
 \caption{MNIST results: mapping accuracy (chance 0.25) and reliance (within-$\rho$
   Spearman), range over the four heads.}\label{tab:mnist}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
- & \multicolumn{2}{c}{Colour} & \multicolumn{2}{c}{LSB} \\
+ & \multicolumn{2}{c}{Color} & \multicolumn{2}{c}{LSB} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 Probes & mapping & reliance & mapping & reliance \\
 \midrule
@@ -46,6 +53,11 @@ Learned, anchored$^\ddagger$ & --      & --         & 1.00       & 0.95 \\
 20--23. $^\ddagger$Post-hoc, seeds 16--19, mean over heads.}
 \end{table}
 
+\paragraph{Learned-probe-specific results.}
+As expected, fewer learned probes than random probes are needed to get an accurate output
+from the meta-classifier. For instance, for color, 16 learned probes resulted in a mapping
+accuracy of 0.96, as opposed to an accuracy of 0.80 with 128 random probes.
+
 \paragraph{The fix for the SVM blind spot.}
 % \begin{outline}
 %   \item Cause: learned LSB probes land so far from real digits that every RBF
@@ -61,16 +73,16 @@ probes was 0.24 (chance). The learned probes ended up far away from any real dig
 every kernel value of the SVM was 0 and its output and gradient did not change with the
 probe. To fix this, each probe was started from a real digit and was only allowed to
 change each value by at most $2/255$ (\cref{fig:anchored-probe}). With these anchored
-probes the SVM mapping accuracy went from 0.24 to 1.00, every model class reached 1.00
+probes, the SVM mapping accuracy went from 0.24 to 1.00, every model class reached 1.00
 (\cref{fig:anchored-bars}), and reliance rose to 0.95. Only allowing changes on the digit
 itself did not work, since the LSB cue is mostly on the background.
 
-\begin{figure}[t]\centering
-  \begin{subfigure}[b]{0.3\linewidth}\centering
+\begin{figure}[H]\centering
+  \begin{subfigure}[b]{0.18\linewidth}\centering
     \includegraphics[width=\linewidth]{paper/anchored_probe.png}
     \caption{An anchored probe.}\label{fig:anchored-probe}
-  \end{subfigure}\hfill
-  \begin{subfigure}[b]{0.62\linewidth}\centering
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.4\linewidth}\centering
     \includegraphics[width=\linewidth]{learned/anchored_by_kind.png}
     \caption{Mapping accuracy per model class.}\label{fig:anchored-bars}
   \end{subfigure}
@@ -93,11 +105,11 @@ predicted with tier 0 probes was close to the entropy-only control. Learned prob
 improved the mapping accuracy for both cues (0.95--0.98 for color and 0.85--0.87 for LSB),
 since the SVM blind spot did not occur on CIFAR-10.
 
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{5pt}
 \caption{CIFAR-10 results, same layout as \cref{tab:mnist}.}\label{tab:cifar}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
- & \multicolumn{2}{c}{Colour} & \multicolumn{2}{c}{LSB} \\
+ & \multicolumn{2}{c}{Color} & \multicolumn{2}{c}{LSB} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 Probes & mapping & reliance & mapping & reliance \\
 \midrule
@@ -130,11 +142,13 @@ predicted reliance followed the true reliance closely (\cref{fig:celeba-reliance
 Spearman correlation of 0.91--0.98, compared to 0.786 when using $\rho$ alone. The
 entropy-only control was also strong here (0.958--0.968 mapping accuracy). Learned probes
 that started from real faces reached 0.996--1.000, while a generator trained from scratch
-reached only 0.928--0.960, as it could not draw attributes such as glasses or bangs.
+reached only 0.928--0.960, as it could not draw attributes such as glasses or bangs. The meta-classifiers trained on the main zoo were
+also tested on 480 models with the unseen ConvNeXt-T backbone (post-hoc). They identified the shortcut with an
+accuracy of 0.944--0.969 and predicted reliance with a Spearman correlation of 0.895--0.955, which shows that
+the meta-classifiers transfer to an architecture they have never seen.
 
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{5pt}
-\caption{CelebA results on test seeds 16--19 (chance 0.125), range over
-  heads.}\label{tab:celeba}
+\begin{table}[!htb]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{CelebA results on test seeds 16--19 (chance 0.125), range over heads.}\label{tab:celeba}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Probes & mapping & reliance & reliance within $\rho$ \\
@@ -148,12 +162,12 @@ Learned, generator from scratch$^\ast$ & 0.928--0.960 & 0.82--0.94 & 0.67--0.80 
 Learned, faces $\pm 48/255$$^\ast$  & 0.996--1.000 & 0.945--0.985 & 0.80--0.90 \\
 \bottomrule
 \end{tabular}\\[2pt]
-{\scriptsize $^\ast$Post-hoc: trained after the test seeds had been scored. $\rho$
-alone gives reliance 0.786.}
+{\scriptsize $^\ast$Post-hoc: trained after the test seeds had been scored. $\rho$ alone gives
+reliance 0.786.}
 \end{table}
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.45\linewidth]{paper/celeba_reliance.png}
-  \caption[Predicted reliance on CelebA]{\textbf{Predicted against true reliance}
-    on CelebA (tier 0, random forest).}\label{fig:celeba-reliance}
+\begin{figure}[H]\centering
+  \includegraphics[width=0.3\linewidth]{paper/celeba_reliance.png}
+  \caption[Predicted reliance on CelebA]{\textbf{Predicted against true reliance} on CelebA
+    (tier 0, random forest).}\label{fig:celeba-reliance}
 \end{figure}

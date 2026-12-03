@@ -1,6 +1,49 @@
 \section{Conclusion}\label{sec:conclusion}
 % Budget: about 0.25 page.
-\begin{outline}
-  \item The question, the method, the main numbers, the main caveat (reliance is
-        partly model confidence), one line of future work.
-\end{outline}
+% \begin{outline}
+%   \item The question, the method, the main numbers, the main caveat (reliance is
+%         partly model confidence), one line of future work.
+% \end{outline}
+This project explored whether the shortcut learned by a model, and how much the model
+relies on it, can be identified from the outputs of the frozen model alone. A
+meta-classifier was trained upon zoos of models with known shortcuts, using the outputs of
+fixed and learned probes as input. The hypotheses from our proposal and their outcomes are:
+\begin{itemize}[nosep]
+  \item \textbf{The shortcut mapping is recoverable (correct).} On models never seen in
+        training, the mapping was identified well above chance on every dataset:
+        0.81--0.86 (color) and 0.97--1.00 (LSB) on MNIST, 0.90--0.95 and 0.78--0.82 on
+        CIFAR-10, and 0.986--0.992 on CelebA.
+  \item \textbf{The reliance is recoverable (correct).} The predicted reliance ranked the
+        models with a Spearman correlation of 0.68--0.92 within each $\rho$ on MNIST and
+        0.91--0.98 on CelebA.
+  \item \textbf{The signal is genuine and not only model confidence (partly correct).} The
+        entropy-only control was clearly worse at identifying the mapping, but it came
+        close to the full descriptor on reliance, so much of the reliance signal is
+        carried by how confident the model is.
+  \item \textbf{Learned probes beat random probes (partly correct).} Learned probes raised
+        the color mapping accuracy on MNIST from 0.67--0.76 to 0.96--0.99 and helped on
+        CIFAR-10 and CelebA, but they did not improve reliance, and on MNIST LSB they were
+        worse until the probes were anchored on real digits.
+  \item \textbf{LSB is where random probes fail (wrong).} We expected the invisible LSB cue
+        to need learned probes, but random probes already identified the LSB mapping on
+        MNIST with an accuracy of 0.97--1.00; color was the cue where learned probes
+        mattered.
+  \item \textbf{The detector transfers across model classes (mostly correct).} Learned color
+        probes trained only through neural models identified the mapping of the HOG-based
+        LR and SVM models (0.95 and 1.00), and on CelebA the meta-classifiers reached
+        0.944--0.969 on an unseen ConvNeXt-T backbone. The exception was the LSB SVMs on
+        CIFAR-10, which dropped to 0.55 when they were left out of training.
+  \item \textbf{A linear meta-classifier is competitive (correct).} The four
+        meta-classifiers were within about 0.05 of each other, so the descriptor mattered
+        more than the capacity of the meta-classifier.
+\end{itemize}
+
+Overall, a shortcut leaves a trace in the behavior of a model that can be read through
+probes, without access to the training data, the weights or any group labels, and the same
+method works for neural networks and classical models and on real shortcuts. The more the
+auditor knows about the cue, the better it performs: tier 1 and tier 2 probes solved the
+mapping on MNIST, and in the open world naming the cue of each class was possible but much
+harder than choosing between known mappings. The main limitations are that reliance is
+partly a measure of model confidence and that the meta-classifier chooses from a fixed
+list of mappings. Future work could test the method on shortcuts that were not planted in
+the zoo and bring the open-world methods to black-box access.

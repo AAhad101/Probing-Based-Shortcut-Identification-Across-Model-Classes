@@ -2,38 +2,92 @@
 % Budget: about 0.5 page including Figure 13 and Table 6. Post-hoc, development seeds.
 
 \subsection{How the ascent looks}\label{sec:ow-ascent}
-\begin{outline}
-  \item Goal: name each class's cue without the list of four mappings ($5^5$
-        answers, chance 0.2 per class).
-  \item Cue synthesis: optimise an input through the frozen model until it predicts
-        a class, then read the colour or bit plane off it
-        (\cref{fig:open-world}).
-\end{outline}
+% \begin{outline}
+%   \item Goal: name each class's cue without the list of four mappings ($5^5$
+%         answers, chance 0.2 per class).
+%   \item Cue synthesis: optimise an input through the frozen model until it predicts
+%         a class, then read the colour or bit plane off it
+%         (\cref{fig:open-world}).
+% \end{outline}
+So far, the project explored a closed problem where a mapping was predicted from a list of possible mappings. It
+would be beneficial to explore a method that allows for the identification of a cue without any information about
+the cue or the mappings, exposing the shortcut through the frozen model itself. This part of the project was inspired
+by the class visualization (\cref{sec:classvis}).
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.6\linewidth]{paper/open_world_example.png}
+Similar to the class visualization, we ran gradient ascent on a set of probe images, but many times. In a process
+called cue synthesis, the probe image was optimized for 200 Adam steps until the cue of the class it was optimized for
+appeared (\cref{fig:open-world}). Two variants of the update were used, plain and robust, where the robust update
+included jitter, blur, and total variation to help bring out the class cues more clearly. Once the probe image is pushed
+towards a class, the change is read and compared with the five cues to decode the mapping or the cue of each class.
+
+\begin{figure}[!htb]\centering
+  \includegraphics[width=0.5\linewidth]{paper/open_world_example.png}
   \caption[Cue synthesis for one model]{\textbf{Cue synthesis for one model} (CNN,
-    colour): the input synthesised for each class; the swatch is the true cue of
+    color): the input synthesized for each class; the swatch is the true cue of
     that class.}\label{fig:open-world}
 \end{figure}
 
 \subsection{Results of identification}\label{sec:ow-results}
-\begin{outline}
-  \item The more the auditor knows about the cue, the better
-        (\cref{tab:open-world}); all need gradients except the matrix readout.
-\end{outline}
+% \begin{outline}
+%   \item The more the auditor knows about the cue, the better
+%         (\cref{tab:open-world}); all need gradients except the matrix readout.
+% \end{outline}
+\cref{tab:cue-synthesis} shows the results of cue synthesis. For color, the robust update
+worked best: the mapping was identified for 0.96 of the models, compared to 0.86 with the
+plain update. The plain update did not perform as well because the model is already
+confident after a very small change (about 2/255 per pixel, mostly on the black border),
+so the color it leaves behind is only a faint tint. Jitter, blur and total variation stop
+the update from changing a few scattered pixels and make it spread the cue color over the
+image. For LSB the opposite happened: the plain update identified the mapping for 0.91 of
+the models, while the robust update only reached 0.47. Blur mixes neighbouring pixels, so
+the lowest bits turn into noise, whereas the plain update flips exactly the bits the model
+reads.
 
-\begin{table}[t]\centering\footnotesize
-\caption{Naming each class's cue in the open world: share of classes whose cue is
-  identified (chance 0.2).}\label{tab:open-world}
-\begin{tabular}{@{}llccl@{}}
-\toprule
-Method & Knows & Colour & LSB & Needs \\
-\midrule
-Cue-matrix readout     & the real cues & 0.90      & 0.48 & forward passes \\
-Cue synthesis, stamp   & cue type      & 0.84      & 0.84 & gradients \\
-Cue synthesis, free    & nothing       & 0.49      & 0.52 & gradients \\
-Class visualisation    & nothing       & 0.53--0.58 & 0.74 & gradients \\
-\bottomrule
-\end{tabular}
-\end{table}
+Naming the cue of each class on its own was much harder than picking the closest of the
+four mappings (0.53--0.74 per class, compared to 0.86--0.96 for the mapping), and all five
+classes were right for at most 0.56 of the models. \cref{tab:open-world} compares cue
+synthesis with the other open-world methods. The cue-matrix readout reads the cue of each class directly off
+the cue $\to$ class matrix from \cref{sec:explain-cue}, so it only needs forward passes, but it requires the real
+cues as probes. The two cue synthesis rows used the frozen generator of the learned probes as an image prior
+while optimizing the input for each class, similar to trigger inversion~\citep{wang2019neuralcleanse}. In the free
+setting nothing about the cue is known, while in the stamp setting the cue type is known, so one tint or bit
+pattern per class was optimized and stamped onto clean digits. The class visualization row is the result of
+the plain and robust ascent from \cref{tab:cue-synthesis}. The more the auditor knows about the cue,
+the better it identifies the cue of each class. Overall, naming each class's cue without a
+list of mappings is possible but much harder than the closed problem. All of these
+methods except the matrix readout also need gradients, so they cannot be used on the
+HOG-based color LR and SVM. The fixed-probe meta-classifier remains the strongest method
+for the closed problem and the only one that also measures reliance.
+
+\begin{figure}[!htb]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{minipage}[t]{0.41\linewidth}\centering
+    \captionof{table}{Cue synthesis on MNIST (development seeds 0--1, $\rho \in
+      \{0.95, 0.99, 0.998\}$): mapping accuracy (chance 0.25), share of classes whose
+      cue is identified (chance 0.2), and share of models with all five classes
+      right.}\label{tab:cue-synthesis}
+    \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Cue & Update & Mapping & Per class & All 5 \\
+    \midrule
+    Color & plain  & 0.86 & 0.53 & 0.11 \\
+    Color & robust & 0.96 & 0.58 & 0.10 \\
+    LSB   & plain  & 0.91 & 0.74 & 0.56 \\
+    LSB   & robust & 0.47 & 0.30 & 0.06 \\
+    \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.55\linewidth}\centering
+    \captionof{table}{Naming each class's cue in the open world: share of classes
+      whose cue is identified (chance 0.2).}\label{tab:open-world}
+    \begin{tabular}{@{}llccl@{}}
+    \toprule
+    Method & Knows & Color & LSB & Needs \\
+    \midrule
+    Cue-matrix readout     & the real cues & 0.90      & 0.48 & forward passes \\
+    Cue synthesis, stamp   & cue type      & 0.84      & 0.84 & gradients \\
+    Cue synthesis, free    & nothing       & 0.49      & 0.52 & gradients \\
+    Class visualization    & nothing       & 0.53--0.58 & 0.74 & gradients \\
+    \bottomrule
+    \end{tabular}
+  \end{minipage}
+\end{figure}

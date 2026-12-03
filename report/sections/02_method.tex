@@ -4,47 +4,53 @@
 
 \subsubsection{MNIST with planted cues}\label{sec:mnist}
 % Budget: about 0.4 page including Table 1 and Figure 2.
-\begin{outline}
-  \item Five paired classes $\{0,1\},\dots,\{8,9\}$ (chance 0.2), $28\times28$ RGB,
-        54k train / 6k validation / 10k test.
-  \item Five cues per family. Colour: the stroke tinted with one of five colours.
-        LSB: a random bit pattern in the lowest bit of every value ($\le 1/255$,
-        invisible) (\cref{fig:cues}).
-  \item Four mutually deranged class $\to$ cue mappings (\cref{tab:mappings});
-        predicting the mapping is 4-way, chance 0.25.
-\end{outline}
+% \begin{outline}
+%   \item Five paired classes $\{0,1\},\dots,\{8,9\}$ (chance 0.2), $28\times28$ RGB,
+%         54k train / 6k validation / 10k test.
+%   \item Five cues per family. Colour: the stroke tinted with one of five colours.
+%         LSB: a random bit pattern in the lowest bit of every value ($\le 1/255$,
+%         invisible) (\cref{fig:cues}).
+%   \item Four mutually deranged class $\to$ cue mappings (\cref{tab:mappings});
+%         predicting the mapping is 4-way, chance 0.25.
+% \end{outline}
+The 10 output classes were paired to get 5 classes: $\{0,1\},\dots,\{8,9\}$. The dataset was split into
+54k train / 6k validation / 10k test sets. Two cue types were explored throughout this project: color and LSB. Color
+is where the stroke of the digit is painted with a particular color (cued by class). LSB is where a random mask of 0s
+and 1s is applied to the least significant bit of every pixel and channel, changing the least significant bit plane
+(\cref{fig:cues}). The four mutually exclusive cue mappings are shown in \cref{tab:mappings}.
 
-
-\begin{table}[t]\centering\footnotesize
-\caption{The four class $\to$ cue mappings (shared by both cue
-  families).}\label{tab:mappings}
+\begin{table}[!htb]\centering\scriptsize
+\caption{The four class $\to$ cue mappings (shared by both cue families).}\label{tab:mappings}
 \input{diagrams/mappings_table}
 \end{table}
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.45\linewidth]{paper/cue_examples_mnist.png}
-  \caption[The two planted cues]{\textbf{The two planted cues} on the same digit:
-    colour, LSB as the model sees it, and the lowest bit of the LSB
-    image.}\label{fig:cues}
+\begin{figure}[!htb]\centering
+  \includegraphics[width=0.4\linewidth]{paper/cue_examples_mnist.png}
+  \caption[The two planted cues]{\textbf{The two planted cues} on the same digit: color,
+    LSB as the model sees it, and the lowest bit of the LSB image.}\label{fig:cues}
 \end{figure}
 
 \subsubsection{Shortcut strength \texorpdfstring{$\rho$}{rho} and reliance}\label{sec:rho}
 % Budget: about 0.3 page including Figure 3.
-\begin{outline}
-  \item $\rho$ = fraction of training images of each class carrying the mapped
-        cue; 0.2 = no information, 1 = perfect predictor. Grid
-        $\{0.95, 0.98, 0.99, 0.995, 0.998\}$ + 1.0 (from a pilot).
-  \item Three test sets on the same 10k images: TEST-A (at $\rho$), TEST-B
-        (balanced), TEST-C (never the mapped cue).
-  \item Reliance $= \mathrm{acc(A)} - \mathrm{acc(B)}$, about 0 to 0.8
-        (\cref{fig:reliance-rho}).
-\end{outline}
-
-\begin{figure}[t]\centering
-  \includegraphics[width=0.45\linewidth]{paper/reliance_vs_rho_cnn.png}
-  \caption[Reliance against rho]{\textbf{Reliance against $\rho$} for the CNN
-    models.}\label{fig:reliance-rho}
-\end{figure}
+% \begin{outline}
+%   \item $\rho$ = fraction of training images of each class carrying the mapped
+%         cue; 0.2 = no information, 1 = perfect predictor. Grid
+%         $\{0.95, 0.98, 0.99, 0.995, 0.998\}$ + 1.0 (from a pilot).
+%   \item Three test sets on the same 10k images: TEST-A (at $\rho$), TEST-B
+%         (balanced), TEST-C (never the mapped cue).
+%   \item Reliance $= \mathrm{acc(A)} - \mathrm{acc(B)}$, about 0 to 0.8
+%         (\cref{fig:reliance-rho}).
+% \end{outline}
+The shortcut strength within a dataset is defined by the value $\rho$, which represents the fraction of each class
+carrying the mapped cue. Three different types of test sets were engineered: TEST-A, TEST-B, and TEST-C. TEST-A
+contains the same $\rho$ and cue mapping as the training set. TEST-B contains no specific cue mapping: every cue
+appears with every class with a probability of 0.2. TEST-C avoids the cue mapping used in TEST-A and the training set.
+Reliance is measured as $\mathrm{acc(A)} - \mathrm{acc(B)}$, representing how much a model relies on a cue. A pilot
+run was done to identify the range of $\rho$ with predictable reliance. The range for MNIST was
+$\{0.95, 0.98, 0.99, 0.995, 0.998\}$ + 1.0. The pilot showed that reliance stayed close to 0 below $\rho = 0.8$
+and rose sharply between $\rho = 0.9$ and 1, which is why the grid only contains values close to 1. An example of
+reliance against $\rho$ is shown in \cref{fig:reliance-rho}. Models trained at $\rho = 1.0$ were analyzed separately and
+are not part of the main results.
 
 \subsubsection{The model zoo}\label{sec:zoo}
 % Budget: about 0.3 page.
@@ -59,16 +65,18 @@
 %   \item 5 classes $\times$ 2 families $\times$ 4 mappings $\times$ 6 $\rho$ $\times$
 %         20 seeds = 4,800 models. Seeds 0--15 development, 16--19 locked test.
 % \end{outline}
-
-The models zoo contains 5 different types of architectures: CNN, MLP, ResNet-18 (forzen
-ImageNet features with a linear head), logistic regression, and RBF SVM. For the neural
-network based models the feature engineering is done through the networks, whereas for
-the classical models HOG and Color Histrogram were used for the models trained upon the
-color cue and the exact pixels (stacked as a vector) were used for the models trained
-upon the LSB cue. A total of 20 seeds were used to define the hyperparameters of the
-models within the zoo. No augmentation was done to preserve the LSB cue. The zoo
-contains 4,800 models: 5 architectures $\times$ 2 cues $\times$ 4 cue-mappings $\times$
-6 $\rho$ $\times$ 20 seeds = 4,800 models.
+The model zoo contains 5 different types of architectures: CNN, MLP, ResNet-18~\citep{he2016resnet} (frozen
+ImageNet features with a linear head), logistic regression, and RBF SVM. For the
+neural-network-based models, the feature engineering is done by the networks, whereas for
+the classical models, HOG~\citep{dalal2005hog} and color histogram features were used for the models trained on
+the color cue, and the raw pixels (stacked as a vector) were used for the models trained
+on the LSB cue. A total of 20 seeds were used to define the hyperparameters of the
+models within the zoo. No augmentation was done, to preserve the LSB cue. The zoo
+contains 4,800 models: 5 architectures $\times$ 2 cues $\times$ 4 cue mappings $\times$
+6 $\rho$ $\times$ 20 seeds. Two findings from the zoo are important for the results. The ResNet-18 models
+never learned to use the LSB cue (a reliance of about 0.015 at every $\rho$). The reliance of the color SVMs
+depended on the HOG cell size: the SVMs with 7-pixel cells reached a reliance of 0.74--0.80 at $\rho = 1$, while
+those with 4-pixel cells only reached 0.04--0.61, so some color SVMs ignore even a perfect cue.
 
 \subsubsection{Fixed probes}\label{sec:probes}
 % Budget: about 0.3 page including Figure 4.
@@ -81,22 +89,27 @@ contains 4,800 models: 5 architectures $\times$ 2 cues $\times$ 4 cue-mappings $
 %         partial cue).
 %   \item Entropy-only control: the same head given only each probe's entropy.
 % \end{outline}
+A total of 64 probe images of each type were created to pass through the frozen models of
+the zoo. The probes come in three tiers of prior knowledge (\cref{fig:probe-tiers}): tier 0,
+no prior knowledge (noise, smooth, digits, noisy digits); tier 1, knowledge of the cue type
+(random tints / random bit patterns); and tier 2, knowledge of the cues themselves (cued
+digits, cue only, partial cue). Two types of descriptors were given as input to the
+meta-classifiers: the full descriptor, the concatenation of the log-probability outputs of
+all probes, and the entropy-only descriptor, the entropy of the output of each probe. The
+entropy was used as a control to see how much the class information mattered to a
+meta-classifier, and hence its ability to identify the cue mapping.
 
-A total of 64 probe images were created to pass through the frozen models of the zoo.
-The probes are of 
-three tiers of prior knowledge (\cref{fig:probe-tiers}): tier 0 nothing
-(noise, smooth, digits, noisy digits), tier 1 the cue type (random tints /
-random bit patterns), tier 2 the cues themselves (cued digits, cue only,
-partial cue). Two types of descriptors were sent as input to the meta-classifiers:
-full-descriptor: Concatenation of log-prob outputs from each probe, and entropy-only:
-entropy of the log-prob outputs of each probe as input. The entropy was used as control
-to see how much the class information mattered to a meta-classifier, hence hinting
-at ability to classify the cue-mapping. 
-
-\begin{figure}[t]\centering
-  \includegraphics[width=0.45\linewidth]{paper/probe_tiers.png}
-  \caption[One probe per tier]{\textbf{One probe per tier} (colour
-    family).}\label{fig:probe-tiers}
+\begin{figure}[!htb]\centering
+  \begin{minipage}[b]{0.45\linewidth}\centering
+    \includegraphics[width=0.85\linewidth]{paper/reliance_vs_rho_cnn.png}
+    \captionof{figure}[Reliance against rho]{\textbf{Reliance against $\rho$} for
+      the CNN models.}\label{fig:reliance-rho}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.45\linewidth}\centering
+    \includegraphics[width=0.85\linewidth]{paper/probe_tiers.png}
+    \captionof{figure}[One probe per tier]{\textbf{One probe per tier} (color
+      family).}\label{fig:probe-tiers}
+  \end{minipage}
 \end{figure}
 
 \subsubsection{Meta-classifiers}\label{sec:heads}
@@ -111,70 +124,91 @@ at ability to classify the cue-mapping.
 %   \item Metrics: mapping accuracy; reliance as Spearman correlation within each
 %         $\rho$; 95\% seed-bootstrap intervals; $\rho = 1$ excluded.
 % \end{outline}
-There were three main architectures utilized for the meta-classifiers with different
-heads for cue-mapping (classifier/logistic) and reliance prediction (regressor/ridge): Linear,
-MLP, Random Forest. Another architecture was used called MLT, which is an MLP with
-a combined Classifier and Regressor head. The hyper parameters of the meta-classifiers
-were tuned using leave-one-seed-out validation.
-
-\textbf{Notes:} the final architectures for the zoo and meta-classifiers are detailed in
-the appendix.
+Three main architectures were used for the meta-classifiers, each with separate heads for
+the cue mapping (classifier) and the reliance (regressor): linear (logistic and ridge
+regression), MLP, and random forest~\citep{breiman2001rf}. A fourth architecture, MTL, is an MLP with a combined
+classifier and regressor head. The hyperparameters of the meta-classifiers were tuned
+using leave-one-seed-out validation on the development seeds 0--15 with tier 0 probes. The chosen
+hyperparameters were then fixed, the meta-classifiers were trained on all development seeds, and the
+locked test seeds 16--19 were scored only once. The mapping is measured by accuracy, and the reliance by
+the Spearman correlation between the predicted and the true reliance. Since models trained at a higher
+$\rho$ rely more on the cue, we also report the within-$\rho$ Spearman correlation, which only ranks models
+trained at the same $\rho$.
 
 \subsubsection{Learned probes}\label{sec:learned}
 % Budget: about 0.5 page including Figures 5 and 6.
-\begin{outline}
-  \item Learn the probes instead of fixing them: a deep linear generator (as in
-        ProbeGen) makes 64 probes, a one-layer reader predicts mapping and
-        reliance, trained end to end through the frozen zoo models
-        (\cref{fig:learned-pipeline}); probes rounded to uint8.
-  \item Protocol: train on seeds 0--15, stop on 16--19, test once on a fresh zoo
-        (seeds 20--23).
-  \item What the probes become (\cref{fig:learned-before-after}).
-\end{outline}
-Instead of selectively choosing different types of probes, we utilized a deep linear generator
- (as detailed in ProbeGen) to learn and create 64 probes. To train the
+% \begin{outline}
+%   \item Learn the probes instead of fixing them: a deep linear generator (as in
+%         ProbeGen) makes 64 probes, a one-layer reader predicts mapping and
+%         reliance, trained end to end through the frozen zoo models
+%         (\cref{fig:learned-pipeline}); probes rounded to uint8.
+%   \item Protocol: train on seeds 0--15, stop on 16--19, test once on a fresh zoo
+%         (seeds 20--23).
+%   \item What the probes become (\cref{fig:learned-before-after}).
+% \end{outline}
+As shown in the results section, the results of the tier 0 probes are closer to those of
+the entropy-only meta-classifier, while the tier 1 and tier 2 probes reach an accuracy
+close to 1. This shows that probes with greater knowledge perform better. Therefore, we
+explored learned probes that are generated by a deep linear generator following the
+architecture of ProbeGen~\citep{kahana2025probegen}. They were trained through the pipeline
+shown in \cref{fig:learned-pipeline}. The loss was backpropagated through the frozen models
+into the generator to update its weights. The generator was trained on seeds 0--15,
+validated on seeds 16--19, and tested on a fresh zoo with seeds 20--23. Examples of the
+resulting probes are shown in \cref{fig:learned-before-after}.
 
-\diagramcapw[t]{0.7\linewidth}{learned_pipeline}{fig:learned-pipeline}{Learned probes}{}
-
-\begin{figure}[t]\centering
-  \includegraphics[width=0.55\linewidth]{paper/learned_before_after.png}
-  \caption[A learned probe before and after training]{\textbf{A learned probe
-    before and after training}: colour, and the lowest bit for
-    LSB.}\label{fig:learned-before-after}
+\begin{figure}[!htb]\centering
+  \sbox{\diagbox}{\diagfonts\input{diagrams/learned_pipeline}}%
+  \resizebox{0.66\linewidth}{!}{\usebox{\diagbox}}
+  \caption[Learned probes]{\textbf{Learned probes.}}\label{fig:learned-pipeline}
+  \vspace{4pt}
+  \includegraphics[width=0.38\linewidth]{paper/learned_before_after.png}
+  \caption[A learned probe before and after training]{\textbf{A learned probe before
+    and after training}: color, and the lowest bit for LSB.}\label{fig:learned-before-after}
 \end{figure}
 
 \subsection{The extensions}\label{sec:extensions}
 
 \subsubsection{CIFAR-10}\label{sec:cifar}
 % Budget: about 0.2 page including Figure 7.
-\begin{outline}
-  \item Same pipeline on natural images: greyscale, centre crop to 28, five paired
-        classes; same cues (\cref{fig:cifar-cue}); $\rho$ grid
-        $\{0.6,$ $0.8,$ $0.9,$ $0.95,$ $0.98\}$ + 1.0, chosen by the same rule.
-  \item Zoo of 2,880 models (seeds 0--7 dev, 16--19 test), all five classes.
-\end{outline}
-
-\begin{figure}[t]\centering
-  \includegraphics[width=0.15\linewidth]{paper/cue_example_cifar.png}
-  \caption[CIFAR-10 colour cue]{\textbf{CIFAR-10} image with a colour
-    cue.}\label{fig:cifar-cue}
-\end{figure}
+% \begin{outline}
+%   \item Same pipeline on natural images: greyscale, centre crop to 28, five paired
+%         classes; same cues (\cref{fig:cifar-cue}); $\rho$ grid
+%         $\{0.6,$ $0.8,$ $0.9,$ $0.95,$ $0.98\}$ + 1.0, chosen by the same rule.
+%   \item Zoo of 2,880 models (seeds 0--7 dev, 16--19 test), all five classes.
+% \end{outline}
+A pipeline similar to that of MNIST was followed for this extension. However, a zoo of
+2,880 models was used, and the $\rho$ grid was $\{0.6,$ $0.8,$ $0.9,$ $0.95,$ $0.98\}$ +
+1.0. The classes were also merged to form 5 classes. An example of the color cue is shown
+in \cref{fig:cifar-cue}.
 
 \subsubsection{CelebA: real shortcuts}\label{sec:celeba}
 % Budget: about 0.3 page including Table 2.
-\begin{outline}
-  \item Target: Smiling. The shortcut is a real attribute, correlated with the
-        label in one of two directions: 4 attributes $\times$ 2 = 8 mappings,
-        chance 0.125 (\cref{tab:celeba-shortcuts}).
-  \item Zoo: linear / SVM / MLP heads on frozen ResNet-50, ViT-B/16 and CLIP
-        features, plus fine-tuned networks; $\rho$ grid
-        $\{0.7, 0.9, 0.95, 0.98, 0.99\}$ + 1.0.
-  \item Probes: real faces and edits; learned probes anchored on real faces.
-\end{outline}
+% \begin{outline}
+%   \item Target: Smiling. The shortcut is a real attribute, correlated with the
+%         label in one of two directions: 4 attributes $\times$ 2 = 8 mappings,
+%         chance 0.125 (\cref{tab:celeba-shortcuts}).
+%   \item Zoo: linear / SVM / MLP heads on frozen ResNet-50, ViT-B/16 and CLIP
+%         features, plus fine-tuned networks; $\rho$ grid
+%         $\{0.7, 0.9, 0.95, 0.98, 0.99\}$ + 1.0.
+%   \item Probes: real faces and edits; learned probes anchored on real faces.
+% \end{outline}
+A pipeline similar to that of MNIST was followed for this extension. However, the target
+to classify was whether the celebrity was smiling or not. The shortcuts are real attributes
+(\cref{tab:celeba-shortcuts}). The model zoo contained 9,216 models: linear/SVM/MLP heads
+on frozen ResNet-50~\citep{he2016resnet}, ViT-B/16~\citep{dosovitskiy2021vit} and CLIP~\citep{radford2021clip} backbones, plus fine-tuned ResNet-50 networks. The
+chosen $\rho$ grid is $\{0.7, 0.9, 0.95, 0.98, 0.99\}$ + 1.0. The tier 0 probes also
+contained held-out faces. An additional experiment was done here, where a trained
+meta-classifier was tested on models with an unseen ConvNeXt-T~\citep{liu2022convnext} backbone to assess the
+transferability of our meta-classifiers.
 
-\begin{table}[t]\centering\footnotesize
-\caption{The eight CelebA shortcuts: an attribute and the direction of its
-  correlation with Smiling.}\label{tab:celeba-shortcuts}
+\begin{figure}[!htb]\centering
+  \includegraphics[width=0.13\linewidth]{paper/cue_example_cifar.png}
+  \caption[CIFAR-10 color cue]{\textbf{CIFAR-10} image with a color cue.}\label{fig:cifar-cue}
+\end{figure}
+
+\begin{table}[!htb]\centering\footnotesize
+\caption{The eight CelebA shortcuts: an attribute and the direction of its correlation
+  with Smiling.}\label{tab:celeba-shortcuts}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Attribute & $+$: smiling faces mostly \ldots & $-$: smiling faces mostly \ldots \\

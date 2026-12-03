@@ -170,6 +170,12 @@ Code style
 Newest first. One entry per work session: date, machine, what changed, what is next,
 anything blocking. Keep about 10 entries; move older ones into the changelog of `docs/DEVELOPMENT.md`.
 
+- **2026-12-03 · mac (report polish)** — `report/` synced from the user's Overleaf export, then: grammar/spelling pass
+  (American spelling throughout), outlines above written text commented out (`\showoutlinefalse`), floats paired into
+  shared rows and anchored (`[!htb]`, two `[H]`), ProbeGen cited (`kahana2025probegen`) and the bibliography re-enabled.
+  Local compile: content ends mid page 8. `local_compile.sh` now stubs `\citep`/`\citet`. Abstract is empty (user's).
+  Then (user): no abstract, appendix line removed; added protocol/metrics, pilot + zoo findings, head comparison,
+  ConvNeXt-T transfer, open-world method descriptions; 14 citations (6 new bib entries); no table beside an image.
 - **2026-12-03 · mac (tidy)** — Submission tidy, no code moved: old README → `docs/DEVELOPMENT.md` (handbook +
   changelog; update it instead of README from now on), new `README.md` = reproduction guide (keep its
   commands/paths in sync), proposal → `docs/`, root `*.zip` gitignored. Hugging Face upload and meta-classifier
