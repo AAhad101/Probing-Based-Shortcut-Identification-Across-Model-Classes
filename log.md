@@ -12133,3 +12133,13 @@ Detector heads fitted on 5760 dev head models (seeds 0-15), scored on 1440 model
 ```
 
 </details>
+
+## 2026-12-03 · mac · repo tidy checks (by hand)
+
+```
+uv run pytest -q                      -> 199 passed (before and after the tidy)
+scripts/zoo.py --seeds 0 --kinds lr --dry-run -> 48 specs, 48 done
+scripts/pilot.py --stage 1 --dry-run  -> ok
+bash -n on slurm/, slurm/celeba/, cloud/, tools/report/ scripts -> no errors
+README / docs relative links          -> none broken
+```

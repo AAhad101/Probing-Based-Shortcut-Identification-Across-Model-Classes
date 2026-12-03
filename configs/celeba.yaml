@@ -1,4 +1,4 @@
-# CelebA real-shortcut zoo (see src/shortcut_probe/celeba/__init__.py and README "CelebA zoo").
+# CelebA real-shortcut zoo (see src/shortcut_probe/celeba/__init__.py and docs/DEVELOPMENT.md "CelebA zoo").
 #
 # Task: every zoo model classifies `target`. Its training set (subsampled from the official
 # CelebA train partition) plants a correlation of strength rho between the target and ONE of the

@@ -2,7 +2,8 @@
 
 Paste or point a new conversation at this file. It summarises the report-writing
 session of 2026-12-02 / 12-03 (Mac). The project-wide rules and history are in
-`CLAUDE.md` (read it first), human docs in `README.md`, results in `progress.md`.
+`CLAUDE.md` (read it first), reproduction guide in `README.md`, developer handbook in
+`docs/DEVELOPMENT.md`, results in `progress.md`.
 
 ## 1. Rules from the user (must follow)
 

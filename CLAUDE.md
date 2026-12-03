@@ -2,10 +2,11 @@
 
 This file is read by every Claude agent working on the project (one on the Mac, one or
 more on the GPU cluster). It holds the rules and the shared state agents need to
-coordinate. Human-facing docs, progress tracker and changelog live in `README.md`.
+coordinate. The submission README (reproduction guide) is `README.md`; the developer handbook (progress
+tracker, every command, decisions, changelog) is `docs/DEVELOPMENT.md`.
 
 **Project:** "Probing-Based Shortcut Identification Across Model Classes" (SMAI course
-project, Kaushik Yadala & Abdul Ahad Shoeb). Proposal: `SMAI_Proposal_Abdul_Kaushik.pdf`.
+project, Kaushik Yadala & Abdul Ahad Shoeb). Proposal: `docs/SMAI_Proposal_Abdul_Kaushik.pdf`.
 Train a zoo of models on MNIST with a planted shortcut cue (colour or LSB), feed
 probes through each frozen model, and train a meta-classifier on the probe outputs to
 predict (i) which class->cue mapping the model was trained under and (ii) how much it
@@ -15,7 +16,8 @@ relies on the cue (reliance = acc(TEST-A) - acc(TEST-B)).
 
 After any change that adds/removes files, changes behaviour, changes a config, finishes
 a pilot stage or produces results:
-1. Update `README.md` (status tracker, structure, usage, decisions, changelog).
+1. Update `docs/DEVELOPMENT.md` (status tracker, structure, usage, decisions, changelog), and
+   `README.md` if a reproduction step, path or result in it changed.
 2. Update this file if a rule, invariant, command or the current state changed.
 3. Add an entry to the **Handoff log** below.
 
@@ -26,7 +28,7 @@ After anything is **run** (checks, training, pilot stages, zoo):
    decisions and next steps, and add a row to the run-history table (Ada jobs add the
    row automatically; you still update the interpretation).
 
-Keep this file short: rules and current state only. History goes in the README changelog.
+Keep this file short: rules and current state only. History goes in the changelog of `docs/DEVELOPMENT.md`.
 
 ## Machines
 
@@ -57,7 +59,7 @@ uv run python scripts/check_data.py     # Stage 0 checks on real MNIST + preview
   uv warns about `VIRTUAL_ENV`; it is harmless (or run `deactivate`).
 - MNIST is downloaded once to `artifacts/mnist/mnist.npz` (mirrors in `data/base.py`).
 - **Ada (`cluster`)**: one-time `bash slurm/setup_ada.sh` on the login node, then submit
-  `slurm/*.sbatch` from the project root (see README "Running on the Ada cluster"). Ada
+  `slurm/*.sbatch` from the project root (see `docs/DEVELOPMENT.md` "Running on the Ada cluster"). Ada
   has its own pinned env (`slurm/requirements-ada.txt`, torch 2.5.1+cu118) because
   Ubuntu 18.04 cannot run the lock file's wheels: use `.venv/bin/python` there, **never
   `uv run` / `uv sync`**. Code must keep working with those older versions (torch 2.5,
@@ -166,8 +168,13 @@ Code style
 ## Handoff log
 
 Newest first. One entry per work session: date, machine, what changed, what is next,
-anything blocking. Keep about 10 entries; move older ones into the README changelog.
+anything blocking. Keep about 10 entries; move older ones into the changelog of `docs/DEVELOPMENT.md`.
 
+- **2026-12-03 · mac (tidy)** — Submission tidy, no code moved: old README → `docs/DEVELOPMENT.md` (handbook +
+  changelog; update it instead of README from now on), new `README.md` = reproduction guide (keep its
+  commands/paths in sync), proposal → `docs/`, root `*.zip` gitignored. Hugging Face upload and meta-classifier
+  refit-and-save: user said skip for now (the meta-classifiers were never saved; they would need a refit on
+  dev seeds + check against `results/*/predictions.csv`). Report: Results and Explaining sections written.
 - **2026-12-03 · mac (later)** — Report scrapped and rebuilt as a conference-paper outline (user's structure:
   Intro / Methodology (base: MNIST, ρ+reliance, zoo, fixed probes, heads, learned probes; extensions: CIFAR,
   CelebA) / Results (MNIST + SVM anchored fix, CIFAR, CelebA) / Explaining / Open world / Conclusion). 10 pt,

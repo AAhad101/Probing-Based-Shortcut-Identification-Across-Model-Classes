@@ -7,3 +7,6 @@ logs/
 
 # macOS folder settings
 .DS_Store
+
+# report uploads built by tools/report/make_zips.sh (never committed)
+/*.zip
